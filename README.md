@@ -59,6 +59,7 @@ You find all data in the objects tab under `netatmo.0`, sorted by home and devic
 * `netatmo.0.info.connection` shows whether the connection to Netatmo works.
 * Each device shows its status in the folder `info`, see [Device status](#device-status).
 * **Doorbell:** `ring` becomes `true` when somebody rings (also when nobody answers) and goes back to `false` after 60 seconds. `incoming_call`, `missed_call` and `accepted_call` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
+* **Smoke and CO alarm:** the latest alarms are also taken over with every update, so they show up without the iot adapter too, just a few minutes later.
 * **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop`. Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
 
 ### Device status
@@ -108,6 +109,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) A single failed request (Netatmo often answers "Service temporarily unavailable" once) is only logged as debug; a warning follows from the second failed request in a row
 * (@Schimi1983) Doorbell: `ring` is set also when nobody answers, with the first message Netatmo sends for the call (start of the video call, `incoming_call` or `missed_call`); late messages of the same call no longer set `ring` again
 * (@Schimi1983) State roles: absolute humidity `value`, absolute pressure `value.pressure`; name of the absolute minimum temperature date corrected
+* (@Schimi1983) Smoke and CO alarm: events are also taken over from the regular update, so the event states are filled without iot instance too (#190); old alarms from the update are not shown as active
 
 ### 3.2.0 (2026-11-04)
 * (@Schimi1983) Fixed adapter crash when changing a state (e.g. camera monitoring) while the access token had expired

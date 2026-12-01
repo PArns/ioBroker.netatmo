@@ -93,7 +93,7 @@ function startAdapter(options) {
                     getSystemLanguage().then(lang => {
                         const de = lang === 'de';
                         const text = netatmoElevation
-                            ? `${netatmoElevation.value} m${netatmoElevation.name ? ` (${netatmoElevation.name})` : ''}`
+                            ? `${netatmoElevation.value} m${netatmoElevation.name ? ` – ${netatmoElevation.name}` : ''}`
                             : (de ? 'noch nicht bekannt' : 'not known yet');
                         obj.callback && adapter.sendTo(obj.from, obj.command, {text}, obj.callback);
                     });
@@ -441,6 +441,8 @@ async function main() {
         // @KI_HINWEIS: Bis 4.0.0 gab es nur das Feld "Hoehe" (Standard 0). Ein eingetragener Wert gilt
         // weiter als manuell, 0 heisst: Hoehe von Netatmo uebernehmen. Einmalig in der Konfiguration
         // speichern (startet die Instanz einmal neu), damit das Haekchen in der Konfiguration passt.
+        // Bewusst kein Default in io-package.json: js-controller ergaenzt beim Update neue native-Werte,
+        // dann waere die Unterscheidung alt/neu nicht mehr moeglich.
         const manual = adapter.config.location_elevation !== 0;
         adapter.log.info(`Elevation is ${manual ? `kept as entered (${adapter.config.location_elevation} m)` : 'taken from Netatmo'} from now on`);
         await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {native: {location_elevation_manual: manual}});

@@ -331,7 +331,6 @@
     "event_time": 12,
     "unknown_person_time": 24,
     "location_elevation": 0,
-    "location_elevation_manual": false,
     "id": "",
     "secret": "",
     "iotInstance": ""

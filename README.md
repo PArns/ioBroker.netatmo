@@ -50,7 +50,7 @@ Repeat step 3 whenever you change the products or the app data, otherwise some d
 
 If you use cameras, doorbell or alarms and have the iot adapter: select your iot instance in the tab "Realtime events".
 
-In the tab "Advanced" you can change how often the data is updated (default: every 10 minutes; at least 10 minutes with the shared app, 5 minutes with an own app) and enter the elevation of your home for the dew point calculation. Weather station and Home Coach are updated at most every 10 minutes, because Netatmo itself updates their data only about every 10 minutes.
+In the tab "Advanced" you see how many requests the adapter sent to Netatmo in the last hour and how often it currently updates your devices, see [How often is data updated?](#how-often-is-data-updated). You can also enter the elevation of your home for the dew point calculation.
 
 ## Using the data
 
@@ -61,6 +61,21 @@ You find all data in the objects tab under `netatmo.0`, sorted by home and devic
 * **Doorbell:** `ring` becomes `true` when somebody rings (also when nobody answers) and goes back to `false` after 60 seconds. `incoming_call`, `missed_call` and `accepted_call` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
 * **Smoke and CO alarm:** the latest alarms are also taken over with every update, so they show up without the iot adapter too, just a few minutes later.
 * **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop`. Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
+
+### How often is data updated?
+
+From March 1, 2027, Netatmo allows only 100 requests per user and hour (before: 500). The adapter therefore plans the updates itself, there is nothing to set:
+
+| Devices | How often |
+|---|---|
+| Weather station, Home Coach | every 10 minutes (Netatmo does not provide new values more often) |
+| Cameras, doorbell, smoke/CO alarms, shutters | as often as the remaining requests allow: at most every 5 minutes with an own app, every 20 minutes with the shared app |
+
+The adapter counts every request, including switching (e.g. shutters, camera monitoring), logins and restarts, and uses at most 85 of the 100 requests per hour. When you switch a lot, it automatically updates less often (at the latest every 30 or 60 minutes) and faster again afterwards. If Netatmo still reports the limit (e.g. because other programs use the same Netatmo account), the adapter uses fewer requests for the next 24 hours.
+
+Doorbell rings, persons and alarms are not affected when you use the iot adapter: they arrive immediately as realtime events.
+
+The current values are in the states `info.requests.lastHour` (requests in the last hour), `info.requests.limit` (at most used by the adapter) and `info.requests.plan` (current update intervals).
 
 ### Device status
 
@@ -110,6 +125,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) Doorbell: `ring` is set also when nobody answers, with the first message Netatmo sends for the call (start of the video call, `incoming_call` or `missed_call`); late messages of the same call no longer set `ring` again
 * (@Schimi1983) State roles: absolute humidity `value`, absolute pressure `value.pressure`; name of the absolute minimum temperature date corrected
 * (@Schimi1983) Smoke and CO alarm: events are also taken over from the regular update, so the event states are filled without iot instance too (#190); old alarms from the update are not shown as active
+* (@Schimi1983) **Breaking:** the update interval is no longer set in the configuration. The adapter plans the updates itself from the Netatmo limit of 100 requests per hour (from March 2027): weather station and Home Coach every 10 minutes, cameras/doorbell/alarms/shutters as often as the remaining requests allow (at least 5 minutes with own app, 20 minutes with the shared app); switching, logins and restarts are counted, the plan adapts automatically. New states `info.requests.*` and display in the configuration
 * (@Schimi1983) Roller shutters: `targetPosition` accepts -2 (jalousie mode) and -1 (stop) again when Netatmo reports a position step of 100; positions 0–100 are rounded to the step of the shutter (#281)
 
 ### 3.2.0 (2026-11-04)

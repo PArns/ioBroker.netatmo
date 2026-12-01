@@ -15,6 +15,8 @@ let api = null;
 let budget = null;
 /** @type {{[group: string]: ioBroker.Timeout|NodeJS.Timeout|null}} next polling per group */
 const pollTimers = {};
+/** @type {{value: number, name: string}|null} elevation Netatmo reported for the station */
+let netatmoElevation = null;
 /** Text of the last logged polling plan */
 let lastPlanText = '';
 
@@ -84,6 +86,15 @@ function startAdapter(options) {
                     break;
                 case 'getRequestPlan':
                     getRequestPlan(obj.message).then(text => {
+                        obj.callback && adapter.sendTo(obj.from, obj.command, {text}, obj.callback);
+                    });
+                    break;
+                case 'getElevation':
+                    getSystemLanguage().then(lang => {
+                        const de = lang === 'de';
+                        const text = netatmoElevation
+                            ? `${netatmoElevation.value} m${netatmoElevation.name ? ` (${netatmoElevation.name})` : ''}`
+                            : (de ? 'noch nicht bekannt' : 'not known yet');
                         obj.callback && adapter.sendTo(obj.from, obj.command, {text}, obj.callback);
                     });
                     break;
@@ -425,7 +436,32 @@ async function main() {
 
     adapter.config.unknown_person_time = adapter.config.unknown_person_time || 24;
 
-    adapter.config.location_elevation = adapter.config.location_elevation || 0;
+    adapter.config.location_elevation = Number(adapter.config.location_elevation) || 0;
+    if (adapter.config.location_elevation_manual === undefined) {
+        // @KI_HINWEIS: Bis 4.0.0 gab es nur das Feld "Hoehe" (Standard 0). Ein eingetragener Wert gilt
+        // weiter als manuell, 0 heisst: Hoehe von Netatmo uebernehmen. Einmalig in der Konfiguration
+        // speichern (startet die Instanz einmal neu), damit das Haekchen in der Konfiguration passt.
+        const manual = adapter.config.location_elevation !== 0;
+        adapter.log.info(`Elevation is ${manual ? `kept as entered (${adapter.config.location_elevation} m)` : 'taken from Netatmo'} from now on`);
+        await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {native: {location_elevation_manual: manual}});
+        return;
+    }
+
+    /**
+     * Elevation for the dew point: entered value or the one Netatmo reports for the station.
+     * @param {{altitude?: number}|undefined} place place of the station from Netatmo
+     * @param {string} [name] name of the station
+     * @returns {number} elevation in meters
+     */
+    adapter.getElevation = (place, name) => {
+        if (place && typeof place.altitude === 'number') {
+            netatmoElevation = {value: place.altitude, name: name || ''};
+        }
+        if (adapter.config.location_elevation_manual || !place || typeof place.altitude !== 'number') {
+            return adapter.config.location_elevation;
+        }
+        return place.altitude;
+    };
 
     usedClientId = id;
     usedClientSecret = secret;
@@ -587,18 +623,24 @@ function pollGroup(group) {
 }
 
 /**
+ * @returns {Promise<string>} language of the ioBroker system, default 'en'
+ */
+async function getSystemLanguage() {
+    try {
+        const sys = await adapter.getForeignObjectAsync('system.config');
+        return (sys && sys.common && sys.common.language) || 'en';
+    } catch {
+        return 'en';
+    }
+}
+
+/**
  * Text for the configuration page: requests of the last hour and the planned intervals.
  * @param {Record<string, any>} config values from the configuration page (device types, id, secret)
  * @returns {Promise<string>} text
  */
 async function getRequestPlan(config) {
-    let lang = 'en';
-    try {
-        const sys = await adapter.getForeignObjectAsync('system.config');
-        lang = (sys && sys.common && sys.common.language) || 'en';
-    } catch {
-        // English
-    }
+    const lang = await getSystemLanguage();
     const de = lang === 'de';
     if (!budget) {
         return de ? 'Noch keine Daten, die Instanz startet gerade.' : 'No data yet, the instance is starting.';

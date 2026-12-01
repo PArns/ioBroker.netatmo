@@ -340,6 +340,31 @@
                     "lg": 12,
                     "xl": 12
                 },
+                "location_elevation_manual": {
+                    "type": "checkbox",
+                    "label": "elevationManual",
+                    "hidden": "!data.netatmoWeather && !data.netatmoCoach",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_elevationNetatmo": {
+                    "type": "textSendTo",
+                    "command": "getElevation",
+                    "container": "text",
+                    "label": "Elevation",
+                    "help": "elevationAutoHelp",
+                    "hidden": "(!data.netatmoWeather && !data.netatmoCoach) || data.location_elevation_manual",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
                 "location_elevation": {
                     "type": "number",
                     "label": "Elevation",
@@ -348,7 +373,7 @@
                     "min": -500,
                     "max": 9000,
                     "default": 0,
-                    "hidden": "!data.netatmoWeather && !data.netatmoCoach",
+                    "hidden": "(!data.netatmoWeather && !data.netatmoCoach) || !data.location_elevation_manual",
                     "newLine": true,
                     "xs": 12,
                     "sm": 12,

@@ -50,7 +50,7 @@ Repeat step 3 whenever you change the products or the app data, otherwise some d
 
 If you use cameras, doorbell or alarms and have the iot adapter: select your iot instance in the tab "Realtime events".
 
-In the tab "Advanced" you see how many requests the adapter sent to Netatmo in the last hour and how often it currently updates your devices, see [How often is data updated?](#how-often-is-data-updated). You can also enter the elevation of your home for the dew point calculation.
+In the tab "Advanced" you see how many requests the adapter sent to Netatmo in the last hour and how often it currently updates your devices, see [How often is data updated?](#how-often-is-data-updated). The elevation for the dew point calculation is taken from Netatmo and shown there; tick "Enter elevation manually" only if it is wrong.
 
 ## Using the data
 
@@ -126,6 +126,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) State roles: absolute humidity `value`, absolute pressure `value.pressure`; name of the absolute minimum temperature date corrected
 * (@Schimi1983) Smoke and CO alarm: events are also taken over from the regular update, so the event states are filled without iot instance too (#190); old alarms from the update are not shown as active
 * (@Schimi1983) **Breaking:** the update interval is no longer set in the configuration. The adapter plans the updates itself from the Netatmo limit of 100 requests per hour (from March 2027): weather station and Home Coach every 10 minutes, cameras/doorbell/alarms/shutters as often as the remaining requests allow (at least 5 minutes with own app, 20 minutes with the shared app); switching, logins and restarts are counted, the plan adapts automatically. New states `info.requests.*` and display in the configuration
+* (@Schimi1983) Elevation for the dew point is taken from Netatmo; it can still be entered manually (an elevation entered before is kept)
 * (@Schimi1983) Roller shutters: `targetPosition` accepts -2 (jalousie mode) and -1 (stop) again when Netatmo reports a position step of 100; positions 0–100 are rounded to the step of the shutter (#281)
 
 ### 3.2.0 (2026-11-04)

@@ -437,7 +437,7 @@ async function main() {
     adapter.config.unknown_person_time = adapter.config.unknown_person_time || 24;
 
     adapter.config.location_elevation = Number(adapter.config.location_elevation) || 0;
-    if (adapter.config.location_elevation_manual === undefined) {
+    if (adapter.config.location_elevation_manual === undefined || adapter.config.location_elevation_manual === null) {
         // @KI_HINWEIS: Bis 4.0.0 gab es nur das Feld "Hoehe" (Standard 0). Ein eingetragener Wert gilt
         // weiter als manuell, 0 heisst: Hoehe von Netatmo uebernehmen. Einmalig in der Konfiguration
         // speichern (startet die Instanz einmal neu), damit das Haekchen in der Konfiguration passt.

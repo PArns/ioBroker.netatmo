@@ -11,6 +11,8 @@ const netatmo = require('./lib/netatmoLib');
 
 /** Minimum check interval of the weather station in minutes (Netatmo updates the data about every 10 minutes) */
 const WEATHER_MIN_INTERVAL = 10;
+/** Minimum update interval with an own Netatmo app (minutes), see Netatmo limit of 100 requests per user and hour from 03/2027 */
+const MIN_INTERVAL_OWN_APP = 5;
 let api = null;
 
 const NetatmoCoach = require('./lib/netatmoCoach');
@@ -409,13 +411,18 @@ function main() {
     adapter.config.cleanup_interval = parseInt(adapter.config.cleanup_interval, 10);
 
     // @KI_HINWEIS: Mit eigener Client-ID wurde bisher gar nicht validiert. Ein leeres Feld ergab
-    // setInterval(NaN) -> ca. 1 ms und damit API-Flooding. Mindestwerte: 10/20 min mit dem
-    // gemeinsamen ioBroker-Client, 1/5 min mit eigener Client-ID.
-    const minCheckInterval = individualCredentials ? 1 : 10;
+    // setInterval(NaN) -> ca. 1 ms und damit API-Flooding. Ab 01.03.2027 erlaubt Netatmo nur noch
+    // 100 Requests pro Nutzer und Stunde (vorher 500). Mindestwerte daher: 10/20 min mit dem
+    // gemeinsamen ioBroker-Client, 5/5 min mit eigener Client-ID. Zu kleine Werte werden auf das
+    // Minimum angehoben statt auf 10 zurueckgesetzt.
+    const minCheckInterval = individualCredentials ? MIN_INTERVAL_OWN_APP : 10;
     const minCleanupInterval = individualCredentials ? 5 : 20;
-    if (isNaN(adapter.config.check_interval) || adapter.config.check_interval < minCheckInterval) {
+    if (isNaN(adapter.config.check_interval)) {
         adapter.log.warn(`Invalid check interval "${adapter.config.check_interval}", fallback to 10 minutes`);
         adapter.config.check_interval = 10;
+    } else if (adapter.config.check_interval < minCheckInterval) {
+        adapter.log.warn(`Check interval ${adapter.config.check_interval} minutes is too short, using ${minCheckInterval} minutes (Netatmo request limit)`);
+        adapter.config.check_interval = minCheckInterval;
     }
 
     if (isNaN(adapter.config.cleanup_interval) || adapter.config.cleanup_interval < minCleanupInterval) {
@@ -494,8 +501,10 @@ function initialize() {
 
         coach.requestUpdateCoachStation();
 
+        // @KI_HINWEIS: Wie bei der Wetterstation liefert Netatmo neue Messwerte nur etwa alle 10 Minuten.
+        const coachInterval = Math.max(adapter.config.check_interval, WEATHER_MIN_INTERVAL);
         _coachUpdateInterval = setInterval(() =>
-            coach.requestUpdateCoachStation(), adapter.config.check_interval * 60 * 1000);
+            coach.requestUpdateCoachStation(), coachInterval * 60 * 1000);
     }
 
     if (adapter.config.netatmoWeather) {
@@ -507,7 +516,7 @@ function initialize() {
         // Intervalle liefern keine neueren Werte, verbrauchen aber Requests (Limits ab 03/2027).
         const weatherInterval = Math.max(adapter.config.check_interval, WEATHER_MIN_INTERVAL);
         if (weatherInterval !== adapter.config.check_interval) {
-            adapter.log.info(`Weather station is checked every ${WEATHER_MIN_INTERVAL} minutes, because Netatmo updates the station data only about every 10 minutes`);
+            adapter.log.info(`Weather station and Home Coach are checked every ${WEATHER_MIN_INTERVAL} minutes, because Netatmo updates their data only about every 10 minutes`);
         }
         _weatherUpdateInterval = setInterval(() =>
             station.requestUpdateWeatherStation(), weatherInterval * 60 * 1000);

@@ -9,11 +9,16 @@ const fs = require('fs');
 
 const netatmo = require('./lib/netatmoLib');
 
-/** Minimum check interval of the weather station in minutes (Netatmo updates the data about every 10 minutes) */
-const WEATHER_MIN_INTERVAL = 10;
-/** Minimum update interval with an own Netatmo app (minutes), see Netatmo limit of 100 requests per user and hour from 03/2027 */
-const MIN_INTERVAL_OWN_APP = 5;
+const RequestBudget = require('./lib/requestBudget');
 let api = null;
+/** @type {RequestBudget|null} */
+let budget = null;
+/** @type {{[group: string]: ioBroker.Timeout|NodeJS.Timeout|null}} next polling per group */
+const pollTimers = {};
+/** @type {{value: number, name: string}|null} elevation Netatmo reported for the station */
+let netatmoElevation = null;
+/** Text of the last logged polling plan */
+let lastPlanText = '';
 
 const NetatmoCoach = require('./lib/netatmoCoach');
 let coach = null;
@@ -36,13 +41,6 @@ let doorbell = null;
 const NetatmoBubendorff = require('./lib/netatmoBubendorff');
 let bubendorff = null;
 
-let _coachUpdateInterval;
-let _weatherUpdateInterval;
-let _welcomeUpdateInterval;
-let _smokedetectorUpdateInterval;
-let _cosensorUpdateInterval;
-let _doorbellUpdateInterval;
-let _bubendorffUpdateInterval;
 
 let usedClientId;
 let usedClientSecret;
@@ -84,6 +82,20 @@ function startAdapter(options) {
                 case 'setHome':
                     welcome && welcome.setHome(obj.message, (err, res) => {
                         obj.callback && adapter.sendTo(obj.from, obj.command, {err, res}, obj.callback);
+                    });
+                    break;
+                case 'getRequestPlan':
+                    getRequestPlan(obj.message).then(text => {
+                        obj.callback && adapter.sendTo(obj.from, obj.command, {text}, obj.callback);
+                    });
+                    break;
+                case 'getElevation':
+                    getSystemLanguage().then(lang => {
+                        const de = lang === 'de';
+                        const text = netatmoElevation
+                            ? `${netatmoElevation.value} m${netatmoElevation.name ? ` – ${netatmoElevation.name}` : ''}`
+                            : (de ? 'noch nicht bekannt' : 'not known yet');
+                        obj.callback && adapter.sendTo(obj.from, obj.command, {text}, obj.callback);
                     });
                     break;
                 case 'getOAuthStartLink': {
@@ -181,6 +193,7 @@ function startAdapter(options) {
             stopped = true;
             cleanupResources();
             api && api.stop();
+            budget && void budget.stop();
             adapter.setState('info.connection', {val: false, ack: true});
             adapter.log.info('cleaned everything up...');
             callback();
@@ -225,18 +238,15 @@ function startAdapter(options) {
         }
     });
 
-    adapter.on('ready', () => main());
+    adapter.on('ready', () => main().catch(err => adapter.log.error(`Cannot start: ${err.message}`)));
 }
 
 function cleanupResources() {
     try {
-        _coachUpdateInterval && clearInterval(_coachUpdateInterval);
-        _weatherUpdateInterval && clearInterval(_weatherUpdateInterval);
-        _welcomeUpdateInterval && clearInterval(_welcomeUpdateInterval);
-        _smokedetectorUpdateInterval && clearInterval(_smokedetectorUpdateInterval);
-        _cosensorUpdateInterval && clearInterval(_cosensorUpdateInterval);
-        _doorbellUpdateInterval && clearInterval(_doorbellUpdateInterval);
-        _bubendorffUpdateInterval && clearInterval(_bubendorffUpdateInterval);
+        for (const group of Object.keys(pollTimers)) {
+            pollTimers[group] && clearTimeout(pollTimers[group]);
+            pollTimers[group] = null;
+        }
 
         station && station.finalize();
         coach && coach.finalize();
@@ -357,7 +367,7 @@ function isEquivalent(a, b) {
 }
 
 
-function main() {
+async function main() {
     adapter.setState('info.connection', {val: false, ack: true});
 
     let scope = '';
@@ -414,23 +424,11 @@ function main() {
         adapter.log.error(`Error reading stored tokens: ${err.message}`);
     }
 
-    adapter.config.check_interval = parseInt(adapter.config.check_interval, 10);
     adapter.config.cleanup_interval = parseInt(adapter.config.cleanup_interval, 10);
 
-    // Before, the interval was not validated with an own client ID; an empty field resulted in
-    // setInterval(NaN) -> about 1 ms and flooded the API. From March 2027 Netatmo allows only 100
-    // requests per user and hour (before: 500). Minimum: 10/20 min with the shared ioBroker app,
-    // 5/5 min with an own app. Too small values are raised to the minimum instead of reset to 10.
-    const minCheckInterval = individualCredentials ? MIN_INTERVAL_OWN_APP : 10;
+    // The update interval is no longer configured, it is planned from the request budget
+    // (lib/requestBudget.js, Netatmo limit of 100 requests per user and hour from March 2027).
     const minCleanupInterval = individualCredentials ? 5 : 20;
-    if (isNaN(adapter.config.check_interval)) {
-        adapter.log.warn(`Invalid check interval "${adapter.config.check_interval}", fallback to 10 minutes`);
-        adapter.config.check_interval = 10;
-    } else if (adapter.config.check_interval < minCheckInterval) {
-        adapter.log.warn(`Check interval ${adapter.config.check_interval} minutes is too short, using ${minCheckInterval} minutes (Netatmo request limit)`);
-        adapter.config.check_interval = minCheckInterval;
-    }
-
     if (isNaN(adapter.config.cleanup_interval) || adapter.config.cleanup_interval < minCleanupInterval) {
         adapter.log.warn(`Invalid cleanup interval "${adapter.config.cleanup_interval}", fallback to 60 minutes`);
         adapter.config.cleanup_interval = 60;
@@ -438,7 +436,34 @@ function main() {
 
     adapter.config.unknown_person_time = adapter.config.unknown_person_time || 24;
 
-    adapter.config.location_elevation = adapter.config.location_elevation || 0;
+    adapter.config.location_elevation = Number(adapter.config.location_elevation) || 0;
+    if (adapter.config.location_elevation_manual === undefined || adapter.config.location_elevation_manual === null) {
+        // Up to 4.0.0 there was only the field "elevation" (default 0). An entered value stays manual,
+        // 0 means: take the elevation from Netatmo. Saved once in the configuration (restarts the
+        // instance once), so the checkbox on the configuration page matches.
+        // Deliberately no default in io-package.json: js-controller adds new native defaults on update,
+        // then old and new configurations could not be told apart.
+        const manual = adapter.config.location_elevation !== 0;
+        adapter.log.info(`Elevation is ${manual ? `kept as entered (${adapter.config.location_elevation} m)` : 'taken from Netatmo'} from now on`);
+        await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {native: {location_elevation_manual: manual}});
+        return;
+    }
+
+    /**
+     * Elevation for the dew point: entered value or the one Netatmo reports for the station.
+     * @param {{altitude?: number}|undefined} place place of the station from Netatmo
+     * @param {string} [name] name of the station
+     * @returns {number} elevation in meters
+     */
+    adapter.getElevation = (place, name) => {
+        if (place && typeof place.altitude === 'number') {
+            netatmoElevation = {value: place.altitude, name: name || ''};
+        }
+        if (adapter.config.location_elevation_manual || !place || typeof place.altitude !== 'number') {
+            return adapter.config.location_elevation;
+        }
+        return place.altitude;
+    };
 
     usedClientId = id;
     usedClientSecret = secret;
@@ -456,8 +481,12 @@ function main() {
         auth.refresh_token = refresh_token;
     }
 
+    budget = new RequestBudget(adapter, {shared: !individualCredentials});
+    await budget.init();
+
     api = new netatmo();
     api.setAdapter(adapter);
+    api.setBudget(budget);
 
     api.on('error', err => {
         adapter.log.warn(`API Error: ${err.message}`);
@@ -504,74 +533,133 @@ function main() {
 function initialize() {
     if (adapter.config.netatmoCoach) {
         coach = new NetatmoCoach(api, adapter);
-
-        coach.requestUpdateCoachStation();
-
-        // Like for the weather station, Netatmo provides new values only about every 10 minutes.
-        const coachInterval = Math.max(adapter.config.check_interval, WEATHER_MIN_INTERVAL);
-        _coachUpdateInterval = setInterval(() =>
-            coach.requestUpdateCoachStation(), coachInterval * 60 * 1000);
     }
-
     if (adapter.config.netatmoWeather) {
         station = new NetatmoStation(api, adapter);
-
-        station.requestUpdateWeatherStation();
-
-        // Netatmo updates the station data only about every 10 minutes. Shorter intervals bring no newer
-        // values but use requests (limits from March 2027).
-        const weatherInterval = Math.max(adapter.config.check_interval, WEATHER_MIN_INTERVAL);
-        if (weatherInterval !== adapter.config.check_interval) {
-            adapter.log.info(`Weather station and Home Coach are checked every ${WEATHER_MIN_INTERVAL} minutes, because Netatmo updates their data only about every 10 minutes`);
-        }
-        _weatherUpdateInterval = setInterval(() =>
-            station.requestUpdateWeatherStation(), weatherInterval * 60 * 1000);
     }
-
     if (adapter.config.netatmoWelcome) {
         welcome = new NetatmoWelcome(api, adapter);
         welcome.init();
-        welcome.requestUpdateIndoorCamera();
-
-        _welcomeUpdateInterval = setInterval(() =>
-            welcome.requestUpdateIndoorCamera(), adapter.config.check_interval * 2 * 60 * 1000);
     }
-
     if (adapter.config.netatmoSmokedetector) {
         smokedetector = new NetatmoSmokedetector(api, adapter);
         smokedetector.init();
-        smokedetector.requestUpdateSmokedetector();
-
-        _smokedetectorUpdateInterval = setInterval(() =>
-            smokedetector.requestUpdateSmokedetector(), adapter.config.check_interval * 2 * 60 * 1000);
     }
-
     if (adapter.config.netatmoCOSensor) {
         cosensor = new NetatmoCOSensor(api, adapter);
         cosensor.init();
-        cosensor.requestUpdateCOSensor();
-
-        _cosensorUpdateInterval = setInterval(() =>
-            cosensor.requestUpdateCOSensor(), adapter.config.check_interval * 2 * 60 * 1000);
     }
-
     if (adapter.config.netatmoDoorBell) {
         doorbell = new NetatmoDoorBell(api, adapter);
         doorbell.init();
-        doorbell.requestUpdateDoorBell();
-
-        _doorbellUpdateInterval = setInterval(() =>
-            doorbell.requestUpdateDoorBell(), adapter.config.check_interval * 2 * 60 * 1000);
     }
-
     if (adapter.config.netatmoBubendorff) {
         bubendorff = new NetatmoBubendorff(api, adapter);
         bubendorff.init();
-        bubendorff.requestUpdateBubendorff();
-
-        _bubendorffUpdateInterval = setInterval(() =>
-            bubendorff.requestUpdateBubendorff(), adapter.config.check_interval * 2 * 60 * 1000);
     }
+
+    for (const group of activeGroups(adapter.config)) {
+        pollGroup(group);
+    }
+}
+
+/**
+ * Polling groups of the selected device types.
+ * @param {Record<string, any>} config instance configuration (or the values from the configuration page)
+ * @returns {string[]} groups: 'weather', 'coach', 'home'
+ */
+function activeGroups(config) {
+    const groups = [];
+    config.netatmoWeather && groups.push('weather');
+    config.netatmoCoach && groups.push('coach');
+    if (config.netatmoWelcome || config.netatmoSmokedetector || config.netatmoCOSensor || config.netatmoDoorBell || config.netatmoBubendorff) {
+        groups.push('home');
+    }
+    return groups;
+}
+
+/**
+ * Polls one group and plans its next polling from the request budget.
+ * Instead of fixed intervals the next update is planned after each update: from March 2027
+ * Netatmo allows only 100 requests per user and hour, and switching and restarts use them too.
+ * The products of the group "home" are updated at the same time, netatmoLib combines them into
+ * one update (homedataExtended).
+ * @param {string} group 'weather', 'coach' or 'home'
+ */
+function pollGroup(group) {
+    pollTimers[group] = null;
+    if (stopped || !budget) {
+        return;
+    }
+    const wait = budget.waitTime();
+    if (wait > 0) {
+        adapter.log.debug(`Request budget used up, next ${group} update in ${Math.round(wait / 1000)} s`);
+        pollTimers[group] = setTimeout(() => pollGroup(group), wait);
+        return;
+    }
+
+    budget.recordCycle(group);
+    api.poll(group, () => {
+        if (group === 'weather') {
+            station && station.requestUpdateWeatherStation();
+        } else if (group === 'coach') {
+            coach && coach.requestUpdateCoachStation();
+        } else {
+            welcome && welcome.requestUpdateIndoorCamera();
+            smokedetector && smokedetector.requestUpdateSmokedetector();
+            cosensor && cosensor.requestUpdateCOSensor();
+            doorbell && doorbell.requestUpdateDoorBell();
+            bubendorff && bubendorff.requestUpdateBubendorff();
+        }
+    });
+
+    const plan = budget.plan(activeGroups(adapter.config));
+    void budget.publish(plan);
+    const text = RequestBudget.describe(plan.intervals, 'en');
+    if (text !== lastPlanText) {
+        const message = `Netatmo requests in the last hour: ${plan.used} (at most ${plan.cap}). Polling: ${text}`;
+        lastPlanText ? adapter.log.debug(message) : adapter.log.info(message);
+        lastPlanText = text;
+    }
+    pollTimers[group] = setTimeout(() => pollGroup(group), plan.intervals[group] * 60 * 1000);
+}
+
+/**
+ * @returns {Promise<string>} language of the ioBroker system, default 'en'
+ */
+async function getSystemLanguage() {
+    try {
+        const sys = await adapter.getForeignObjectAsync('system.config');
+        return (sys && sys.common && sys.common.language) || 'en';
+    } catch {
+        return 'en';
+    }
+}
+
+/**
+ * Text for the configuration page: requests of the last hour and the planned intervals.
+ * @param {Record<string, any>} config values from the configuration page (device types, id, secret)
+ * @returns {Promise<string>} text
+ */
+async function getRequestPlan(config) {
+    const lang = await getSystemLanguage();
+    const de = lang === 'de';
+    if (!budget) {
+        return de ? 'Noch keine Daten, die Instanz startet gerade.' : 'No data yet, the instance is starting.';
+    }
+    config = config || {};
+    const shared = !(config.id && config.secret);
+    const plan = budget.plan(activeGroups(config), undefined, shared);
+    const c = budget.counts();
+    const limit = RequestBudget.NETATMO_LIMIT;
+    if (de) {
+        return `Letzte Stunde: ${c.total} von ${limit} Abfragen an Netatmo (Daten ${c.polling} · Schalten/Sonstiges ${c.other} · Anmeldung ${c.auth}). ` +
+            `Geplant: ${RequestBudget.describe(plan.intervals, 'de')} – zusammen ca. ${plan.polling} pro Stunde. ` +
+            `Der Adapter nutzt höchstens ${plan.cap}; wird viel geschaltet, fragt er automatisch seltener ab.`;
+    }
+    return `Last hour: ${c.total} of ${limit} requests to Netatmo (data ${c.polling} · switching/other ${c.other} · login ${c.auth}). ` +
+        `Planned: ${RequestBudget.describe(plan.intervals, 'en')} – about ${plan.polling} per hour. ` +
+        `The adapter uses at most ${plan.cap}; when you switch a lot, it polls less often automatically.`;
 }
 
 // If started as allInOne mode => return function to create instance

@@ -410,11 +410,10 @@ function main() {
     adapter.config.check_interval = parseInt(adapter.config.check_interval, 10);
     adapter.config.cleanup_interval = parseInt(adapter.config.cleanup_interval, 10);
 
-    // @KI_HINWEIS: Mit eigener Client-ID wurde bisher gar nicht validiert. Ein leeres Feld ergab
-    // setInterval(NaN) -> ca. 1 ms und damit API-Flooding. Ab 01.03.2027 erlaubt Netatmo nur noch
-    // 100 Requests pro Nutzer und Stunde (vorher 500). Mindestwerte daher: 10/20 min mit dem
-    // gemeinsamen ioBroker-Client, 5/5 min mit eigener Client-ID. Zu kleine Werte werden auf das
-    // Minimum angehoben statt auf 10 zurueckgesetzt.
+    // Before, the interval was not validated with an own client ID; an empty field resulted in
+    // setInterval(NaN) -> about 1 ms and flooded the API. From March 2027 Netatmo allows only 100
+    // requests per user and hour (before: 500). Minimum: 10/20 min with the shared ioBroker app,
+    // 5/5 min with an own app. Too small values are raised to the minimum instead of reset to 10.
     const minCheckInterval = individualCredentials ? MIN_INTERVAL_OWN_APP : 10;
     const minCleanupInterval = individualCredentials ? 5 : 20;
     if (isNaN(adapter.config.check_interval)) {
@@ -501,7 +500,7 @@ function initialize() {
 
         coach.requestUpdateCoachStation();
 
-        // @KI_HINWEIS: Wie bei der Wetterstation liefert Netatmo neue Messwerte nur etwa alle 10 Minuten.
+        // Like for the weather station, Netatmo provides new values only about every 10 minutes.
         const coachInterval = Math.max(adapter.config.check_interval, WEATHER_MIN_INTERVAL);
         _coachUpdateInterval = setInterval(() =>
             coach.requestUpdateCoachStation(), coachInterval * 60 * 1000);
@@ -512,8 +511,8 @@ function initialize() {
 
         station.requestUpdateWeatherStation();
 
-        // @KI_HINWEIS: Netatmo aktualisiert die Stationsdaten nur etwa alle 10 Minuten. Kuerzere
-        // Intervalle liefern keine neueren Werte, verbrauchen aber Requests (Limits ab 03/2027).
+        // Netatmo updates the station data only about every 10 minutes. Shorter intervals bring no newer
+        // values but use requests (limits from March 2027).
         const weatherInterval = Math.max(adapter.config.check_interval, WEATHER_MIN_INTERVAL);
         if (weatherInterval !== adapter.config.check_interval) {
             adapter.log.info(`Weather station and Home Coach are checked every ${WEATHER_MIN_INTERVAL} minutes, because Netatmo updates their data only about every 10 minutes`);

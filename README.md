@@ -119,7 +119,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
 
 ### 4.2.0 (2026-12-02)
-* (@Schimi1983) **Breaking:** Home Coach: the old status states directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are deleted, the values are in `info` since 4.1.0 (`info.reachable`, `info.firmware`, `info.wifi_status`, `info.wifi_strength`)
+* (@Schimi1983) Home Coach: the old status states directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are deleted, the values are in `info` since 4.1.0 (`info.reachable`, `info.firmware`, `info.wifi_status`, `info.wifi_strength`)
 * (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
 * (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)
 

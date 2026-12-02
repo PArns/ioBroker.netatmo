@@ -115,7 +115,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.3.1 (2026-12-02)
 * (@Schimi1983) Netatmo library uses only the timers of the adapter; README links the older changelog
 
 ### 4.3.0 (2026-12-02)
@@ -139,21 +139,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) Removed unused variables and code; a camera event variable was created as a global variable
 * (@Schimi1983) Configuration and README: "own Netatmo app" renamed to "own access data" to avoid confusion with the Netatmo app on phones and tablets
 * (@Schimi1983) State roles: smoke alarm `smoke.active` is `sensor.alarm.fire`, CO alarm `co_detected.active` is `sensor.alarm`, gust angle is `value.direction.wind`
-
-### 4.0.0 (2026-12-02)
-* (@Schimi1983) Maintenance: Node.js 22 or newer is required, js-controller 6.0.11 and admin 7.6.20 as minimum; dependencies updated; tests run with Node.js 22, 24 and 26 via the ioBroker testing actions
-* (@Schimi1983) README and configuration page simplified for easier setup (step-by-step guide, plain language)
-* (@Schimi1983) Removed outdated admin/words.js and the deprecated common.title
-* (@Schimi1983) **Breaking:** status values of weather station and Home Coach moved into the `info` folder of each device like for all other devices (`info.reachable`, `info.firmware`, `info.wifi_status`/`wifi_strength`, `info.rf_status`/`rf_strength`, `info.battery`, new `info.battery_level`); the old states are deleted: weather station `Reachable`, `Firmware`, `WifiStatus`, `RfStatus`, `BatteryStatus`, Home Coach `reachable`, `firmware`, `wifi_status`, `wifi_status_num` (Home Coach since 4.2.0)
-* (@Schimi1983) Fewer requests to Netatmo (Netatmo allows only 100 requests per user and hour from March 2027): cameras, doorbell, smoke/CO alarms and shutters share one request per update, the home structure is read only every 3 hours (or when Netatmo reports a change), homes without devices are skipped; minimum update interval with an own app is now 5 minutes; weather station and Home Coach are checked at most every 10 minutes
-* (@Schimi1983) When Netatmo reports that the request limit is reached, requests are paused (as long as Netatmo says, at most 1 hour) and resume automatically
-* (@Schimi1983) A single failed request (Netatmo often answers "Service temporarily unavailable" once) is only logged as debug; a warning follows from the second failed request in a row
-* (@Schimi1983) Doorbell: `ring` is set also when nobody answers, with the first message Netatmo sends for the call (start of the video call, `incoming_call` or `missed_call`); late messages of the same call no longer set `ring` again
-* (@Schimi1983) State roles: absolute humidity `value`, absolute pressure `value.pressure`; name of the absolute minimum temperature date corrected
-* (@Schimi1983) Smoke and CO alarm: events are also taken over from the regular update, so the event states are filled without iot instance too (#190); old alarms from the update are not shown as active
-* (@Schimi1983) **Breaking:** the update interval is no longer set in the configuration. The adapter plans the updates itself from the Netatmo limit of 100 requests per hour (from March 2027): weather station and Home Coach every 10 minutes, cameras/doorbell/alarms/shutters as often as the remaining requests allow (at least 5 minutes with own app, 20 minutes with the shared app); switching, logins and restarts are counted, the plan adapts automatically. New states `info.requests.*` and display in the configuration
-* (@Schimi1983) Elevation for the dew point is taken from Netatmo; it can still be entered manually (an elevation entered before is kept)
-* (@Schimi1983) Roller shutters: `targetPosition` accepts -2 (jalousie mode) and -1 (stop) again when Netatmo reports a position step of 100; positions 0–100 are rounded to the step of the shutter (#281)
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

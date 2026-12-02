@@ -55,9 +55,7 @@
     "@iobroker/adapter-dev": "^1.5.0",
     "@iobroker/dev-server": "^0.8.0",
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/testing": "^6.3.4",
-    "chai": "^6.3.0",
-    "mocha": "^12.0.3"
+    "@iobroker/testing": "^6.3.4"
   },
   "bugs": {
     "url": "https://github.com/ioBroker/ioBroker.netatmo/issues"

@@ -119,12 +119,11 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
 
 ### 4.2.0 (2026-12-02)
-* (@Schimi1983) Home Coach: the old status states directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are deleted, the values are in `info` since 4.1.0 (`info.reachable`, `info.firmware`, `info.wifi_status`, `info.wifi_strength`)
 * (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
 * (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)
 
 ### 4.1.0 (2026-12-02)
-* (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices; the old states stay until the next major version
+* (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices
 * (@Schimi1983, @henesseye) Cameras: `atHome` and `out_of_sight` of known persons are updated again (values from homestatus were not used) and set immediately when the camera sees a known person
 * (@Schimi1983, @henesseye) Cameras: events of door/window tags (`tag_big_move`, `tag_small_move`, `tag_open`, type 4–6) and of the siren (`home_alarm`, type 7) are written to `LastEventData` of the camera (#255)
 * (@Schimi1983) Maintenance: ESLint 9 with the ioBroker configuration, code formatted with prettier and checked in the CI (#216); `node:` prefix for Node.js modules; mocha 12, dev-server 0.8, CodeQL actions v4
@@ -136,7 +135,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) Maintenance: Node.js 22 or newer is required, js-controller 6.0.11 and admin 7.6.20 as minimum; dependencies updated; tests run with Node.js 22, 24 and 26 via the ioBroker testing actions
 * (@Schimi1983) README and configuration page simplified for easier setup (step-by-step guide, plain language)
 * (@Schimi1983) Removed outdated admin/words.js and the deprecated common.title
-* (@Schimi1983) **Breaking:** weather station status values moved into the `info` folder of each device like for all other devices (`info.reachable`, `info.firmware`, `info.wifi_status`/`wifi_strength`, `info.rf_status`/`rf_strength`, `info.battery`, new `info.battery_level`); the old states `Reachable`, `Firmware`, `WifiStatus`, `RfStatus`, `BatteryStatus` are deleted
+* (@Schimi1983) **Breaking:** status values of weather station and Home Coach moved into the `info` folder of each device like for all other devices (`info.reachable`, `info.firmware`, `info.wifi_status`/`wifi_strength`, `info.rf_status`/`rf_strength`, `info.battery`, new `info.battery_level`); the old states are deleted: weather station `Reachable`, `Firmware`, `WifiStatus`, `RfStatus`, `BatteryStatus`, Home Coach `reachable`, `firmware`, `wifi_status`, `wifi_status_num` (Home Coach since 4.2.0)
 * (@Schimi1983) Fewer requests to Netatmo (Netatmo allows only 100 requests per user and hour from March 2027): cameras, doorbell, smoke/CO alarms and shutters share one request per update, the home structure is read only every 3 hours (or when Netatmo reports a change), homes without devices are skipped; minimum update interval with an own app is now 5 minutes; weather station and Home Coach are checked at most every 10 minutes
 * (@Schimi1983) When Netatmo reports that the request limit is reached, requests are paused (as long as Netatmo says, at most 1 hour) and resume automatically
 * (@Schimi1983) A single failed request (Netatmo often answers "Service temporarily unavailable" once) is only logged as debug; a warning follows from the second failed request in a row

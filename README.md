@@ -115,7 +115,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.4.0 (2026-12-02)
 * (@Schimi1983) Weather station and Home Coach: the update is timed about one minute after the device has sent new values to Netatmo. Before, the values could be up to 10 minutes old when they were fetched; the number of requests stays the same
 * (@Schimi1983) `info.requests.limit` was shown with the quality "initial value" (orange in the objects tab) when the limit equals the default of 85
 
@@ -134,15 +134,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 ### 4.2.0 (2026-12-02)
 * (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
 * (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)
-
-### 4.1.0 (2026-12-02)
-* (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices
-* (@Schimi1983, @henesseye) Cameras: `atHome` and `out_of_sight` of known persons are updated again (values from homestatus were not used) and set immediately when the camera sees a known person
-* (@Schimi1983, @henesseye) Cameras: events of door/window tags (`tag_big_move`, `tag_small_move`, `tag_open`, type 4–6) and of the siren (`home_alarm`, type 7) are written to `LastEventData` of the camera (#255)
-* (@Schimi1983) Maintenance: ESLint 9 with the ioBroker configuration, code formatted with prettier and checked in the CI (#216); `node:` prefix for Node.js modules; mocha 12, dev-server 0.8, CodeQL actions v4
-* (@Schimi1983) Removed unused variables and code; a camera event variable was created as a global variable
-* (@Schimi1983) Configuration and README: "own Netatmo app" renamed to "own access data" to avoid confusion with the Netatmo app on phones and tablets
-* (@Schimi1983) State roles: smoke alarm `smoke.active` is `sensor.alarm.fire`, CO alarm `co_detected.active` is `sensor.alarm`, gust angle is `value.direction.wind`
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

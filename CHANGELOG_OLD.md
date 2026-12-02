@@ -1,4 +1,22 @@
 # Older changes
+## 3.2.0 (2026-11-04)
+* (@Schimi1983) Fixed adapter crash when changing a state (e.g. camera monitoring) while the access token had expired
+* (@Schimi1983) Token refresh: an invalid refresh token is now reported (re-authentication required) instead of silently starting without data; no endless refresh loop; only one refresh at a time (Netatmo rotates refresh tokens)
+* (@Schimi1983) Access and refresh tokens and the client secret are no longer written to the log
+* (@Schimi1983) Update intervals are validated also with own client ID (empty value led to polling every millisecond)
+* (@Schimi1983) A failing event request no longer discards the home and device status of the update cycle
+* (@Schimi1983) Device status for all devices: reachable, error, signal strength, battery and firmware; offline/online is logged; new state info.connection
+* (@Schimi1983) Temporary Netatmo outages (5xx, timeouts, "Service temporarily unavailable") are logged as warning and only as error after 3 failed requests in a row; recovery is logged; no more duplicate log entries per error
+* (@Schimi1983) Realtime events keep working after re-authentication
+* (@Schimi1983) Doorbell: "ring" is reset automatically 60 seconds after the call (Netatmo does not reliably send accepted_call), immediately on accepted_call/missed_call, and on adapter start
+* (@Schimi1983) README reworked according to the ioBroker guidelines, older changelog entries moved to CHANGELOG_OLD.md
+* (@Schimi1983) Reworked configuration page: tabs, responsive layout, info boxes, units and input validation, translations for all languages; requires admin >= 7.6.19
+* (@Schimi1983) Help text for event retention corrected (hours instead of minutes); default update interval 10 minutes
+* (@Schimi1983) State roles corrected according to the ioBroker state roles (e.g. `date` instead of the non-existing `value.date`, `text` for texts instead of the generic `state`, `level`/`value.blind` for roller shutters); only roles changed, IDs, types and values stay the same
+* (@Apollon77) Removed the usage of a deprecated API from Netatmo which was used to enrich person data
+* (@Apollon77) Added product type NACamDoorTag
+* (@Apollon77) Allows value -2 for target position of Bubendorff roller shutters to put a Bubendorff shutter with jalousieable slats in jalousie mode
+
 ## 3.1.0 (2023-01-06)
 * (Apollon77) Add support for Bubendorff roller shutters
 * (Apollon77) Fix Monitoring State for Welcomes

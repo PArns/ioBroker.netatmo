@@ -115,7 +115,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.3.0 (2026-12-02)
 * (@Schimi1983) The client secret is stored encrypted; an existing secret is encrypted automatically at the first start. Username and password of the old login (switched off by Netatmo in 2022) are removed from the configuration
 * (@Schimi1983) Requests to Netatmo use the fetch built into Node.js instead of the deprecated package `request`, with a timeout of 60 seconds
 * (@Schimi1983) Timers via the adapter (cleared automatically when the adapter stops)
@@ -151,24 +151,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) **Breaking:** the update interval is no longer set in the configuration. The adapter plans the updates itself from the Netatmo limit of 100 requests per hour (from March 2027): weather station and Home Coach every 10 minutes, cameras/doorbell/alarms/shutters as often as the remaining requests allow (at least 5 minutes with own app, 20 minutes with the shared app); switching, logins and restarts are counted, the plan adapts automatically. New states `info.requests.*` and display in the configuration
 * (@Schimi1983) Elevation for the dew point is taken from Netatmo; it can still be entered manually (an elevation entered before is kept)
 * (@Schimi1983) Roller shutters: `targetPosition` accepts -2 (jalousie mode) and -1 (stop) again when Netatmo reports a position step of 100; positions 0–100 are rounded to the step of the shutter (#281)
-
-### 3.2.0 (2026-11-04)
-* (@Schimi1983) Fixed adapter crash when changing a state (e.g. camera monitoring) while the access token had expired
-* (@Schimi1983) Token refresh: an invalid refresh token is now reported (re-authentication required) instead of silently starting without data; no endless refresh loop; only one refresh at a time (Netatmo rotates refresh tokens)
-* (@Schimi1983) Access and refresh tokens and the client secret are no longer written to the log
-* (@Schimi1983) Update intervals are validated also with own client ID (empty value led to polling every millisecond)
-* (@Schimi1983) A failing event request no longer discards the home and device status of the update cycle
-* (@Schimi1983) Device status for all devices: reachable, error, signal strength, battery and firmware; offline/online is logged; new state info.connection
-* (@Schimi1983) Temporary Netatmo outages (5xx, timeouts, "Service temporarily unavailable") are logged as warning and only as error after 3 failed requests in a row; recovery is logged; no more duplicate log entries per error
-* (@Schimi1983) Realtime events keep working after re-authentication
-* (@Schimi1983) Doorbell: "ring" is reset automatically 60 seconds after the call (Netatmo does not reliably send accepted_call), immediately on accepted_call/missed_call, and on adapter start
-* (@Schimi1983) README reworked according to the ioBroker guidelines, older changelog entries moved to CHANGELOG_OLD.md
-* (@Schimi1983) Reworked configuration page: tabs, responsive layout, info boxes, units and input validation, translations for all languages; requires admin >= 7.6.19
-* (@Schimi1983) Help text for event retention corrected (hours instead of minutes); default update interval 10 minutes
-* (@Schimi1983) State roles corrected according to the ioBroker state roles (e.g. `date` instead of the non-existing `value.date`, `text` for texts instead of the generic `state`, `level`/`value.blind` for roller shutters); only roles changed, IDs, types and values stay the same
-* (@Apollon77) Removed the usage of a deprecated API from Netatmo which was used to enrich person data
-* (@Apollon77) Added product type NACamDoorTag
-* (@Apollon77) Allows value -2 for target position of Bubendorff roller shutters to put a Bubendorff shutter with jalousieable slats in jalousie mode
 
 ## License
 

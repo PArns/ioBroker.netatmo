@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "4.1.0",
+    "version": "4.2.0",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "4.2.0": {
+        "en": "Breaking: Home Coach: the old status states in the device are deleted, the values are in the folder info\nConfiguration: which devices need own access data is described correctly",
+        "de": "Breaking: Home Coach: die alten Statuswerte im Gerät werden gelöscht, die Werte liegen im Ordner info\nKonfiguration: welche Geräte eigene Zugangsdaten brauchen, ist jetzt korrekt beschrieben",
+        "ru": "Критическое изменение: Home Coach: старые значения состояния в устройстве удаляются, значения находятся в папке info\nНастройки: правильно описано, каким устройствам нужны собственные данные доступа",
+        "pt": "Alteração incompatível: Home Coach: os estados antigos no dispositivo são eliminados, os valores estão na pasta info\nConfiguração: está descrito corretamente que dispositivos precisam de dados de acesso próprios",
+        "nl": "Breaking: Home Coach: de oude statuswaarden in het apparaat worden verwijderd, de waarden staan in de map info\nConfiguratie: welke apparaten eigen toegangsgegevens nodig hebben, is nu correct beschreven",
+        "fr": "Changement majeur : Home Coach : les anciens états dans l'appareil sont supprimés, les valeurs sont dans le dossier info\nConfiguration : les appareils qui nécessitent des identifiants personnels sont décrits correctement",
+        "it": "Modifica incompatibile: Home Coach: i vecchi stati nel dispositivo vengono eliminati, i valori sono nella cartella info\nConfigurazione: è descritto correttamente quali dispositivi richiedono credenziali proprie",
+        "es": "Cambio incompatible: Home Coach: los estados antiguos en el dispositivo se eliminan, los valores están en la carpeta info\nConfiguración: se describe correctamente qué dispositivos necesitan datos de acceso propios",
+        "pl": "Zmiana niekompatybilna: Home Coach: stare stany w urządzeniu są usuwane, wartości są w folderze info\nKonfiguracja: poprawnie opisano, które urządzenia wymagają własnych danych dostępowych",
+        "uk": "Критична зміна: Home Coach: старі значення стану в пристрої видаляються, значення знаходяться в папці info\nНалаштування: правильно описано, яким пристроям потрібні власні дані доступу",
+        "zh-cn": "重大变更：Home Coach：设备中的旧状态值被删除，数值位于 info 文件夹中\n配置：正确说明了哪些设备需要自己的访问凭据"
+      },
       "4.1.0": {
         "en": "Home Coach: device status also in the folder info, the old states stay until the next major version\nCameras: atHome of known persons is updated again; events of door/window tags and siren\nRoles of smoke and CO alarm and gust angle corrected\nConfiguration: \"own access data\" instead of \"own Netatmo app\"\nMaintenance: ESLint 9, dependencies updated",
         "de": "Home Coach: Gerätestatus auch im Ordner info, die alten Datenpunkte bleiben bis zur nächsten Hauptversion\nKameras: atHome bekannter Personen wird wieder aktualisiert; Ereignisse von Tür-/Fenstersensoren und Sirene\nRollen von Rauch- und CO-Melder und Böenrichtung korrigiert\nKonfiguration: \"eigene Zugangsdaten\" statt \"eigene Netatmo-App\"\nWartung: ESLint 9, Abhängigkeiten aktualisiert",
@@ -93,19 +106,6 @@
         "pl": "Zamknięte przedmioty dla urządzeń Welcome",
         "uk": "Додано відсутні об'єкти для вітальних пристроїв",
         "zh-cn": "添加用于湿度装置的缺失物品"
-      },
-      "2.1.1": {
-        "en": "Make sure device types that require custom credentials are not selectable in UI without entering them\nFix a potential crash case",
-        "de": "Stellen Sie sicher, dass Gerätetypen, die benutzerdefinierte Anmeldeinformationen benötigen, in UI nicht wählbar sind, ohne sie einzugeben\nEin potenzieller Crashfall beheben",
-        "ru": "Убедитесь, что типы устройств, которые требуют пользовательские учетные данные не выбираются в UI, не входя в них\nИсправление потенциального случай аварии",
-        "pt": "Certifique-se de que os tipos de dispositivo que exigem credenciais personalizadas não são selecionáveis na interface do usuário sem entrar neles\nCorrigir um caso de acidente potencial",
-        "nl": "Zorg ervoor dat apparaattypes die gebruikelijke referenties nodig hebben niet geselecteerd in UI zonder ze binnen te komen\nMaak een mogelijke crash zaak",
-        "fr": "Assurez-vous que les types de périphériques qui nécessitent des identifiants personnalisés ne sont pas sélectionnables dans l'interface utilisateur sans les entrer\nCorrection d'un cas d'accident potentiel",
-        "it": "Assicurarsi che i tipi di dispositivo che richiedono credenziali personalizzate non siano selezionabili in UI senza immetterli\nFissare un potenziale caso di crash",
-        "es": "Asegúrese de que los tipos de dispositivo que requieren credenciales personalizadas no son seleccionables en UI sin entrar en ellos\nArreglar un caso de accidente potencial",
-        "pl": "Umożliwia to, że pewne typy urządzeń wymagające konkretnych kredentialów nie są wybierane w interfejsie użytkownika bez wchodzenia do nich\nFix – przypadek katastrofy potencjalnej",
-        "zh-cn": "确定需要定有证书的设备类型在UI不能选择,而不准他们进入。\n确定潜在事故",
-        "uk": "Переконайтеся, що типи пристроїв, для яких потрібні спеціальні облікові дані, не можна вибрати в інтерфейсі користувача, не ввівши їх\nВиправте потенційний випадок збою"
       }
     },
     "desc": {

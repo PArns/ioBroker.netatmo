@@ -32,9 +32,6 @@ jobs:
       - uses: ioBroker/testing-action-check@v2
         with:
           node-version: '22.x'
-          # The adapter has no package-lock.json: install without it and without the npm cache
-          install-command: 'npm install'
-          package-cache: 'false'
           lint: true
 
   # Runs adapter tests on all supported node versions and OSes
@@ -48,14 +45,19 @@ jobs:
       matrix:
         node-version: [22.x, 24.x, 26.x]
         os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS runners are scarce and GitHub often cancels queued macOS jobs, which skips the
+        # deploy; one Node.js version on macOS is enough to catch platform specific problems
+        exclude:
+          - os: macos-latest
+            node-version: 22.x
+          - os: macos-latest
+            node-version: 26.x
 
     steps:
       - uses: ioBroker/testing-action-adapter@v1
         with:
           node-version: ${{ matrix.node-version }}
           os: ${{ matrix.os }}
-          install-command: 'npm install'
-          package-cache: 'false'
 
   # Deploys the final package to NPM
   deploy:
@@ -78,9 +80,6 @@ jobs:
       - uses: ioBroker/testing-action-deploy@v1
         with:
           node-version: '24.x'
-          # The adapter has no package-lock.json: install without it and without the npm cache
-          install-command: 'npm install'
-          package-cache: 'false'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
           sentry: true

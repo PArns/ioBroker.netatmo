@@ -32,7 +32,7 @@ Thermostats and valves (Netatmo Energy) are not part of this adapter.
 ## What you need
 
 * A Netatmo account with your devices.
-* Recommended: an **own Netatmo app** (free, takes about 2 minutes, see step 2 below). Without it, all ioBroker users share one common app and its request limit. Netatmo plans to reduce these limits from March 2027, so an own app is the safe choice.
+* Recommended: **own access data** for the Netatmo interface (free, takes about 2 minutes, see step 2 below). Netatmo calls this an "app", but it is not the Netatmo app on your phone or tablet. Without own access data, the adapter uses access data shared by all ioBroker users: cameras, doorbell and alarms are then updated only every 20 minutes, and some camera functions are not available.
 * Only for instant messages from cameras, doorbell, smoke and CO alarm: the ioBroker [iot adapter](https://github.com/ioBroker/ioBroker.iot) with an ioBroker Pro account (Assistant or Remote license). Without it, these devices are still updated, just every few minutes instead of immediately.
 
 ## Setup in 3 steps
@@ -40,8 +40,8 @@ Thermostats and valves (Netatmo Energy) are not part of this adapter.
 Open the settings of the adapter instance.
 
 1. **Choose your products** in the tab "Devices & login".
-2. **Own Netatmo app** (recommended):
-   * Click "Create Netatmo app" and log in with your Netatmo account.
+2. **Own access data** (recommended):
+   * Click "Create Netatmo app" and log in with your Netatmo account. This creates free access data on the Netatmo developer site https://dev.netatmo.com, nothing is installed on your phone.
    * Fill in the form (e.g. name "ioBroker" and a short description) and save.
    * Copy the "client ID" and "client secret" of the new app into the two fields of the adapter settings.
 3. **Log in**: click "Log in with Netatmo", log in and allow access. The adapter saves the login and restarts. If no window opens, allow popups for the ioBroker admin page.
@@ -69,7 +69,7 @@ From March 1, 2027, Netatmo allows only 100 requests per user and hour (before: 
 | Devices | How often |
 |---|---|
 | Weather station, Home Coach | every 10 minutes (Netatmo does not provide new values more often) |
-| Cameras, doorbell, smoke/CO alarms, shutters | as often as the remaining requests allow: at most every 5 minutes with an own app, every 20 minutes with the shared app |
+| Cameras, doorbell, smoke/CO alarms, shutters | as often as the remaining requests allow: at most every 5 minutes with own access data, every 20 minutes without |
 
 The adapter counts every request, including switching (e.g. shutters, camera monitoring), logins and restarts, and uses at most 85 of the 100 requests per hour. When you switch a lot, it automatically updates less often (at the latest every 30 or 60 minutes) and faster again afterwards. If Netatmo still reports the limit (e.g. because other programs use the same Netatmo account), the adapter uses fewer requests for the next 24 hours.
 
@@ -115,6 +115,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@Schimi1983) Configuration and README: "own Netatmo app" renamed to "own access data" to avoid confusion with the Netatmo app on phones and tablets
 * (@Schimi1983) State roles: smoke alarm `smoke.active` is `sensor.alarm.fire`, CO alarm `co_detected.active` is `sensor.alarm`, gust angle is `value.direction.wind`
 
 ### 4.0.0 (2026-12-02)

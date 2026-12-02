@@ -59,6 +59,7 @@ You find all data in the objects tab under `netatmo.0`, sorted by home and devic
 * Each device shows its status in the folder `info`, see [Device status](#device-status).
 * **Doorbell:** `ring` becomes `true` when somebody rings (also when nobody answers) and goes back to `false` after 60 seconds. `incoming_call`, `missed_call` and `accepted_call` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
 * **Cameras:** each known person has `atHome` (`true` when at home) and `last_seen`; when a camera sees a known person, `atHome` changes immediately (with the iot adapter). The last event of each camera is in `LastEventData.<camera>`: `type` 1 = human, 2 = animal, 3 = vehicle, 4 = big movement and 5 = small movement of a door/window sensor, 6 = door/window opened, 7 = siren.
+* **Picture links:** the links in `snapshot_url` and `vignette_url` (doorbell and cameras) are only valid for a few hours, Netatmo sets this time. Afterwards the link no longer opens. Use them right away, for example to send the picture by Telegram when somebody rings; they are not suited as a permanent picture in a visualization.
 * **Smoke and CO alarm:** the latest alarms are also taken over with every update, so they show up without the iot adapter too, just a few minutes later.
 * **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop`. Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
 
@@ -116,6 +117,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 -->
 ### **WORK IN PROGRESS**
 * (@Schimi1983) README: test badge shows the master branch, translation badge removed (the adapter is not translated on Weblate)
+* (@Schimi1983) README: picture links of doorbell and cameras are only valid for a few hours
 
 ### 4.4.0 (2026-12-02)
 * (@Schimi1983) Weather station and Home Coach: the update is timed about one minute after the device has sent new values to Netatmo. Before, the values could be up to 10 minutes old when they were fetched; the number of requests stays the same

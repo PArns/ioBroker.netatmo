@@ -300,7 +300,7 @@
                     "label": "CheckIntervall",
                     "help": "checkIntervalHelp",
                     "unit": "minutes",
-                    "min": 1,
+                    "min": 5,
                     "max": 1440,
                     "default": 10,
                     "validator": "(data.id && data.secret) ? data.check_interval >= 1 : data.check_interval >= 10",

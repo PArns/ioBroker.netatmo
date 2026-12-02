@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "4.2.1",
+    "version": "4.3.0",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "4.3.0": {
+        "en": "The client secret is stored encrypted (existing secrets are encrypted automatically)\nRequests to Netatmo with the fetch built into Node.js instead of the outdated package request\nMaintenance according to the ioBroker repository checker",
+        "de": "Das Client-Secret wird verschlüsselt gespeichert (vorhandene Secrets werden automatisch verschlüsselt)\nAbfragen an Netatmo mit dem in Node.js eingebauten fetch statt des veralteten Pakets request\nWartung nach dem ioBroker-Repository-Checker",
+        "ru": "Client secret хранится в зашифрованном виде (существующие секреты шифруются автоматически)\nЗапросы к Netatmo через встроенный в Node.js fetch вместо устаревшего пакета request\nОбслуживание по результатам проверки репозитория ioBroker",
+        "pt": "O client secret é guardado encriptado (os secrets existentes são encriptados automaticamente)\nPedidos à Netatmo com o fetch integrado no Node.js em vez do pacote desatualizado request\nManutenção de acordo com o verificador de repositórios do ioBroker",
+        "nl": "Het client secret wordt versleuteld opgeslagen (bestaande secrets worden automatisch versleuteld)\nVerzoeken aan Netatmo met de in Node.js ingebouwde fetch in plaats van het verouderde pakket request\nOnderhoud volgens de ioBroker-repositorychecker",
+        "fr": "Le client secret est enregistré chiffré (les secrets existants sont chiffrés automatiquement)\nRequêtes vers Netatmo avec le fetch intégré à Node.js au lieu du paquet obsolète request\nMaintenance selon le vérificateur de dépôt ioBroker",
+        "it": "Il client secret viene salvato cifrato (i secret esistenti vengono cifrati automaticamente)\nRichieste a Netatmo con il fetch integrato in Node.js invece del pacchetto obsoleto request\nManutenzione secondo il repository checker di ioBroker",
+        "es": "El client secret se guarda cifrado (los secrets existentes se cifran automáticamente)\nSolicitudes a Netatmo con el fetch integrado en Node.js en lugar del paquete obsoleto request\nMantenimiento según el verificador de repositorios de ioBroker",
+        "pl": "Client secret jest zapisywany w postaci zaszyfrowanej (istniejące sekrety są szyfrowane automatycznie)\nZapytania do Netatmo za pomocą wbudowanego w Node.js fetch zamiast przestarzałego pakietu request\nKonserwacja zgodnie z repository checkerem ioBroker",
+        "uk": "Client secret зберігається в зашифрованому вигляді (наявні секрети шифруються автоматично)\nЗапити до Netatmo через вбудований у Node.js fetch замість застарілого пакета request\nОбслуговування за результатами перевірки репозиторію ioBroker",
+        "zh-cn": "客户端密钥现在加密存储（现有密钥会自动加密）\n使用 Node.js 内置的 fetch 代替过时的 request 包向 Netatmo 发送请求\n根据 ioBroker 仓库检查器进行维护"
+      },
       "4.2.1": {
         "en": "README and configuration: \"access data\" used consistently, cameras (persons at home, event types) described; changelog of the status values summarized under 4.0.0",
         "de": "README und Konfiguration: durchgängig \"Zugangsdaten\", Kameras (Personen zu Hause, Ereignistypen) beschrieben; Changelog der Statuswerte unter 4.0.0 zusammengefasst",
@@ -93,19 +106,6 @@
         "pl": "Wspieranie kolejki Bubendorff\nOficjalna strona Welcomes\nAllow korzysta z sensorów CO2/Smoke\nOpis procedury Shutdown",
         "uk": "Додайте підтримку валиків Bubendorff\nСтатус на сервери\nДозволяє просто використовувати датчики CO2 / Smoke\nОптимізуйте процедуру відключення",
         "zh-cn": "增加布登德雷·雷蒙尔的穿越者\n九、导 言\n仅允许使用CO2/Smoke传感器\n精简舒适程序"
-      },
-      "3.0.0": {
-        "en": "BREAKING CHANGE: Restructure Realtime events to be received via iot instance (iot >= 1.14.0 required)",
-        "de": "BREAKING CHANGE: Restructure Realtime-Ereignisse, die über iot-Instanz empfangen werden (iot >= 1,14,0 erforderlich)",
-        "ru": "ЗАВТРАК ИЗМЕНЕНИЯ: Реструктуризация событий в режиме реального времени, которые должны быть получены через iot экземпляр (iot >= 1.14.0 требуется)",
-        "pt": "CHANGE DE BREAKING: Reestruturar Eventos em tempo real a serem recebidos via iot instance (iot >= 1.14.0 obrigatório)",
-        "nl": "Restructure Retime evenementen worden ontvangen via iot instance 01:14,0 vereist",
-        "fr": "CHANGEMENT DE BREAKING: Restructurer les événements en temps réel à recevoir via l'instance iot (iot ACIA= 1.14.0 requis)",
-        "it": "PRESTAZIONI: ristrutturazione eventi in tempo reale da ricevere tramite istanza iot (iot >= 1.14.0 richiesto)",
-        "es": "CAMBIO DE BREAKING: Reestructurar eventos en tiempo real para ser recibidos por instancia iot (iot ю= 1.14.0 requerido)",
-        "pl": "BREAKING CHANGE: Restructure Realtime (ang.)",
-        "uk": "BREAKING CHANGE: Реструктуризація подій в режимі реального часу, щоб отримати через iot екземпляр (iot >= 1.14.0 потрібно)",
-        "zh-cn": "BAKREANGE:通过iot 例如(iot >=1.14.0 要求)接收的结构实时活动"
       }
     },
     "desc": {

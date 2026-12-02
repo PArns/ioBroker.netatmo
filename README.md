@@ -50,16 +50,31 @@ Repeat step 3 whenever you change the products or the app data, otherwise some d
 
 If you use cameras, doorbell or alarms and have the iot adapter: select your iot instance in the tab "Realtime events".
 
-In the tab "Advanced" you can change how often the data is updated (default: every 10 minutes; Netatmo itself updates weather data only about every 10 minutes) and enter the elevation of your home for the dew point calculation.
+In the tab "Advanced" you can change how often the data is updated (default: every 10 minutes; at least 10 minutes with the shared app, 5 minutes with an own app) and enter the elevation of your home for the dew point calculation. Weather station and Home Coach are updated at most every 10 minutes, because Netatmo itself updates their data only about every 10 minutes.
 
 ## Using the data
 
 You find all data in the objects tab under `netatmo.0`, sorted by home and device.
 
 * `netatmo.0.info.connection` shows whether the connection to Netatmo works.
-* Each device shows whether it is online: `info.reachable` (weather station and its modules: `Reachable`) is `false` when the device cannot be reached, e.g. without WiFi. Next to it you find signal strength, battery and firmware, as far as Netatmo provides them. A device going offline or coming back is also written to the log.
-* **Doorbell:** `ring` becomes `true` when somebody rings and goes back to `false` after 60 seconds. `incoming_call`, `missed_call` and `accepted_call` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
+* Each device shows its status in the folder `info`, see [Device status](#device-status).
+* **Doorbell:** `ring` becomes `true` when somebody rings (also when nobody answers) and goes back to `false` after 60 seconds. `incoming_call`, `missed_call` and `accepted_call` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
 * **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop`. Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
+
+### Device status
+
+Each device has a folder `info` with the values Netatmo provides for this device type:
+
+| State | Meaning |
+|---|---|
+| `info.reachable` | `false` when the device cannot be reached, e.g. without WiFi or radio connection |
+| `info.error` | error reported by Netatmo (cameras, doorbell, alarms, shutters), empty if ok |
+| `info.wifi_strength`, `info.rf_strength` | signal strength (lower is better) |
+| `info.wifi_status`, `info.rf_status` | signal as text: `good`, `average` or `bad` (weather station) |
+| `info.battery`, `info.battery_level`, `info.battery_state` | battery in %, voltage in mV, battery state |
+| `info.firmware` | firmware version |
+
+A device going offline or coming back is also written to the log.
 
 ### Mark persons as away or home (cameras)
 
@@ -87,6 +102,12 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) Maintenance: Node.js 22 or newer is required, js-controller 6.0.11 and admin 7.6.20 as minimum; dependencies updated; tests run with Node.js 22, 24 and 26 via the ioBroker testing actions
 * (@Schimi1983) README and configuration page simplified for easier setup (step-by-step guide, plain language)
 * (@Schimi1983) Removed outdated admin/words.js and the deprecated common.title
+* (@Schimi1983) **Breaking:** weather station status values moved into the `info` folder of each device like for all other devices (`info.reachable`, `info.firmware`, `info.wifi_status`/`wifi_strength`, `info.rf_status`/`rf_strength`, `info.battery`, new `info.battery_level`); the old states `Reachable`, `Firmware`, `WifiStatus`, `RfStatus`, `BatteryStatus` are deleted
+* (@Schimi1983) Fewer requests to Netatmo (Netatmo allows only 100 requests per user and hour from March 2027): cameras, doorbell, smoke/CO alarms and shutters share one request per update, the home structure is read only every 3 hours (or when Netatmo reports a change), homes without devices are skipped; minimum update interval with an own app is now 5 minutes; weather station and Home Coach are checked at most every 10 minutes
+* (@Schimi1983) When Netatmo reports that the request limit is reached, requests are paused (as long as Netatmo says, at most 1 hour) and resume automatically
+* (@Schimi1983) A single failed request (Netatmo often answers "Service temporarily unavailable" once) is only logged as debug; a warning follows from the second failed request in a row
+* (@Schimi1983) Doorbell: `ring` is set also when nobody answers, with the first message Netatmo sends for the call (start of the video call, `incoming_call` or `missed_call`); late messages of the same call no longer set `ring` again
+* (@Schimi1983) State roles: absolute humidity `value`, absolute pressure `value.pressure`; name of the absolute minimum temperature date corrected
 
 ### 3.2.0 (2026-11-04)
 * (@Schimi1983) Fixed adapter crash when changing a state (e.g. camera monitoring) while the access token had expired

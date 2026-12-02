@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "3.2.0",
+    "version": "4.0.0",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,7 +16,7 @@
       "uk": "Netatmo"
     },
     "news": {
-      "NEXT": {
+      "4.0.0": {
         "en": "Breaking: the update interval is planned automatically within the Netatmo limit of 100 requests per hour (from March 2027); the setting was removed\nBreaking: weather station status values moved into the info folder of each device\nFewer requests to Netatmo; pause when Netatmo reports the request limit\nDoorbell: ring is set also when nobody answers\nSmoke and CO alarm: events are also taken over from the regular update (#190)\nRoller shutters: jalousie (-2) and stop (-1) work again with position step 100 (#281)\nElevation for the dew point is taken from Netatmo\nREADME and configuration page simplified; Node.js >= 22, js-controller >= 6.0.11, admin >= 7.6.20 required",
         "de": "Breaking: Das Abfrageintervall wird automatisch innerhalb des Netatmo-Limits von 100 Abfragen pro Stunde (ab März 2027) geplant; die Einstellung entfällt\nBreaking: Statuswerte der Wetterstation liegen jetzt im Ordner info des jeweiligen Geräts\nWeniger Abfragen an Netatmo; Pause, wenn Netatmo das Abfrage-Limit meldet\nTürklingel: ring wird auch gesetzt, wenn niemand annimmt\nRauch- und CO-Melder: Ereignisse werden auch aus der regulären Aktualisierung übernommen (#190)\nRollläden: Jalousie (-2) und Stopp (-1) funktionieren wieder bei Schrittweite 100 (#281)\nDie Höhe für den Taupunkt wird von Netatmo übernommen\nREADME und Konfigurationsseite vereinfacht; Node.js >= 22, js-controller >= 6.0.11, admin >= 7.6.20 erforderlich",
         "ru": "Критическое изменение: интервал обновления планируется автоматически в пределах лимита Netatmo в 100 запросов в час (с марта 2027); настройка удалена\nКритическое изменение: значения состояния метеостанции перенесены в папку info каждого устройства\nМеньше запросов к Netatmo; пауза, если Netatmo сообщает о достижении лимита\nДверной звонок: ring устанавливается, даже если никто не отвечает\nДатчики дыма и CO: события также берутся из регулярного обновления (#190)\nРольставни: режим жалюзи (-2) и стоп (-1) снова работают при шаге 100 (#281)\nВысота для точки росы берётся из Netatmo\nREADME и страница настроек упрощены; требуются Node.js >= 22, js-controller >= 6.0.11, admin >= 7.6.20",
@@ -106,19 +106,6 @@
         "pl": "Fix set Away\nAdjust setAway (ang.). Odpowiedź komunikatu na powrót wszystkich błędów i odpowiedzi w przypadku wielokrotnych połączeń, w których przeprowadzano wiele domów lub osób",
         "zh-cn": "九. 固定装置 A. 公路\n调整 当多家住宅或个人要求多家住房或多人做多家事时,家庭对返回所有错误/反应作出反应",
         "uk": "Виправити setAway\nНалаштуйте відповіді на повідомлення setAway/setHome, щоб повертати всі помилки/відповіді під час кількох дзвінків для кількох будинків або людей"
-      },
-      "2.0.5": {
-        "en": "Catch communication errors better",
-        "de": "Kommunikationsfehler besser einfangen",
-        "ru": "Поймать ошибки общения лучше",
-        "pt": "Apanhar erros de comunicação melhor",
-        "nl": "Vertaling:",
-        "fr": "Attrapez les erreurs de communication mieux",
-        "it": "Cattura errori di comunicazione migliore",
-        "es": "Errores de comunicación de captura mejor",
-        "pl": "Błędy komunikacji",
-        "zh-cn": "失误",
-        "uk": "Краще вловлюйте помилки спілкування"
       }
     },
     "desc": {

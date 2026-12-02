@@ -115,6 +115,9 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@Schimi1983) Netatmo library uses only the timers of the adapter; README links the older changelog
+
 ### 4.3.0 (2026-12-02)
 * (@Schimi1983) The client secret is stored encrypted; an existing secret is encrypted automatically at the first start. Username and password of the old login (switched off by Netatmo in 2022) are removed from the configuration
 * (@Schimi1983) Requests to Netatmo use the fetch built into Node.js instead of the deprecated package `request`, with a timeout of 60 seconds
@@ -151,6 +154,8 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) **Breaking:** the update interval is no longer set in the configuration. The adapter plans the updates itself from the Netatmo limit of 100 requests per hour (from March 2027): weather station and Home Coach every 10 minutes, cameras/doorbell/alarms/shutters as often as the remaining requests allow (at least 5 minutes with own app, 20 minutes with the shared app); switching, logins and restarts are counted, the plan adapts automatically. New states `info.requests.*` and display in the configuration
 * (@Schimi1983) Elevation for the dew point is taken from Netatmo; it can still be entered manually (an elevation entered before is kept)
 * (@Schimi1983) Roller shutters: `targetPosition` accepts -2 (jalousie mode) and -1 (stop) again when Netatmo reports a position step of 100; positions 0–100 are rounded to the step of the shutter (#281)
+
+Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 
 ## License
 

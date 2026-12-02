@@ -199,8 +199,8 @@ function startAdapter(options) {
                 const obj = extendedObjects[id];
                 adapter.log.debug(`set state for field ${obj.native.field}`);
                 let value = obj.native.setValue !== undefined ? obj.native.setValue : state.val;
-                // @KI_HINWEIS: Rollladen-Positionen auf die von Netatmo gemeldete Schrittweite runden.
-                // Nur fuer 0..100, die Sonderwerte -1 (Stopp) und -2 (Jalousie) bleiben unveraendert (#281).
+                // Round shutter positions to the step reported by Netatmo. Only for 0..100, the special values
+                // -1 (stop) and -2 (jalousie) stay unchanged (#281).
                 const step = Number(obj.native.positionStep);
                 if (step > 1 && typeof value === 'number' && value >= 0) {
                     value = Math.min(100, Math.round(value / step) * step);

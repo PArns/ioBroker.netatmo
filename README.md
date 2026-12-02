@@ -114,7 +114,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.0.0 (2026-12-02)
 * (@Schimi1983) Maintenance: Node.js 22 or newer is required, js-controller 6.0.11 and admin 7.6.20 as minimum; dependencies updated; tests run with Node.js 22, 24 and 26 via the ioBroker testing actions
 * (@Schimi1983) README and configuration page simplified for easier setup (step-by-step guide, plain language)
 * (@Schimi1983) Removed outdated admin/words.js and the deprecated common.title
@@ -158,10 +158,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 
 ### 2.1.2 (2022-11-17)
 * (bluefox) Added missing objects for `Welcome` devices
-
-### 2.1.1 (2022-09-30)
-* (Apollon77) Make sure device types that require custom credentials are not selectable in UI without entering them
-* (Apollon77) Fix a potential crash case
 
 ## License
 

@@ -1,4 +1,8 @@
 # Older changes
+## 2.1.1 (2022-09-30)
+* (Apollon77) Make sure device types that require custom credentials are not selectable in UI without entering them
+* (Apollon77) Fix a potential crash case
+
 ## 2.1.0 (2022-09-23)
 * (Apollon77) Fix setAway
 * (Apollon77) Adjust setAway/setHome message responses to return all errors/responses when multiple calls where done for multiple homes or persons

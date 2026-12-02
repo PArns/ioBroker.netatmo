@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "4.3.0",
+    "version": "4.3.1",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "4.3.1": {
+        "en": "Maintenance according to the ioBroker repository checker",
+        "de": "Wartung nach dem ioBroker-Repository-Checker",
+        "ru": "Обслуживание по результатам проверки репозитория ioBroker",
+        "pt": "Manutenção de acordo com o verificador de repositórios do ioBroker",
+        "nl": "Onderhoud volgens de ioBroker-repositorychecker",
+        "fr": "Maintenance selon le vérificateur de dépôt ioBroker",
+        "it": "Manutenzione secondo il repository checker di ioBroker",
+        "es": "Mantenimiento según el verificador de repositorios de ioBroker",
+        "pl": "Konserwacja zgodnie z repository checkerem ioBroker",
+        "uk": "Обслуговування за результатами перевірки репозиторію ioBroker",
+        "zh-cn": "根据 ioBroker 仓库检查器进行维护"
+      },
       "4.3.0": {
         "en": "The client secret is stored encrypted (existing secrets are encrypted automatically)\nRequests to Netatmo with the fetch built into Node.js instead of the outdated package request\nMaintenance according to the ioBroker repository checker",
         "de": "Das Client-Secret wird verschlüsselt gespeichert (vorhandene Secrets werden automatisch verschlüsselt)\nAbfragen an Netatmo mit dem in Node.js eingebauten fetch statt des veralteten Pakets request\nWartung nach dem ioBroker-Repository-Checker",
@@ -93,19 +106,6 @@
         "pl": "Naprawiono awarię adaptera podczas zmiany stanu (np. monitorowanie kamery), gdy token dostępu wygasł\nOdświeżanie tokena: zgłaszany jest teraz nieprawidłowy token odświeżania (wymagane ponowne uwierzytelnianie) zamiast cichego uruchamiania bez danych; brak niekończącej się pętli odświeżania; tylko jedno odświeżanie na raz (Netatmo obraca tokeny odświeżania)\nTokeny dostępu i odświeżania oraz tajemnica klienta nie są już zapisywane w dzienniku\nInterwały aktualizacji są sprawdzane również za pomocą własnego identyfikatora klienta (pusta wartość prowadzi do sondowania co milisekundę)\nNieudane żądanie zdarzenia nie odrzuca już stanu domu i urządzenia cyklu aktualizacji\nStan urządzenia dla wszystkich urządzeń: osiągalny, błąd, siła sygnału, bateria i oprogramowanie układowe; offline lub online jest rejestrowany; nowy stan info.connection\nTymczasowe awarie Netatmo (5xx, limity czasu, „Usługa tymczasowo niedostępna”) są rejestrowane jako ostrzeżenie i tylko jako błąd po 3 nieudanych żądaniach z rzędu; odzyskiwanie jest rejestrowane; brak zduplikowanych wpisów dziennika na błąd\nZdarzenia w czasie rzeczywistym działają po ponownym uwierzytelnieniu\nDzwonek do drzwi: „ring” jest resetowany automatycznie 60 sekund po połączeniu (Netatmo nie wysyła niezawodnie accepted_call), natychmiast na accepted_call/missed_call i po uruchomieniu adaptera\nREADME zostało przerobione zgodnie z wytycznymi ioBroker, starsze wpisy dziennika zmian zostały przeniesione do Changelog_old.md\nPrzerobiona strona konfiguracji: karty, responsywny układ, pola informacyjne, walidacja jednostek i danych wejściowych, tłumaczenia dla wszystkich języków; wymaga administratora >= 7.6.19\nPoprawiono tekst pomocy dotyczący przechowywania zdarzeń (godziny zamiast minut); domyślny interwał aktualizacji 10 minut\nRole stanu skorygowane zgodnie z rolami stanu ioBroker (np. „data” zamiast nieistniejącej „value.date”, „text” dla tekstów zamiast ogólnego „stan”, „level`/`value.blind „dla rolet); zmieniono tylko role, identyfikatory, typy i wartości pozostają takie same\nUsunięto użycie przestarzałego interfejsu API z Netatmo, który był używany do wzbogacania danych osób\nDodano typ produktu NacamDoorTag\nUmożliwia wartość -2 dla pozycji docelowej rolet Bubendorff w celu umieszczenia żaluzji Bubendorff z listwami żaluzyjnymi w trybie jalousie",
         "uk": "Виправлена помилка адаптера при зміні стану (наприклад, моніторинг камери), коли термін дії токена доступу закінчився\nОновлення токена: тепер повідомляється про недійсний токен оновлення (потрібна повторна автентифікація) замість тихого запуску без даних; немає нескінченного циклу оновлення; лише одне оновлення за раз (Netatmo обертає токени оновлення)\nТокени доступу та оновлення та секрет клієнта більше не записуються в журнал\nІнтервали оновлення перевіряються також власним ідентифікатором клієнта (порожнє значення призводило до опитування кожну мілісекунду)\nНевдалий запит на подію більше не відкидає домашній стан та стан пристрою циклу оновлення\nСтатус пристрою для всіх пристроїв: досяжність, помилка, потужність сигналу, акумулятор і прошивка; в автономні/онлайн журналі; новий стан info.connection\nТимчасові відключення Netatmo (5xx, тайм-аути, «Служба тимчасово недоступна») реєструються як попередження і лише як помилка після 3 невдалих запитів поспіль; відновлення реєструється; більше немає повторюваних записів журналу за помилку\nПодії в режимі реального часу продовжують працювати після повторної аутентифікації\nДверний дзвінок: «дзвінок» скидається автоматично через 60 секунд після дзвінка (Netatmo надійно не надсилає accepted_call), відразу при accepted_call/missed_call та при запуску адаптера\nREADME перероблено відповідно до вказівок IObroker, старі записи журналу змін переміщені до Changelog_old.md\nПерероблена сторінка конфігурації: вкладки, адаптивний макет, інформаційні поля, блоки та перевірка вхідних даних, переклади для всіх мов; потрібен адміністратор >= 7.6.19\nВиправлено текст довідки для збереження подій (години замість хвилин); інтервал оновлення за замовчуванням 10 хвилин\nРолі стану виправлені відповідно до ролей стану IObroker (наприклад, `date` замість неіснуючого `значення.дата`, `text` для текстів замість загального `state`, `level`` /`value.blind` для ролетів); змінені лише ролі, ідентифікатори, типи та значення залишаються незмінними\nВидалено використання застарілого API з Netatmo, який використовувався для збагачення даних особи\nДоданий тип продукту NAcamdoorTag\nДозволяє значення -2 для цільового положення ролет Bubendorff для встановлення затвора Bubendorff з жалюзійними ламелями в режимі жалюзі",
         "zh-cn": "修复了访问令牌过期时更改状态（例如摄像机监控）时适配器崩溃的问题\n令牌刷新：现在报告了无效的刷新令牌（需要重新进行身份验证），而不是在没有数据的情况下静默启动；没有无休止的刷新循环；一次只能刷新一次刷新（Netatmo 轮换刷新令牌）\n访问和刷新令牌以及客户端密钥不再写入日志\n更新间隔也使用自己的客户端 ID 进行验证（空值导致每毫秒轮询一次）\n失败的事件请求不会再丢弃更新周期的主目录和设备状态\n所有设备的设备状态：可访问、错误、信号强度、电池和固件；记录离线/联机；新状态信息。连接\nNetatmo 的临时中断（5xx、超时、“服务暂时不可用”）被记录为警告，只有在连续 3 次请求失败后才会记录为错误；恢复记录在案；不再有每个错误重复的日志条目\n重新进行身份验证后，实时事件可以继续运行\n门铃：“响铃” 会在通话 60 秒后自动重置（Netatmo 无法可靠地发送 accepted_call）、在 accepted_call/missed_call 和适配器启动时立即重置\nREADME 根据 IOBroker 指南进行了重新编写，较旧的变更日志条目移至 Changelog_old.md\n重做了配置页面：选项卡、响应式布局、信息框、单元和输入验证、所有语言的翻译；需要管理员 >= 7.6.19\n已更正活动保留时间的帮助文本（以小时而不是分钟）；默认更新间隔 10 分钟\n根据IOBroker的状态角色更正了状态角色（例如，使用 “日期” 代替不存在的 “value.date”，文本的 “文本” 而不是通用的 “状态”，卷帘窗的 “级别”/“value.blind”）；只有角色发生了变化，ID、类型和值保持不变\n从 Netatmo 中移除了用于丰富个人数据的过时 API 的使用\n添加了产品类型 NacamDoorTag\n允许 Bubendorff 卷帘的目标位置值为 -2，将带有可旋转板条的 Bubendorff 快门置于百叶窗模式"
-      },
-      "3.1.0": {
-        "en": "Add support for Bubendorff roller shutters\nFix Monitoring State for Welcomes\nAllow to just use CO2/Smoke sensors\nOptimize Shutdown procedure",
-        "de": "Unterstützung für Bubendorff Rolladen hinzufügen\nBehoben von Überwachungsstatus für Willkommen\nLassen Sie einfach CO2/Smoke Sensoren verwenden\nOptimieren Sie den Abschaltvorgang",
-        "ru": "Добавить поддержку затворов Bubendorff\nFix мониторинг состояния для Welcomes\nПозвольте просто использовать CO2/Smoke датчики\nОптимизация процедуры Shutdown",
-        "pt": "Adicionar suporte para persianas de rolo Bubendorff\nFix Monitoring State for Welcomes\nPermitir apenas usar sensores CO2/Smoke\nOtimizar procedimento de desligamento",
-        "nl": "Steun voor Bubendorff rollers\nVertaling:\nSta toe om CO2/Smoke sensoren te gebruiken\nVertaling:",
-        "fr": "Ajouter le support pour les volets roulants Bubendorff\nÉtat de surveillance fixe pour les bienvenues\nPermettre d'utiliser des capteurs CO2/Smoke\nOptimiser la procédure de fermeture",
-        "it": "Aggiungi supporto per tapparelle Bubendorff\nFissare lo Stato di Monitoraggio per i Beni\nPermettere di usare solo i sensori CO2/Smoke\nOttimizzare la procedura di spegnimento",
-        "es": "Añadir soporte para persianas de rodillo Bubendorff\nFix Monitoring State for Welcomes\nPermitir utilizar sensores CO2/Smoke\nOptimize Shutdown procedure",
-        "pl": "Wspieranie kolejki Bubendorff\nOficjalna strona Welcomes\nAllow korzysta z sensorów CO2/Smoke\nOpis procedury Shutdown",
-        "uk": "Додайте підтримку валиків Bubendorff\nСтатус на сервери\nДозволяє просто використовувати датчики CO2 / Smoke\nОптимізуйте процедуру відключення",
-        "zh-cn": "增加布登德雷·雷蒙尔的穿越者\n九、导 言\n仅允许使用CO2/Smoke传感器\n精简舒适程序"
       }
     },
     "desc": {

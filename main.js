@@ -19,6 +19,15 @@ let netatmoElevation = null;
 /** Text of the last logged polling plan */
 let lastPlanText = '';
 
+/** Weather station and Home Coach send new values to Netatmo about every 10 minutes */
+const DEFAULT_UPLOAD_PERIOD = 10 * 60;
+/** Shorter distances between two uploads are not used as upload period (e.g. a restart of the station) */
+const MIN_UPLOAD_PERIOD = 4 * 60;
+/** Waiting time after the expected upload, so the new values are surely available at Netatmo */
+const UPLOAD_MARGIN = 60;
+/** Last upload time (last_status_store, seconds) and learned upload period per poll group */
+const uploadTimes = {};
+
 const NetatmoCoach = require('./lib/netatmoCoach');
 let coach = null;
 
@@ -541,6 +550,8 @@ async function main() {
      * @param {string} [name] name of the station
      * @returns {number} elevation in meters
      */
+    adapter.reportUploadTime = reportUploadTime;
+
     adapter.getElevation = (place, name) => {
         if (place && typeof place.altitude === 'number') {
             netatmoElevation = { value: place.altitude, name: name || '' };
@@ -713,7 +724,56 @@ function pollGroup(group) {
         lastPlanText ? adapter.log.debug(message) : adapter.log.info(message);
         lastPlanText = text;
     }
-    pollTimers[group] = adapter.setTimeout(() => pollGroup(group), plan.intervals[group] * 60 * 1000);
+    const interval = plan.intervals[group] * 60 * 1000;
+    pollTimers[group] = adapter.setTimeout(() => pollGroup(group), alignedDelay(group, interval));
+}
+
+/**
+ * Remembers when a weather station or Home Coach last sent its values to Netatmo, so the next update
+ * can be timed right after the next upload. The upload period is learned from the data.
+ *
+ * @param {string} group poll group (weather or coach)
+ * @param {number} storeTime last_status_store of the device in seconds
+ */
+function reportUploadTime(group, storeTime) {
+    if (!storeTime) {
+        return;
+    }
+    const entry = uploadTimes[group] || (uploadTimes[group] = { last: 0, period: 0 });
+    if (storeTime <= entry.last) {
+        return;
+    }
+    const diff = entry.last ? storeTime - entry.last : 0;
+    // the shortest regular distance is the upload period; longer ones mean missed uploads
+    if (diff >= MIN_UPLOAD_PERIOD && (!entry.period || diff < entry.period)) {
+        entry.period = diff;
+    }
+    entry.last = storeTime;
+}
+
+/**
+ * Delay until the next update of a group. For weather station and Home Coach the update is placed
+ * shortly after the next expected upload of the device: polling at a fixed rhythm could fetch the
+ * values up to 10 minutes late, with the same number of requests.
+ *
+ * @param {string} group poll group
+ * @param {number} interval planned interval in ms
+ * @returns {number} delay in ms
+ */
+function alignedDelay(group, interval) {
+    const entry = uploadTimes[group];
+    if (!entry || !entry.last) {
+        return interval;
+    }
+    const period = (entry.period || DEFAULT_UPLOAD_PERIOD) * 1000;
+    const now = Date.now();
+    // not earlier than the planned interval allows (minus one upload period), at least 30 s from now
+    const earliest = now + Math.max(interval - period, 0) + 30 * 1000;
+    let next = (entry.last + UPLOAD_MARGIN) * 1000 + period;
+    if (next < earliest) {
+        next += Math.ceil((earliest - next) / period) * period;
+    }
+    return next - now;
 }
 
 /**

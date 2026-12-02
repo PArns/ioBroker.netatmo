@@ -198,11 +198,18 @@ function startAdapter(options) {
             if (extendedObjects[id] && extendedObjects[id].native && extendedObjects[id].native.homeId) {
                 const obj = extendedObjects[id];
                 adapter.log.debug(`set state for field ${obj.native.field}`);
+                let value = obj.native.setValue !== undefined ? obj.native.setValue : state.val;
+                // Round shutter positions to the step reported by Netatmo. Only for 0..100, the special values
+                // -1 (stop) and -2 (jalousie) stay unchanged (#281).
+                const step = Number(obj.native.positionStep);
+                if (step > 1 && typeof value === 'number' && value >= 0) {
+                    value = Math.min(100, Math.round(value / step) * step);
+                }
                 api.setState(
                     obj.native.homeId,
                     obj.native.moduleId,
                     obj.native.field,
-                    obj.native.setValue !== undefined ? obj.native.setValue : state.val,
+                    value,
                     obj.native.bridgeId,
                     (err, res) => {
                     if (err) {

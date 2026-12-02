@@ -1,0 +1,22 @@
+// Root tsconfig to set the settings and power editor support for all JavaScript files
+// The adapter is plain JavaScript; TypeScript is only used for type checking in the editor
+{
+    "compileOnSave": true,
+    "compilerOptions": {
+        "allowJs": true,
+        // the older code (netatmoLib.js, util.inherits) still reports ~120 type errors; enable when cleaned up
+        "checkJs": false,
+        "noEmit": true,
+        "module": "node16",
+        "moduleResolution": "node16",
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "strict": false,
+        "noImplicitAny": false,
+        "skipLibCheck": true,
+        "target": "es2022",
+        "types": ["node"]
+    },
+    "include": ["**/*.js", "**/*.d.ts"],
+    "exclude": ["node_modules/**", "admin/**", ".dev-server/**"]
+}

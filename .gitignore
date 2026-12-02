@@ -1,7 +1,6 @@
 /node_modules/
 .DS_Store
 .idea/
-package-lock.json
 
 # ioBroker dev-server
 .dev-server/

@@ -4,14 +4,14 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: monthly
-      time: "04:00"
+      interval: cron
+      cronjob: "23 3 9 * *"
       timezone: Europe/Berlin
   - package-ecosystem: npm
     directory: "/"
     schedule:
-      interval: monthly
-      time: "04:00"
+      interval: cron
+      cronjob: "41 2 11 * *"
       timezone: Europe/Berlin
     open-pull-requests-limit: 20
     versioning-strategy: increase

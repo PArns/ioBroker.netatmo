@@ -306,6 +306,60 @@
           "uk": "Деталі",
           "zh-cn": "详情"
         }
+      },
+      {
+        "condition": {
+          "operand": "and",
+          "rules": [
+            "oldVersion<4.0.0",
+            "newVersion>=4.0.0"
+          ]
+        },
+        "title": {
+          "en": "Update interval is now planned automatically",
+          "de": "Abfrageintervall wird jetzt automatisch geplant",
+          "ru": "Интервал обновления теперь планируется автоматически",
+          "pt": "O intervalo de atualização agora é planeado automaticamente",
+          "nl": "Het update-interval wordt nu automatisch gepland",
+          "fr": "L'intervalle de mise à jour est désormais planifié automatiquement",
+          "it": "L'intervallo di aggiornamento ora è pianificato automaticamente",
+          "es": "El intervalo de actualización ahora se planifica automáticamente",
+          "pl": "Interwał aktualizacji jest teraz planowany automatycznie",
+          "uk": "Інтервал оновлення тепер планується автоматично",
+          "zh-cn": "更新间隔现在自动规划"
+        },
+        "text": {
+          "en": "From 1 March 2027 Netatmo allows only 100 requests per user and hour. The update interval can therefore no longer be set: the adapter plans the updates itself within this limit (weather station and Home Coach every 10 minutes, other devices as often as possible). The elevation for the dew point is now taken from Netatmo; an elevation entered before is kept.",
+          "de": "Ab dem 01.03.2027 erlaubt Netatmo nur noch 100 Abfragen pro Nutzer und Stunde. Das Abfrageintervall lässt sich deshalb nicht mehr einstellen: Der Adapter plant die Aktualisierung selbst innerhalb dieses Limits (Wetterstation und Home Coach alle 10 Minuten, andere Geräte so oft wie möglich). Die Höhe für den Taupunkt wird jetzt von Netatmo übernommen; eine bisher eingetragene Höhe bleibt erhalten.",
+          "ru": "С 1 марта 2027 года Netatmo разрешает только 100 запросов на пользователя в час. Поэтому интервал обновления больше нельзя задать: адаптер сам планирует обновления в рамках этого лимита (метеостанция и Home Coach каждые 10 минут, другие устройства как можно чаще). Высота для точки росы теперь берётся из Netatmo; ранее введённая высота сохраняется.",
+          "pt": "A partir de 1 de março de 2027, a Netatmo permite apenas 100 pedidos por utilizador e hora. Por isso o intervalo de atualização já não pode ser definido: o adaptador planeia as atualizações dentro deste limite (estação meteorológica e Home Coach a cada 10 minutos, outros dispositivos o mais frequentemente possível). A altitude para o ponto de orvalho é agora obtida da Netatmo; uma altitude introduzida antes é mantida.",
+          "nl": "Vanaf 1 maart 2027 staat Netatmo slechts 100 verzoeken per gebruiker en uur toe. Het update-interval kan daarom niet meer worden ingesteld: de adapter plant de updates zelf binnen deze limiet (weerstation en Home Coach elke 10 minuten, andere apparaten zo vaak mogelijk). De hoogte voor het dauwpunt wordt nu van Netatmo overgenomen; een eerder ingevoerde hoogte blijft behouden.",
+          "fr": "À partir du 1er mars 2027, Netatmo n'autorise que 100 requêtes par utilisateur et par heure. L'intervalle de mise à jour ne peut donc plus être réglé : l'adaptateur planifie lui-même les mises à jour dans cette limite (station météo et Home Coach toutes les 10 minutes, autres appareils aussi souvent que possible). L'altitude pour le point de rosée est désormais reprise de Netatmo ; une altitude saisie auparavant est conservée.",
+          "it": "Dal 1° marzo 2027 Netatmo consente solo 100 richieste per utente e ora. L'intervallo di aggiornamento non può quindi più essere impostato: l'adattatore pianifica da solo gli aggiornamenti entro questo limite (stazione meteo e Home Coach ogni 10 minuti, altri dispositivi il più spesso possibile). L'altitudine per il punto di rugiada viene ora presa da Netatmo; un'altitudine inserita prima viene mantenuta.",
+          "es": "A partir del 1 de marzo de 2027, Netatmo solo permite 100 solicitudes por usuario y hora. Por eso el intervalo de actualización ya no se puede configurar: el adaptador planifica las actualizaciones dentro de este límite (estación meteorológica y Home Coach cada 10 minutos, otros dispositivos con la mayor frecuencia posible). La altitud para el punto de rocío ahora se toma de Netatmo; una altitud introducida antes se conserva.",
+          "pl": "Od 1 marca 2027 Netatmo pozwala tylko na 100 zapytań na użytkownika i godzinę. Dlatego interwału aktualizacji nie można już ustawić: adapter sam planuje aktualizacje w ramach tego limitu (stacja pogodowa i Home Coach co 10 minut, inne urządzenia tak często, jak to możliwe). Wysokość do obliczania punktu rosy jest teraz pobierana z Netatmo; wcześniej wprowadzona wysokość zostaje zachowana.",
+          "uk": "З 1 березня 2027 року Netatmo дозволяє лише 100 запитів на користувача на годину. Тому інтервал оновлення більше не можна налаштувати: адаптер сам планує оновлення в межах цього ліміту (метеостанція та Home Coach кожні 10 хвилин, інші пристрої якомога частіше). Висота для точки роси тепер береться з Netatmo; раніше введена висота зберігається.",
+          "zh-cn": "自 2027 年 3 月 1 日起，Netatmo 每个用户每小时仅允许 100 次请求。因此无法再设置更新间隔：适配器会在此限制内自行规划更新（气象站和 Home Coach 每 10 分钟一次，其他设备尽可能频繁）。露点计算所用的海拔现在从 Netatmo 获取；之前输入的海拔会保留。"
+        },
+        "link": "https://github.com/PArns/ioBroker.netatmo#how-often-is-data-updated",
+        "level": "warn",
+        "buttons": [
+          "agree",
+          "cancel"
+        ],
+        "linkText": {
+          "en": "Details",
+          "de": "Details",
+          "ru": "Подробности",
+          "pt": "Detalhes",
+          "nl": "Details",
+          "fr": "Détails",
+          "it": "Dettagli",
+          "es": "Detalles",
+          "pl": "Szczegóły",
+          "uk": "Деталі",
+          "zh-cn": "详情"
+        }
       }
     ],
     "licenseInformation": {

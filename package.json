@@ -56,7 +56,7 @@
     "@iobroker/testing": "^6.3.4",
     "@iobroker/dev-server": "^0.7.8",
     "mocha": "^11.5.0",
-    "chai": "^4.5.0"
+    "chai": "^6.3.0"
   },
   "bugs": {
     "url": "https://github.com/ioBroker/ioBroker.netatmo/issues"

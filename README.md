@@ -86,11 +86,13 @@ Each device has a folder `info` with the values Netatmo provides for this device
 | `info.reachable` | `false` when the device cannot be reached, e.g. without WiFi or radio connection |
 | `info.error` | error reported by Netatmo (cameras, doorbell, alarms, shutters), empty if ok |
 | `info.wifi_strength`, `info.rf_strength` | signal strength (lower is better) |
-| `info.wifi_status`, `info.rf_status` | signal as text: `good`, `average` or `bad` (weather station) |
+| `info.wifi_status`, `info.rf_status` | signal as text: `good`, `average` or `bad` (weather station, Home Coach) |
 | `info.battery`, `info.battery_level`, `info.battery_state` | battery in %, voltage in mV, battery state |
 | `info.firmware` | firmware version |
 
 A device going offline or coming back is also written to the log.
+
+Home Coach: the old values directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are still written for now, but will be removed in the next major version. Please use the values in `info`.
 
 ### Mark persons as away or home (cameras)
 
@@ -115,6 +117,9 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices; the old states stay until the next major version
+* (@Schimi1983, @henesseye) Cameras: `atHome` and `out_of_sight` of known persons are updated again (values from homestatus were not used) and set immediately when the camera sees a known person
+* (@Schimi1983, @henesseye) Cameras: events of door/window tags (`tag_big_move`, `tag_small_move`, `tag_open`, type 4–6) and of the siren (`home_alarm`, type 7) are written to `LastEventData` of the camera (#255)
 * (@Schimi1983) Maintenance: ESLint 9 with the ioBroker configuration, code formatted with prettier and checked in the CI (#216); `node:` prefix for Node.js modules; mocha 12, dev-server 0.8, CodeQL actions v4
 * (@Schimi1983) Removed unused variables and code; a camera event variable was created as a global variable
 * (@Schimi1983) Configuration and README: "own Netatmo app" renamed to "own access data" to avoid confusion with the Netatmo app on phones and tablets

@@ -69,7 +69,7 @@ From March 1, 2027, Netatmo allows only 100 requests per user and hour (before: 
 
 | Devices | How often |
 |---|---|
-| Weather station, Home Coach | every 10 minutes (Netatmo does not provide new values more often) |
+| Weather station, Home Coach | every 10 minutes, right after the device has sent new values to Netatmo (it does so about every 10 minutes, more frequent requests would not return newer values) |
 | Cameras, doorbell, smoke/CO alarms, shutters | as often as the remaining requests allow: at most every 5 minutes with own access data; without own access data cameras and shutters every 20 minutes |
 
 The adapter counts every request, including switching (e.g. shutters, camera monitoring), logins and restarts, and uses at most 85 of the 100 requests per hour. When you switch a lot, it automatically updates less often (at the latest every 30 or 60 minutes) and faster again afterwards. If Netatmo still reports the limit (e.g. because other programs use the same Netatmo account), the adapter uses fewer requests for the next 24 hours.
@@ -115,6 +115,9 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@Schimi1983) Weather station and Home Coach: the update is timed about one minute after the device has sent new values to Netatmo. Before, the values could be up to 10 minutes old when they were fetched; the number of requests stays the same
+
 ### 4.3.1 (2026-12-02)
 * (@Schimi1983) Netatmo library uses only the timers of the adapter; README links the older changelog
 

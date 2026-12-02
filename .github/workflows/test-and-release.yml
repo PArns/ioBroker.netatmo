@@ -44,14 +44,9 @@ jobs:
     strategy:
       matrix:
         node-version: [22.x, 24.x, 26.x]
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        # macOS runners are scarce and GitHub often cancels queued macOS jobs, which skips the
-        # deploy; one Node.js version on macOS is enough to catch platform specific problems
-        exclude:
-          - os: macos-latest
-            node-version: 22.x
-          - os: macos-latest
-            node-version: 26.x
+        # No macOS: GitHub repeatedly cancelled queued macOS jobs (Dec 2026), which failed the runs and
+        # skipped the deploy. The adapter has no native dependencies, Linux and Windows cover it.
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - uses: ioBroker/testing-action-adapter@v1

@@ -114,6 +114,9 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@Schimi1983) State roles: smoke alarm `smoke.active` is `sensor.alarm.fire`, CO alarm `co_detected.active` is `sensor.alarm`, gust angle is `value.direction.wind`
+
 ### 4.0.0 (2026-12-02)
 * (@Schimi1983) Maintenance: Node.js 22 or newer is required, js-controller 6.0.11 and admin 7.6.20 as minimum; dependencies updated; tests run with Node.js 22, 24 and 26 via the ioBroker testing actions
 * (@Schimi1983) README and configuration page simplified for easier setup (step-by-step guide, plain language)

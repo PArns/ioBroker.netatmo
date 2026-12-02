@@ -115,7 +115,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.2.1 (2026-12-02)
 * (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
 
 ### 4.2.0 (2026-12-02)
@@ -163,12 +163,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Apollon77) Removed the usage of a deprecated API from Netatmo which was used to enrich person data
 * (@Apollon77) Added product type NACamDoorTag
 * (@Apollon77) Allows value -2 for target position of Bubendorff roller shutters to put a Bubendorff shutter with jalousieable slats in jalousie mode
-
-### 3.1.0 (2023-01-06)
-* (Apollon77) Add support for Bubendorff roller shutters
-* (Apollon77) Fix Monitoring State for Welcomes
-* (Apollon77) Allow to just use CO2/Smoke sensors
-* (Apollon77) Optimize Shutdown procedure
 
 ## License
 

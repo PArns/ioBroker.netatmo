@@ -1,4 +1,10 @@
 # Older changes
+## 3.1.0 (2023-01-06)
+* (Apollon77) Add support for Bubendorff roller shutters
+* (Apollon77) Fix Monitoring State for Welcomes
+* (Apollon77) Allow to just use CO2/Smoke sensors
+* (Apollon77) Optimize Shutdown procedure
+
 ## 3.0.0 (2022-12-14)
 * (Apollon77/bluefox) BREAKING CHANGE: Restructure Realtime events to be received via iot instance (iot >= 1.14.0 required)
 

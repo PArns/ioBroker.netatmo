@@ -37,8 +37,7 @@
   "dependencies": {
     "@iobroker/adapter-core": "^3.4.3",
     "dewpoint": "^1.0.0",
-    "moment": "^2.31.0",
-    "request": "^2.88.2"
+    "moment": "^2.31.0"
   },
   "main": "main.js",
   "files": [

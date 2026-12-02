@@ -257,35 +257,35 @@
         "condition": {
           "operand": "and",
           "rules": [
-            "oldVersion<4.0.0",
-            "newVersion>=4.0.0"
+            "oldVersion<4.2.0",
+            "newVersion>=4.2.0"
           ]
         },
         "title": {
-          "en": "Weather station: status values moved",
-          "de": "Wetterstation: Statuswerte verschoben",
-          "ru": "Метеостанция: значения состояния перемещены",
-          "pt": "Estação meteorológica: valores de estado movidos",
-          "nl": "Weerstation: statuswaarden verplaatst",
-          "fr": "Station météo : valeurs d'état déplacées",
-          "it": "Stazione meteo: valori di stato spostati",
-          "es": "Estación meteorológica: valores de estado movidos",
-          "pl": "Stacja pogodowa: wartości statusu przeniesione",
-          "uk": "Метеостанція: значення стану переміщено",
-          "zh-cn": "气象站：状态值已移动"
+          "en": "Weather station and Home Coach: status values moved",
+          "de": "Wetterstation und Home Coach: Statuswerte verschoben",
+          "ru": "Метеостанция и Home Coach: значения состояния перемещены",
+          "pt": "Estação meteorológica e Home Coach: valores de estado movidos",
+          "nl": "Weerstation en Home Coach: statuswaarden verplaatst",
+          "fr": "Station météo et Home Coach : valeurs d'état déplacées",
+          "it": "Stazione meteo e Home Coach: valori di stato spostati",
+          "es": "Estación meteorológica y Home Coach: valores de estado movidos",
+          "pl": "Stacja pogodowa i Home Coach: wartości statusu przeniesione",
+          "uk": "Метеостанція та Home Coach: значення стану переміщено",
+          "zh-cn": "气象站和 Home Coach：状态值已移动"
         },
         "text": {
-          "en": "For the weather station and its modules, Reachable, Firmware, WifiStatus, RfStatus and BatteryStatus are now in the info folder of each device (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), like for all other Netatmo devices. The old states are deleted. Please adjust scripts and visualizations that use them.",
-          "de": "Bei der Wetterstation und ihren Modulen liegen Reachable, Firmware, WifiStatus, RfStatus und BatteryStatus jetzt im Ordner info des jeweiligen Geräts (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), wie bei allen anderen Netatmo-Geräten. Die alten Datenpunkte werden gelöscht. Bitte Skripte und Visualisierungen anpassen, die sie nutzen.",
-          "ru": "У метеостанции и её модулей Reachable, Firmware, WifiStatus, RfStatus и BatteryStatus теперь находятся в папке info каждого устройства (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), как у всех других устройств Netatmo. Старые состояния удаляются. Пожалуйста, измените скрипты и визуализации, которые их используют.",
-          "pt": "Na estação meteorológica e nos seus módulos, Reachable, Firmware, WifiStatus, RfStatus e BatteryStatus estão agora na pasta info de cada dispositivo (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), como em todos os outros dispositivos Netatmo. Os estados antigos são eliminados. Ajuste os scripts e visualizações que os utilizam.",
-          "nl": "Bij het weerstation en de modules staan Reachable, Firmware, WifiStatus, RfStatus en BatteryStatus nu in de map info van elk apparaat (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), net als bij alle andere Netatmo-apparaten. De oude states worden verwijderd. Pas scripts en visualisaties aan die ze gebruiken.",
-          "fr": "Pour la station météo et ses modules, Reachable, Firmware, WifiStatus, RfStatus et BatteryStatus se trouvent désormais dans le dossier info de chaque appareil (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), comme pour tous les autres appareils Netatmo. Les anciens états sont supprimés. Veuillez adapter les scripts et visualisations qui les utilisent.",
-          "it": "Per la stazione meteo e i suoi moduli, Reachable, Firmware, WifiStatus, RfStatus e BatteryStatus si trovano ora nella cartella info di ciascun dispositivo (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), come per tutti gli altri dispositivi Netatmo. I vecchi stati vengono eliminati. Adattare script e visualizzazioni che li utilizzano.",
-          "es": "En la estación meteorológica y sus módulos, Reachable, Firmware, WifiStatus, RfStatus y BatteryStatus están ahora en la carpeta info de cada dispositivo (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), como en todos los demás dispositivos Netatmo. Los estados antiguos se eliminan. Adapte los scripts y visualizaciones que los usan.",
-          "pl": "W stacji pogodowej i jej modułach Reachable, Firmware, WifiStatus, RfStatus i BatteryStatus znajdują się teraz w folderze info każdego urządzenia (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), tak jak we wszystkich innych urządzeniach Netatmo. Stare stany są usuwane. Dostosuj skrypty i wizualizacje, które z nich korzystają.",
-          "uk": "У метеостанції та її модулів Reachable, Firmware, WifiStatus, RfStatus і BatteryStatus тепер знаходяться в папці info кожного пристрою (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), як у всіх інших пристроїв Netatmo. Старі стани видаляються. Будь ласка, змініть скрипти та візуалізації, які їх використовують.",
-          "zh-cn": "气象站及其模块的 Reachable、Firmware、WifiStatus、RfStatus 和 BatteryStatus 现在位于各设备的 info 文件夹中（info.reachable、info.firmware、info.wifi_status、info.rf_status、info.battery），与其他所有 Netatmo 设备相同。旧的状态将被删除。请调整使用这些状态的脚本和可视化。"
+          "en": "For the weather station and its modules, Reachable, Firmware, WifiStatus, RfStatus and BatteryStatus are now in the info folder of each device (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), like for all other Netatmo devices. The old states are deleted. Please adjust scripts and visualizations that use them. The same applies to the Home Coach since 4.2.0: reachable, firmware, wifi_status and wifi_status_num are now in info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "de": "Bei der Wetterstation und ihren Modulen liegen Reachable, Firmware, WifiStatus, RfStatus und BatteryStatus jetzt im Ordner info des jeweiligen Geräts (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), wie bei allen anderen Netatmo-Geräten. Die alten Datenpunkte werden gelöscht. Bitte Skripte und Visualisierungen anpassen, die sie nutzen. Dasselbe gilt seit 4.2.0 für den Home Coach: reachable, firmware, wifi_status und wifi_status_num liegen jetzt in info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "ru": "У метеостанции и её модулей Reachable, Firmware, WifiStatus, RfStatus и BatteryStatus теперь находятся в папке info каждого устройства (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), как у всех других устройств Netatmo. Старые состояния удаляются. Пожалуйста, измените скрипты и визуализации, которые их используют. То же самое с версии 4.2.0 относится к Home Coach: reachable, firmware, wifi_status и wifi_status_num теперь находятся в info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "pt": "Na estação meteorológica e nos seus módulos, Reachable, Firmware, WifiStatus, RfStatus e BatteryStatus estão agora na pasta info de cada dispositivo (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), como em todos os outros dispositivos Netatmo. Os estados antigos são eliminados. Ajuste os scripts e visualizações que os utilizam. O mesmo se aplica ao Home Coach desde a 4.2.0: reachable, firmware, wifi_status e wifi_status_num estão agora em info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "nl": "Bij het weerstation en de modules staan Reachable, Firmware, WifiStatus, RfStatus en BatteryStatus nu in de map info van elk apparaat (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), net als bij alle andere Netatmo-apparaten. De oude states worden verwijderd. Pas scripts en visualisaties aan die ze gebruiken. Hetzelfde geldt sinds 4.2.0 voor de Home Coach: reachable, firmware, wifi_status en wifi_status_num staan nu in info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "fr": "Pour la station météo et ses modules, Reachable, Firmware, WifiStatus, RfStatus et BatteryStatus se trouvent désormais dans le dossier info de chaque appareil (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), comme pour tous les autres appareils Netatmo. Les anciens états sont supprimés. Veuillez adapter les scripts et visualisations qui les utilisent. Il en va de même pour le Home Coach depuis la 4.2.0 : reachable, firmware, wifi_status et wifi_status_num se trouvent désormais dans info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "it": "Per la stazione meteo e i suoi moduli, Reachable, Firmware, WifiStatus, RfStatus e BatteryStatus si trovano ora nella cartella info di ciascun dispositivo (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), come per tutti gli altri dispositivi Netatmo. I vecchi stati vengono eliminati. Adattare script e visualizzazioni che li utilizzano. Lo stesso vale dalla 4.2.0 per l'Home Coach: reachable, firmware, wifi_status e wifi_status_num si trovano ora in info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "es": "En la estación meteorológica y sus módulos, Reachable, Firmware, WifiStatus, RfStatus y BatteryStatus están ahora en la carpeta info de cada dispositivo (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), como en todos los demás dispositivos Netatmo. Los estados antiguos se eliminan. Adapte los scripts y visualizaciones que los usan. Lo mismo se aplica al Home Coach desde la 4.2.0: reachable, firmware, wifi_status y wifi_status_num están ahora en info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "pl": "W stacji pogodowej i jej modułach Reachable, Firmware, WifiStatus, RfStatus i BatteryStatus znajdują się teraz w folderze info każdego urządzenia (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), tak jak we wszystkich innych urządzeniach Netatmo. Stare stany są usuwane. Dostosuj skrypty i wizualizacje, które z nich korzystają. To samo dotyczy od wersji 4.2.0 Home Coach: reachable, firmware, wifi_status i wifi_status_num znajdują się teraz w info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "uk": "У метеостанції та її модулів Reachable, Firmware, WifiStatus, RfStatus і BatteryStatus тепер знаходяться в папці info кожного пристрою (info.reachable, info.firmware, info.wifi_status, info.rf_status, info.battery), як у всіх інших пристроїв Netatmo. Старі стани видаляються. Будь ласка, змініть скрипти та візуалізації, які їх використовують. Те саме з версії 4.2.0 стосується Home Coach: reachable, firmware, wifi_status і wifi_status_num тепер знаходяться в info (info.reachable, info.firmware, info.wifi_status, info.wifi_strength).",
+          "zh-cn": "气象站及其模块的 Reachable、Firmware、WifiStatus、RfStatus 和 BatteryStatus 现在位于各设备的 info 文件夹中（info.reachable、info.firmware、info.wifi_status、info.rf_status、info.battery），与其他所有 Netatmo 设备相同。旧的状态将被删除。请调整使用这些状态的脚本和可视化。自 4.2.0 起 Home Coach 也同样如此：reachable、firmware、wifi_status 和 wifi_status_num 现在位于 info 中（info.reachable、info.firmware、info.wifi_status、info.wifi_strength）。"
         },
         "level": "warn",
         "buttons": [
@@ -347,60 +347,6 @@
           "agree",
           "cancel"
         ],
-        "linkText": {
-          "en": "Details",
-          "de": "Details",
-          "ru": "Подробности",
-          "pt": "Detalhes",
-          "nl": "Details",
-          "fr": "Détails",
-          "it": "Dettagli",
-          "es": "Detalles",
-          "pl": "Szczegóły",
-          "uk": "Деталі",
-          "zh-cn": "详情"
-        }
-      },
-      {
-        "condition": {
-          "operand": "and",
-          "rules": [
-            "oldVersion<4.2.0",
-            "newVersion>=4.2.0"
-          ]
-        },
-        "title": {
-          "en": "Home Coach: status values moved",
-          "de": "Home Coach: Statuswerte verschoben",
-          "ru": "Home Coach: значения состояния перемещены",
-          "pt": "Home Coach: valores de estado movidos",
-          "nl": "Home Coach: statuswaarden verplaatst",
-          "fr": "Home Coach : valeurs d'état déplacées",
-          "it": "Home Coach: valori di stato spostati",
-          "es": "Home Coach: valores de estado movidos",
-          "pl": "Home Coach: wartości statusu przeniesione",
-          "uk": "Home Coach: значення стану переміщено",
-          "zh-cn": "Home Coach：状态值已移动"
-        },
-        "text": {
-          "en": "For the Home Coach, reachable, firmware, wifi_status and wifi_status_num are now only in the info folder of the device (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), like for all other Netatmo devices. The old states are deleted. Please adjust scripts and visualizations that use them.",
-          "de": "Beim Home Coach liegen reachable, firmware, wifi_status und wifi_status_num jetzt nur noch im Ordner info des Geräts (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), wie bei allen anderen Netatmo-Geräten. Die alten Datenpunkte werden gelöscht. Bitte Skripte und Visualisierungen anpassen, die sie verwenden.",
-          "ru": "У Home Coach значения reachable, firmware, wifi_status и wifi_status_num теперь находятся только в папке info устройства (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), как у всех других устройств Netatmo. Старые значения удаляются. Пожалуйста, измените скрипты и визуализации, которые их используют.",
-          "pt": "No Home Coach, reachable, firmware, wifi_status e wifi_status_num estão agora apenas na pasta info do dispositivo (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), como em todos os outros dispositivos Netatmo. Os estados antigos são eliminados. Ajuste os scripts e visualizações que os utilizam.",
-          "nl": "Bij de Home Coach staan reachable, firmware, wifi_status en wifi_status_num nu alleen nog in de map info van het apparaat (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), zoals bij alle andere Netatmo-apparaten. De oude statussen worden verwijderd. Pas scripts en visualisaties aan die ze gebruiken.",
-          "fr": "Pour le Home Coach, reachable, firmware, wifi_status et wifi_status_num se trouvent désormais uniquement dans le dossier info de l'appareil (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), comme pour tous les autres appareils Netatmo. Les anciens états sont supprimés. Veuillez adapter les scripts et visualisations qui les utilisent.",
-          "it": "Per l'Home Coach, reachable, firmware, wifi_status e wifi_status_num si trovano ora solo nella cartella info del dispositivo (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), come per tutti gli altri dispositivi Netatmo. I vecchi stati vengono eliminati. Adattare script e visualizzazioni che li utilizzano.",
-          "es": "En el Home Coach, reachable, firmware, wifi_status y wifi_status_num están ahora solo en la carpeta info del dispositivo (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), como en todos los demás dispositivos Netatmo. Los estados antiguos se eliminan. Adapte los scripts y visualizaciones que los usan.",
-          "pl": "W Home Coach wartości reachable, firmware, wifi_status i wifi_status_num znajdują się teraz tylko w folderze info urządzenia (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), tak jak we wszystkich innych urządzeniach Netatmo. Stare stany są usuwane. Dostosuj skrypty i wizualizacje, które ich używają.",
-          "uk": "У Home Coach значення reachable, firmware, wifi_status і wifi_status_num тепер знаходяться лише в папці info пристрою (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), як у всіх інших пристроях Netatmo. Старі значення видаляються. Будь ласка, змініть скрипти та візуалізації, які їх використовують.",
-          "zh-cn": "Home Coach 的 reachable、firmware、wifi_status 和 wifi_status_num 现在只位于设备的 info 文件夹中（info.reachable、info.firmware、info.wifi_status、info.wifi_strength），与所有其他 Netatmo 设备相同。旧状态将被删除。请调整使用它们的脚本和可视化。"
-        },
-        "level": "warn",
-        "buttons": [
-          "agree",
-          "cancel"
-        ],
-        "link": "https://github.com/PArns/ioBroker.netatmo#device-status",
         "linkText": {
           "en": "Details",
           "de": "Details",

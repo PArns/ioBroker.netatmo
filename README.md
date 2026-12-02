@@ -116,7 +116,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.1.0 (2026-12-02)
 * (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices; the old states stay until the next major version
 * (@Schimi1983, @henesseye) Cameras: `atHome` and `out_of_sight` of known persons are updated again (values from homestatus were not used) and set immediately when the camera sees a known person
 * (@Schimi1983, @henesseye) Cameras: events of door/window tags (`tag_big_move`, `tag_small_move`, `tag_open`, type 4–6) and of the siren (`home_alarm`, type 7) are written to `LastEventData` of the camera (#255)
@@ -166,9 +166,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 
 ### 3.0.0 (2022-12-14)
 * (Apollon77/bluefox) BREAKING CHANGE: Restructure Realtime events to be received via iot instance (iot >= 1.14.0 required)
-
-### 2.1.2 (2022-11-17)
-* (bluefox) Added missing objects for `Welcome` devices
 
 ## License
 

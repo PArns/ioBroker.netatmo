@@ -1,4 +1,13 @@
 # Older changes
+## 4.1.0 (2026-12-02)
+* (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices
+* (@Schimi1983, @henesseye) Cameras: `atHome` and `out_of_sight` of known persons are updated again (values from homestatus were not used) and set immediately when the camera sees a known person
+* (@Schimi1983, @henesseye) Cameras: events of door/window tags (`tag_big_move`, `tag_small_move`, `tag_open`, type 4–6) and of the siren (`home_alarm`, type 7) are written to `LastEventData` of the camera (#255)
+* (@Schimi1983) Maintenance: ESLint 9 with the ioBroker configuration, code formatted with prettier and checked in the CI (#216); `node:` prefix for Node.js modules; mocha 12, dev-server 0.8, CodeQL actions v4
+* (@Schimi1983) Removed unused variables and code; a camera event variable was created as a global variable
+* (@Schimi1983) Configuration and README: "own Netatmo app" renamed to "own access data" to avoid confusion with the Netatmo app on phones and tablets
+* (@Schimi1983) State roles: smoke alarm `smoke.active` is `sensor.alarm.fire`, CO alarm `co_detected.active` is `sensor.alarm`, gust angle is `value.direction.wind`
+
 ## 4.0.0 (2026-12-02)
 * (@Schimi1983) Maintenance: Node.js 22 or newer is required, js-controller 6.0.11 and admin 7.6.20 as minimum; dependencies updated; tests run with Node.js 22, 24 and 26 via the ioBroker testing actions
 * (@Schimi1983) README and configuration page simplified for easier setup (step-by-step guide, plain language)

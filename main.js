@@ -46,8 +46,11 @@ let stopped = false;
 
 const extendedObjects = {};
 
-const DEFAULT_CLIENT_ID = '574ddd152baa3cf9598b46cd';
-const DEFAULT_CLIENT_SECRET = '6e3UcBKp005k9N0tpwp69fGYECqOpuhtEE9sWJW';
+// Shared ioBroker OAuth app credentials must be provided via environment variables
+// and must never be hardcoded in the source (CWE-798). Users without their own
+// Netatmo app registration need to configure NETATMO_CLIENT_ID / NETATMO_CLIENT_SECRET.
+const DEFAULT_CLIENT_ID = process.env.NETATMO_CLIENT_ID || '';
+const DEFAULT_CLIENT_SECRET = process.env.NETATMO_CLIENT_SECRET || '';
 
 let adapter;
 

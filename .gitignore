@@ -5,3 +5,6 @@ package-lock.json
 
 # ioBroker dev-server
 .dev-server/
+
+# created by the ioBroker release script
+.commitinfo

@@ -5,17 +5,16 @@
 
 const adapterName = require('./package.json').name.split('.').pop();
 const utils = require('@iobroker/adapter-core');
-const fs = require('fs');
+const fs = require('node:fs');
 
 const netatmo = require('./lib/netatmoLib');
 
 const RequestBudget = require('./lib/requestBudget');
 let api = null;
-/** @type {RequestBudget|null} */
 let budget = null;
-/** @type {{[group: string]: ioBroker.Timeout|NodeJS.Timeout|null}} next polling per group */
+/** next polling per group */
 const pollTimers = {};
-/** @type {{value: number, name: string}|null} elevation Netatmo reported for the station */
+/** elevation Netatmo reported for the station */
 let netatmoElevation = null;
 /** Text of the last logged polling plan */
 let lastPlanText = '';
@@ -41,10 +40,6 @@ let doorbell = null;
 const NetatmoBubendorff = require('./lib/netatmoBubendorff');
 let bubendorff = null;
 
-
-let usedClientId;
-let usedClientSecret;
-let usedScopes;
 let storedOAuthData = {};
 let dataDir;
 let stopped = false;
@@ -75,18 +70,20 @@ function startAdapter(options) {
         if (obj) {
             switch (obj.command) {
                 case 'setAway':
-                    welcome && welcome.setAway(obj.message, (err, res) => {
-                        obj.callback && adapter.sendTo(obj.from, obj.command, {err, res}, obj.callback);
-                    });
+                    welcome &&
+                        welcome.setAway(obj.message, (err, res) => {
+                            obj.callback && adapter.sendTo(obj.from, obj.command, { err, res }, obj.callback);
+                        });
                     break;
                 case 'setHome':
-                    welcome && welcome.setHome(obj.message, (err, res) => {
-                        obj.callback && adapter.sendTo(obj.from, obj.command, {err, res}, obj.callback);
-                    });
+                    welcome &&
+                        welcome.setHome(obj.message, (err, res) => {
+                            obj.callback && adapter.sendTo(obj.from, obj.command, { err, res }, obj.callback);
+                        });
                     break;
                 case 'getRequestPlan':
                     getRequestPlan(obj.message).then(text => {
-                        obj.callback && adapter.sendTo(obj.from, obj.command, {text}, obj.callback);
+                        obj.callback && adapter.sendTo(obj.from, obj.command, { text }, obj.callback);
                     });
                     break;
                 case 'getElevation':
@@ -94,8 +91,10 @@ function startAdapter(options) {
                         const de = lang === 'de';
                         const text = netatmoElevation
                             ? `${netatmoElevation.value} m${netatmoElevation.name ? ` – ${netatmoElevation.name}` : ''}`
-                            : (de ? 'noch nicht bekannt' : 'not known yet');
-                        obj.callback && adapter.sendTo(obj.from, obj.command, {text}, obj.callback);
+                            : de
+                              ? 'noch nicht bekannt'
+                              : 'not known yet';
+                        obj.callback && adapter.sendTo(obj.from, obj.command, { text }, obj.callback);
                     });
                     break;
                 case 'getOAuthStartLink': {
@@ -109,7 +108,9 @@ function startAdapter(options) {
                         args.client_id = DEFAULT_CLIENT_ID;
                         args.client_secret = DEFAULT_CLIENT_SECRET;
                     }
-                    if (!args.redirect_uri_base.endsWith('/')) args.redirect_uri_base += '/';
+                    if (!args.redirect_uri_base.endsWith('/')) {
+                        args.redirect_uri_base += '/';
+                    }
                     args.redirect_uri = `${args.redirect_uri_base}oauth2_callbacks/${adapter.namespace}/`;
                     delete args.redirect_uri_base;
                     adapter.log.debug(`Get OAuth start link data: ${JSON.stringify(args)}`);
@@ -117,7 +118,7 @@ function startAdapter(options) {
                     storedOAuthData[redirectData.state] = args;
 
                     adapter.log.debug(`Get OAuth start link: ${redirectData.url}`);
-                    obj.callback && adapter.sendTo(obj.from, obj.command, {openUrl: redirectData.url}, obj.callback);
+                    obj.callback && adapter.sendTo(obj.from, obj.command, { openUrl: redirectData.url }, obj.callback);
                     break;
                 }
                 case 'oauth2Callback': {
@@ -127,16 +128,34 @@ function startAdapter(options) {
                     if (!args.state || !args.code) {
                         adapter.log.warn(`Error on OAuth callback: ${JSON.stringify(args)}`);
                         if (args.error) {
-                            obj.callback && adapter.sendTo(obj.from, obj.command, {error: `Netatmo error: ${args.error}. Please try again.`}, obj.callback);
+                            obj.callback &&
+                                adapter.sendTo(
+                                    obj.from,
+                                    obj.command,
+                                    { error: `Netatmo error: ${args.error}. Please try again.` },
+                                    obj.callback,
+                                );
                         } else {
-                            obj.callback && adapter.sendTo(obj.from, obj.command, {error: `Netatmo invalid response: ${JSON.stringify(args)}. Please try again.`}, obj.callback);
+                            obj.callback &&
+                                adapter.sendTo(
+                                    obj.from,
+                                    obj.command,
+                                    { error: `Netatmo invalid response: ${JSON.stringify(args)}. Please try again.` },
+                                    obj.callback,
+                                );
                         }
                         return;
                     }
 
                     if (!storedOAuthData[args.state]) {
                         adapter.log.warn('OAuth callback with unknown state, please start the authentication again');
-                        obj.callback && adapter.sendTo(obj.from, obj.command, {error: 'Unknown or expired OAuth state. Please try again.'}, obj.callback);
+                        obj.callback &&
+                            adapter.sendTo(
+                                obj.from,
+                                obj.command,
+                                { error: 'Unknown or expired OAuth state. Please try again.' },
+                                obj.callback,
+                            );
                         return;
                     }
 
@@ -156,8 +175,8 @@ function startAdapter(options) {
                                 access_token: api.access_token,
                                 refresh_token: api.refresh_token,
                                 scope: api.scope,
-                                client_id: api.client_id
-                            }
+                                client_id: api.client_id,
+                            };
                             try {
                                 adapter.log.info(`Save OAuth data (scope: ${tokenData.scope})`);
                                 fs.writeFileSync(`${dataDir}/tokens.json`, JSON.stringify(tokenData), 'utf8');
@@ -165,15 +184,27 @@ function startAdapter(options) {
                                 adapter.log.error(`Cannot write token file: ${err}`);
                             }
 
-                            obj.callback && adapter.sendTo(obj.from, obj.command, {result: 'Tokens updated successfully.'}, obj.callback);
+                            obj.callback &&
+                                adapter.sendTo(
+                                    obj.from,
+                                    obj.command,
+                                    { result: 'Tokens updated successfully.' },
+                                    obj.callback,
+                                );
 
                             adapter.log.info('Update data in adapter configuration ... restarting ...');
                             adapter.extendForeignObject(`system.adapter.${adapter.namespace}`, {
-                                native
+                                native,
                             });
                         } else {
                             adapter.log.error(`OAuthRedirectReceived: ${err}`);
-                            obj.callback && adapter.sendTo(obj.from, obj.command, {error: `Error getting new tokens from Netatmo: ${err}. Please try again.`}, obj.callback);
+                            obj.callback &&
+                                adapter.sendTo(
+                                    obj.from,
+                                    obj.command,
+                                    { error: `Error getting new tokens from Netatmo: ${err}. Please try again.` },
+                                    obj.callback,
+                                );
                         }
                     });
 
@@ -194,10 +225,10 @@ function startAdapter(options) {
             cleanupResources();
             api && api.stop();
             budget && void budget.stop();
-            adapter.setState('info.connection', {val: false, ack: true});
+            adapter.setState('info.connection', { val: false, ack: true });
             adapter.log.info('cleaned everything up...');
             callback();
-        } catch (e) {
+        } catch {
             callback();
         }
     });
@@ -224,16 +255,17 @@ function startAdapter(options) {
                     obj.native.field,
                     value,
                     obj.native.bridgeId,
-                    (err, res) => {
-                    if (err) {
-                        adapter.log.error(`Cannot set state ${id}: ${err}`);
-                    } else {
-                        adapter.log.debug(`State ${id} set successfully`);
-                        // update data if set was successful
-                        welcome && welcome.situativeUpdate(obj.native.homeId, obj.native.moduleId);
-                        bubendorff && bubendorff.situativeUpdate(obj.native.homeId, obj.native.moduleId);
-                    }
-                });
+                    err => {
+                        if (err) {
+                            adapter.log.error(`Cannot set state ${id}: ${err}`);
+                        } else {
+                            adapter.log.debug(`State ${id} set successfully`);
+                            // update data if set was successful
+                            welcome && welcome.situativeUpdate(obj.native.homeId, obj.native.moduleId);
+                            bubendorff && bubendorff.situativeUpdate(obj.native.homeId, obj.native.moduleId);
+                        }
+                    },
+                );
             }
         }
     });
@@ -255,7 +287,7 @@ function cleanupResources() {
         cosensor && cosensor.finalize();
         doorbell && doorbell.finalize();
         bubendorff && bubendorff.finalize();
-    } catch (err) {
+    } catch {
         // ignore
     }
 }
@@ -271,7 +303,7 @@ function getScopeList(scopes, individualCredentials) {
         scope += ' read_camera read_presence';
 
         if (individualCredentials) {
-            scope += ' access_camera access_presence write_camera write_presence'
+            scope += ' access_camera access_presence write_camera write_presence';
         } else {
             adapter.log.info(`Welcome & Presence support limited because no individual ID/Secret provided.`);
         }
@@ -309,7 +341,15 @@ function getScopeList(scopes, individualCredentials) {
     }
 
     // If nothing is set, activate at least the Weatherstation
-    if (!(scopes.netatmoCoach || scopes.netatmoWeather || scopes.netatmoWelcome || scopes.netatmoSmokedetector || scopes.netatmoCOSensor || scopes.netatmoDoorBell || scopes.netatmoBubendorff)) {
+    if (!(
+        scopes.netatmoCoach ||
+        scopes.netatmoWeather ||
+        scopes.netatmoWelcome ||
+        scopes.netatmoSmokedetector ||
+        scopes.netatmoCOSensor ||
+        scopes.netatmoDoorBell ||
+        scopes.netatmoBubendorff
+    )) {
         adapter.log.info('No product was chosen, using Weather station as default!');
         scopes.netatmoWeather = true;
     }
@@ -327,7 +367,7 @@ function isEquivalent(a, b) {
     //adapter.log.debug('Compare ' + JSON.stringify(a) + ' with ' +  JSON.stringify(b));
     // Create arrays of property names
     if (a === null || a === undefined || b === null || b === undefined) {
-        return (a === b);
+        return a === b;
     }
     const aProps = Object.getOwnPropertyNames(a);
     const bProps = Object.getOwnPropertyNames(b);
@@ -350,8 +390,7 @@ function isEquivalent(a, b) {
             if (!isEquivalent(a[propName], b[propName])) {
                 return false;
             }
-        }
-        else {
+        } else {
             // If values of same property are not equal,
             // objects are not equivalent
             if (a[propName] !== b[propName]) {
@@ -366,9 +405,8 @@ function isEquivalent(a, b) {
     return true;
 }
 
-
 async function main() {
-    adapter.setState('info.connection', {val: false, ack: true});
+    adapter.setState('info.connection', { val: false, ack: true });
 
     let scope = '';
     let id = DEFAULT_CLIENT_ID;
@@ -382,14 +420,15 @@ async function main() {
             adapter.log.debug(`Initially Check/Extend object ${id} ...`);
             extendedObjects[id] = JSON.parse(JSON.stringify(obj));
             return adapter.extendObjectAsync(id, obj, options);
-        } else {
-            if (!isEquivalent(extendedObjects[id], obj)) {
-                adapter.log.debug(`Update object ${id} ...${JSON.stringify(extendedObjects[id])} => ${JSON.stringify(obj)}`);
-                extendedObjects[id] = JSON.parse(JSON.stringify(obj));
-                return adapter.extendObjectAsync(id, obj, options);
-            }
         }
-    }
+        if (!isEquivalent(extendedObjects[id], obj)) {
+            adapter.log.debug(
+                `Update object ${id} ...${JSON.stringify(extendedObjects[id])} => ${JSON.stringify(obj)}`,
+            );
+            extendedObjects[id] = JSON.parse(JSON.stringify(obj));
+            return adapter.extendObjectAsync(id, obj, options);
+        }
+    };
 
     if (adapter.config.id && adapter.config.secret) {
         id = adapter.config.id;
@@ -409,7 +448,9 @@ async function main() {
         if (fs.existsSync(`${dataDir}/tokens.json`)) {
             const tokens = JSON.parse(fs.readFileSync(`${dataDir}/tokens.json`, 'utf8'));
             if (tokens.client_id !== id) {
-                adapter.log.info(`Stored tokens belong to the different client ID ${tokens.client_id} and not to the configured ID ... deleting`);
+                adapter.log.info(
+                    `Stored tokens belong to the different client ID ${tokens.client_id} and not to the configured ID ... deleting`,
+                );
                 fs.unlinkSync(`${dataDir}/tokens.json`);
             } else {
                 access_token = tokens.access_token;
@@ -417,7 +458,9 @@ async function main() {
                 adapter.log.info(`Using stored tokens to initialize (scope: ${tokens.scope})`);
             }
             if (tokens.scope !== scope) {
-                adapter.log.info(`Stored tokens have different scope ${tokens.scope} and not the configured scope ${scope} ... If you miss data please authenticate again!`);
+                adapter.log.info(
+                    `Stored tokens have different scope ${tokens.scope} and not the configured scope ${scope} ... If you miss data please authenticate again!`,
+                );
             }
         }
     } catch (err) {
@@ -444,20 +487,25 @@ async function main() {
         // Deliberately no default in io-package.json: js-controller adds new native defaults on update,
         // then old and new configurations could not be told apart.
         const manual = adapter.config.location_elevation !== 0;
-        adapter.log.info(`Elevation is ${manual ? `kept as entered (${adapter.config.location_elevation} m)` : 'taken from Netatmo'} from now on`);
-        await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {native: {location_elevation_manual: manual}});
+        adapter.log.info(
+            `Elevation is ${manual ? `kept as entered (${adapter.config.location_elevation} m)` : 'taken from Netatmo'} from now on`,
+        );
+        await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {
+            native: { location_elevation_manual: manual },
+        });
         return;
     }
 
     /**
      * Elevation for the dew point: entered value or the one Netatmo reports for the station.
+     *
      * @param {{altitude?: number}|undefined} place place of the station from Netatmo
      * @param {string} [name] name of the station
      * @returns {number} elevation in meters
      */
     adapter.getElevation = (place, name) => {
         if (place && typeof place.altitude === 'number') {
-            netatmoElevation = {value: place.altitude, name: name || ''};
+            netatmoElevation = { value: place.altitude, name: name || '' };
         }
         if (adapter.config.location_elevation_manual || !place || typeof place.altitude !== 'number') {
             return adapter.config.location_elevation;
@@ -465,23 +513,19 @@ async function main() {
         return place.altitude;
     };
 
-    usedClientId = id;
-    usedClientSecret = secret;
-    usedScopes = scope;
-
     const auth = {
-        'client_id': id,
-        'client_secret': secret,
-        'scope': scope,
-        'username': adapter.config.username,
-        'password': adapter.config.password
+        client_id: id,
+        client_secret: secret,
+        scope: scope,
+        username: adapter.config.username,
+        password: adapter.config.password,
     };
     if (refresh_token) {
         auth.access_token = access_token;
         auth.refresh_token = refresh_token;
     }
 
-    budget = new RequestBudget(adapter, {shared: !individualCredentials});
+    budget = new RequestBudget(adapter, { shared: !individualCredentials });
     await budget.init();
 
     api = new netatmo();
@@ -494,17 +538,17 @@ async function main() {
     api.on('warning', err => {
         adapter.log.info(`API Warning: ${err.message}`);
     });
-    api.on('access_token', access_token => {
+    api.on('access_token', () => {
         adapter.log.debug('Access token updated');
     });
-    api.on('refresh_token', refresh_token => {
+    api.on('refresh_token', () => {
         adapter.log.debug('Refresh token updated, saving tokens');
         const tokenData = {
             access_token: api.access_token,
             refresh_token: api.refresh_token,
             scope: api.scope,
-            client_id: api.client_id
-        }
+            client_id: api.client_id,
+        };
         try {
             fs.writeFileSync(`${dataDir}/tokens.json`, JSON.stringify(tokenData), 'utf8');
         } catch (err) {
@@ -515,14 +559,18 @@ async function main() {
         if (stopped) {
             return;
         }
-        adapter.log.info(`Successfully authenticated with Netatmo ${api.client_id === DEFAULT_CLIENT_ID ? 'with general ioBroker client' : `with individual client-ID ${api.client_id}`}`);
+        adapter.log.info(
+            `Successfully authenticated with Netatmo ${api.client_id === DEFAULT_CLIENT_ID ? 'with general ioBroker client' : `with individual client-ID ${api.client_id}`}`,
+        );
 
         cleanupResources();
         initialize();
         adapter.subscribeStates('*');
     });
 
-    adapter.log.info(`Authenticating with Netatmo ${auth.client_id === DEFAULT_CLIENT_ID ? 'using general ioBroker client' : `using individual client-ID ${auth.client_id}`}`);
+    adapter.log.info(
+        `Authenticating with Netatmo ${auth.client_id === DEFAULT_CLIENT_ID ? 'using general ioBroker client' : `using individual client-ID ${auth.client_id}`}`,
+    );
     try {
         api.authenticate(auth);
     } catch (err) {
@@ -565,6 +613,7 @@ function initialize() {
 
 /**
  * Polling groups of the selected device types.
+ *
  * @param {Record<string, any>} config instance configuration (or the values from the configuration page)
  * @returns {string[]} groups: 'weather', 'coach', 'home'
  */
@@ -572,7 +621,13 @@ function activeGroups(config) {
     const groups = [];
     config.netatmoWeather && groups.push('weather');
     config.netatmoCoach && groups.push('coach');
-    if (config.netatmoWelcome || config.netatmoSmokedetector || config.netatmoCOSensor || config.netatmoDoorBell || config.netatmoBubendorff) {
+    if (
+        config.netatmoWelcome ||
+        config.netatmoSmokedetector ||
+        config.netatmoCOSensor ||
+        config.netatmoDoorBell ||
+        config.netatmoBubendorff
+    ) {
         groups.push('home');
     }
     return groups;
@@ -584,6 +639,7 @@ function activeGroups(config) {
  * Netatmo allows only 100 requests per user and hour, and switching and restarts use them too.
  * The products of the group "home" are updated at the same time, netatmoLib combines them into
  * one update (homedataExtended).
+ *
  * @param {string} group 'weather', 'coach' or 'home'
  */
 function pollGroup(group) {
@@ -638,6 +694,7 @@ async function getSystemLanguage() {
 
 /**
  * Text for the configuration page: requests of the last hour and the planned intervals.
+ *
  * @param {Record<string, any>} config values from the configuration page (device types, id, secret)
  * @returns {Promise<string>} text
  */
@@ -653,13 +710,17 @@ async function getRequestPlan(config) {
     const c = budget.counts();
     const limit = RequestBudget.NETATMO_LIMIT;
     if (de) {
-        return `Letzte Stunde: ${c.total} von ${limit} Abfragen an Netatmo (Daten ${c.polling} · Schalten/Sonstiges ${c.other} · Anmeldung ${c.auth}). ` +
+        return (
+            `Letzte Stunde: ${c.total} von ${limit} Abfragen an Netatmo (Daten ${c.polling} · Schalten/Sonstiges ${c.other} · Anmeldung ${c.auth}). ` +
             `Geplant: ${RequestBudget.describe(plan.intervals, 'de')} – zusammen ca. ${plan.polling} pro Stunde. ` +
-            `Der Adapter nutzt höchstens ${plan.cap}; wird viel geschaltet, fragt er automatisch seltener ab.`;
+            `Der Adapter nutzt höchstens ${plan.cap}; wird viel geschaltet, fragt er automatisch seltener ab.`
+        );
     }
-    return `Last hour: ${c.total} of ${limit} requests to Netatmo (data ${c.polling} · switching/other ${c.other} · login ${c.auth}). ` +
+    return (
+        `Last hour: ${c.total} of ${limit} requests to Netatmo (data ${c.polling} · switching/other ${c.other} · login ${c.auth}). ` +
         `Planned: ${RequestBudget.describe(plan.intervals, 'en')} – about ${plan.polling} per hour. ` +
-        `The adapter uses at most ${plan.cap}; when you switch a lot, it polls less often automatically.`;
+        `The adapter uses at most ${plan.cap}; when you switch a lot, it polls less often automatically.`
+    );
 }
 
 // If started as allInOne mode => return function to create instance
@@ -669,4 +730,3 @@ if (require.main === module) {
     // compact mode
     module.exports = startAdapter;
 }
-

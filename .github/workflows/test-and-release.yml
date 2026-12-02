@@ -35,7 +35,7 @@ jobs:
           # The adapter has no package-lock.json: install without it and without the npm cache
           install-command: 'npm install'
           package-cache: 'false'
-          lint: false
+          lint: true
 
   # Runs adapter tests on all supported node versions and OSes
   adapter-tests:

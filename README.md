@@ -115,6 +115,8 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@Schimi1983) Maintenance: ESLint 9 with the ioBroker configuration, code formatted with prettier and checked in the CI (#216); `node:` prefix for Node.js modules; mocha 12, dev-server 0.8, CodeQL actions v4
+* (@Schimi1983) Removed unused variables and code; a camera event variable was created as a global variable
 * (@Schimi1983) Configuration and README: "own Netatmo app" renamed to "own access data" to avoid confusion with the Netatmo app on phones and tablets
 * (@Schimi1983) State roles: smoke alarm `smoke.active` is `sensor.alarm.fire`, CO alarm `co_detected.active` is `sensor.alarm`, gust angle is `value.direction.wind`
 

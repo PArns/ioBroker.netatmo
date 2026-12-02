@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "4.0.0",
+    "version": "4.1.0",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "4.1.0": {
+        "en": "Home Coach: device status also in the folder info, the old states stay until the next major version\nCameras: atHome of known persons is updated again; events of door/window tags and siren\nRoles of smoke and CO alarm and gust angle corrected\nConfiguration: \"own access data\" instead of \"own Netatmo app\"\nMaintenance: ESLint 9, dependencies updated",
+        "de": "Home Coach: Gerätestatus auch im Ordner info, die alten Datenpunkte bleiben bis zur nächsten Hauptversion\nKameras: atHome bekannter Personen wird wieder aktualisiert; Ereignisse von Tür-/Fenstersensoren und Sirene\nRollen von Rauch- und CO-Melder und Böenrichtung korrigiert\nKonfiguration: \"eigene Zugangsdaten\" statt \"eigene Netatmo-App\"\nWartung: ESLint 9, Abhängigkeiten aktualisiert",
+        "ru": "Home Coach: состояние устройства также в папке info, старые значения остаются до следующей основной версии\nКамеры: atHome известных людей снова обновляется; события датчиков дверей/окон и сирены\nИсправлены роли датчиков дыма и CO и направления порывов ветра\nНастройки: «собственные данные доступа» вместо «собственного приложения Netatmo»\nОбслуживание: ESLint 9, обновлены зависимости",
+        "pt": "Home Coach: estado do dispositivo também na pasta info, os estados antigos ficam até à próxima versão principal\nCâmaras: atHome das pessoas conhecidas é atualizado novamente; eventos dos sensores de porta/janela e da sirene\nFunções dos detetores de fumo e CO e da direção das rajadas corrigidas\nConfiguração: \"dados de acesso próprios\" em vez de \"app Netatmo própria\"\nManutenção: ESLint 9, dependências atualizadas",
+        "nl": "Home Coach: apparaatstatus ook in de map info, de oude statussen blijven tot de volgende hoofdversie\nCamera's: atHome van bekende personen wordt weer bijgewerkt; gebeurtenissen van deur-/raamsensoren en sirene\nRollen van rook- en CO-melder en windstootrichting gecorrigeerd\nConfiguratie: \"eigen toegangsgegevens\" in plaats van \"eigen Netatmo-app\"\nOnderhoud: ESLint 9, afhankelijkheden bijgewerkt",
+        "fr": "Home Coach : état de l'appareil aussi dans le dossier info, les anciens états restent jusqu'à la prochaine version majeure\nCaméras : atHome des personnes connues est de nouveau mis à jour ; événements des détecteurs de porte/fenêtre et de la sirène\nRôles des détecteurs de fumée et de CO et de la direction des rafales corrigés\nConfiguration : « identifiants personnels » au lieu de « propre application Netatmo »\nMaintenance : ESLint 9, dépendances mises à jour",
+        "it": "Home Coach: stato del dispositivo anche nella cartella info, i vecchi stati restano fino alla prossima versione principale\nTelecamere: atHome delle persone conosciute viene di nuovo aggiornato; eventi dei sensori porta/finestra e della sirena\nRuoli dei rilevatori di fumo e CO e della direzione delle raffiche corretti\nConfigurazione: \"credenziali proprie\" invece di \"app Netatmo propria\"\nManutenzione: ESLint 9, dipendenze aggiornate",
+        "es": "Home Coach: estado del dispositivo también en la carpeta info, los estados antiguos se mantienen hasta la próxima versión principal\nCámaras: atHome de las personas conocidas se actualiza de nuevo; eventos de sensores de puerta/ventana y de la sirena\nRoles de los detectores de humo y CO y de la dirección de las ráfagas corregidos\nConfiguración: \"datos de acceso propios\" en lugar de \"app Netatmo propia\"\nMantenimiento: ESLint 9, dependencias actualizadas",
+        "pl": "Home Coach: stan urządzenia także w folderze info, stare stany pozostają do następnej wersji głównej\nKamery: atHome znanych osób jest znów aktualizowane; zdarzenia czujników drzwi/okien i syreny\nPoprawiono role czujników dymu i CO oraz kierunku porywów wiatru\nKonfiguracja: \"własne dane dostępowe\" zamiast \"własnej aplikacji Netatmo\"\nKonserwacja: ESLint 9, zaktualizowane zależności",
+        "uk": "Home Coach: стан пристрою також у папці info, старі значення залишаються до наступної основної версії\nКамери: atHome відомих осіб знову оновлюється; події датчиків дверей/вікон і сирени\nВиправлено ролі датчиків диму та CO і напрямку поривів вітру\nНалаштування: «власні дані доступу» замість «власного застосунку Netatmo»\nОбслуговування: ESLint 9, оновлено залежності",
+        "zh-cn": "Home Coach：设备状态也写入 info 文件夹，旧状态保留到下一个主版本\n摄像头：已知人员的 atHome 重新更新；门窗传感器和警笛事件\n修正烟雾和一氧化碳报警器以及阵风方向的角色\n配置：\"自己的访问凭据\"取代\"自己的 Netatmo 应用\"\n维护：ESLint 9，更新依赖项"
+      },
       "4.0.0": {
         "en": "Breaking: the update interval is planned automatically within the Netatmo limit of 100 requests per hour (from March 2027); the setting was removed\nBreaking: weather station status values moved into the info folder of each device\nFewer requests to Netatmo; pause when Netatmo reports the request limit\nDoorbell: ring is set also when nobody answers\nSmoke and CO alarm: events are also taken over from the regular update (#190)\nRoller shutters: jalousie (-2) and stop (-1) work again with position step 100 (#281)\nElevation for the dew point is taken from Netatmo\nREADME and configuration page simplified; Node.js >= 22, js-controller >= 6.0.11, admin >= 7.6.20 required",
         "de": "Breaking: Das Abfrageintervall wird automatisch innerhalb des Netatmo-Limits von 100 Abfragen pro Stunde (ab März 2027) geplant; die Einstellung entfällt\nBreaking: Statuswerte der Wetterstation liegen jetzt im Ordner info des jeweiligen Geräts\nWeniger Abfragen an Netatmo; Pause, wenn Netatmo das Abfrage-Limit meldet\nTürklingel: ring wird auch gesetzt, wenn niemand annimmt\nRauch- und CO-Melder: Ereignisse werden auch aus der regulären Aktualisierung übernommen (#190)\nRollläden: Jalousie (-2) und Stopp (-1) funktionieren wieder bei Schrittweite 100 (#281)\nDie Höhe für den Taupunkt wird von Netatmo übernommen\nREADME und Konfigurationsseite vereinfacht; Node.js >= 22, js-controller >= 6.0.11, admin >= 7.6.20 erforderlich",
@@ -93,19 +106,6 @@
         "pl": "Umożliwia to, że pewne typy urządzeń wymagające konkretnych kredentialów nie są wybierane w interfejsie użytkownika bez wchodzenia do nich\nFix – przypadek katastrofy potencjalnej",
         "zh-cn": "确定需要定有证书的设备类型在UI不能选择,而不准他们进入。\n确定潜在事故",
         "uk": "Переконайтеся, що типи пристроїв, для яких потрібні спеціальні облікові дані, не можна вибрати в інтерфейсі користувача, не ввівши їх\nВиправте потенційний випадок збою"
-      },
-      "2.1.0": {
-        "en": "Fix setAway\nAdjust setAway/setHome message responses to return all errors/responses when multiple calls where done for multiple homes or persons",
-        "de": "Fix Weg\nEinstellen der Einstellungen Home-Nachrichtantworten, um alle Fehler / Antworten zurückzugeben, wenn mehrere Anrufe, wo für mehrere Häuser oder Personen getan",
-        "ru": "Fix набор Вдали\nНастройка setAway/set Ответы на домашнее сообщение, чтобы вернуть все ошибки/ответы, когда несколько звонков, где это сделано для нескольких домов или людей",
-        "pt": "Conjunto de fixação A caminho\nAjuste setAway/set Respostas de mensagem inicial para retornar todos os erros/respostas quando várias chamadas feitas para várias casas ou pessoas",
-        "nl": "Fix set Weg\nVertaling: Thuisberichten reageren om alle fouten en verantwoordelijkheden terug te brengen wanneer meerdere gesprekken plaatsvinden voor meerdere huizen of personen",
-        "fr": "Correction Away\nRéglage Accueil Messages réponses pour retourner toutes les erreurs/réponses lorsque plusieurs appels sont faits pour plusieurs maisons ou personnes",
-        "it": "Set di fissaggio Via\nRegolare il setAway/set Risposte del messaggio di casa per restituire tutti gli errori / risposte quando più chiamate dove fatto per più case o persone",
-        "es": "Juego fijo Away\nAjuste ajustadoAway/set Home message responses to return all errors/responses when multiple calls where done for multiple homes or persons",
-        "pl": "Fix set Away\nAdjust setAway (ang.). Odpowiedź komunikatu na powrót wszystkich błędów i odpowiedzi w przypadku wielokrotnych połączeń, w których przeprowadzano wiele domów lub osób",
-        "zh-cn": "九. 固定装置 A. 公路\n调整 当多家住宅或个人要求多家住房或多人做多家事时,家庭对返回所有错误/反应作出反应",
-        "uk": "Виправити setAway\nНалаштуйте відповіді на повідомлення setAway/setHome, щоб повертати всі помилки/відповіді під час кількох дзвінків для кількох будинків або людей"
       }
     },
     "desc": {

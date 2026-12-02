@@ -1,4 +1,7 @@
 # Older changes
+## 3.0.0 (2022-12-14)
+* (Apollon77/bluefox) BREAKING CHANGE: Restructure Realtime events to be received via iot instance (iot >= 1.14.0 required)
+
 ## 2.1.2 (2022-11-17)
 * (bluefox) Added missing objects for `Welcome` devices
 

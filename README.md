@@ -114,7 +114,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.2.0 (2026-12-02)
 * (@Schimi1983) **Breaking:** Home Coach: the old status states directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are deleted, the values are in `info` since 4.1.0 (`info.reachable`, `info.firmware`, `info.wifi_status`, `info.wifi_strength`)
 * (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
 * (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)
@@ -166,9 +166,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (Apollon77) Fix Monitoring State for Welcomes
 * (Apollon77) Allow to just use CO2/Smoke sensors
 * (Apollon77) Optimize Shutdown procedure
-
-### 3.0.0 (2022-12-14)
-* (Apollon77/bluefox) BREAKING CHANGE: Restructure Realtime events to be received via iot instance (iot >= 1.14.0 required)
 
 ## License
 

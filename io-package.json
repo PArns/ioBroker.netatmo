@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "4.2.0",
+    "version": "4.2.1",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "4.2.1": {
+        "en": "README and configuration: \"access data\" used consistently, cameras (persons at home, event types) described; changelog of the status values summarized under 4.0.0",
+        "de": "README und Konfiguration: durchgängig \"Zugangsdaten\", Kameras (Personen zu Hause, Ereignistypen) beschrieben; Changelog der Statuswerte unter 4.0.0 zusammengefasst",
+        "ru": "README и настройки: везде «данные доступа», описаны камеры (люди дома, типы событий); изменения значений состояния собраны в 4.0.0",
+        "pt": "README e configuração: \"dados de acesso\" usado de forma consistente, câmaras (pessoas em casa, tipos de eventos) descritas; alterações dos valores de estado reunidas em 4.0.0",
+        "nl": "README en configuratie: overal \"toegangsgegevens\", camera's (personen thuis, gebeurtenistypen) beschreven; wijzigingen van de statuswaarden samengevat onder 4.0.0",
+        "fr": "README et configuration : « identifiants » utilisé partout, caméras (personnes à la maison, types d'événements) décrites ; changements des valeurs d'état regroupés sous 4.0.0",
+        "it": "README e configurazione: \"credenziali\" usato ovunque, telecamere (persone in casa, tipi di eventi) descritte; modifiche dei valori di stato riassunte in 4.0.0",
+        "es": "README y configuración: \"datos de acceso\" en todas partes, cámaras (personas en casa, tipos de eventos) descritas; cambios de los valores de estado resumidos en 4.0.0",
+        "pl": "README i konfiguracja: wszędzie \"dane dostępowe\", opisano kamery (osoby w domu, typy zdarzeń); zmiany wartości statusu zebrane w 4.0.0",
+        "uk": "README та налаштування: скрізь «дані доступу», описано камери (особи вдома, типи подій); зміни значень стану зібрано в 4.0.0",
+        "zh-cn": "README 和配置：统一使用\"访问凭据\"，描述了摄像头（在家人员、事件类型）；状态值的变更汇总在 4.0.0 中"
+      },
       "4.2.0": {
         "en": "Configuration: which devices need own access data is described correctly",
         "de": "Konfiguration: welche Geräte eigene Zugangsdaten brauchen, ist jetzt korrekt beschrieben",
@@ -93,19 +106,6 @@
         "pl": "BREAKING CHANGE: Restructure Realtime (ang.)",
         "uk": "BREAKING CHANGE: Реструктуризація подій в режимі реального часу, щоб отримати через iot екземпляр (iot >= 1.14.0 потрібно)",
         "zh-cn": "BAKREANGE:通过iot 例如(iot >=1.14.0 要求)接收的结构实时活动"
-      },
-      "2.1.2": {
-        "en": "Added missing objects for `Welcome` devices",
-        "de": "Fehlende Objekte für Welcome-Geräte hinzugefügt",
-        "ru": "Добавлены недостающие объекты для Welcome устройств",
-        "pt": "Adicionados objetos em falta para dispositivos de boas-vindas",
-        "nl": "Vermiste objecten toegevoegd voor welkome apparaten",
-        "fr": "Ajout d'objets manquants pour les dispositifs de bienvenue",
-        "it": "Aggiunti gli oggetti mancanti per i dispositivi Welcome",
-        "es": "Añadido objetos perdidos para dispositivos de bienvenida",
-        "pl": "Zamknięte przedmioty dla urządzeń Welcome",
-        "uk": "Додано відсутні об'єкти для вітальних пристроїв",
-        "zh-cn": "添加用于湿度装置的缺失物品"
       }
     },
     "desc": {

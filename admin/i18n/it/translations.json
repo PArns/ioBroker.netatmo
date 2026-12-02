@@ -32,7 +32,7 @@
     "netatmoBubendorff": "Tapparelle iDiamant / Bubendorff",
     "netatmoCOSensor": "Rilevatore di monossido di carbonio intelligente",
     "netatmoDoorBell": "Videocitofono intelligente",
-    "ownAppInfo": "Non si tratta dell'app Netatmo su telefono o tablet, ma di credenziali gratuite per sviluppatori. Fare clic su \"Crea app Netatmo\", accedere con il proprio account Netatmo, compilare il modulo (ad es. nome \"ioBroker\") e salvare. Poi copiare l'ID client e il client secret nei campi sottostanti. Servono per campanello, rilevatori di fumo e CO e tutte le funzioni delle telecamere. Senza di esse l'adattatore usa credenziali condivise da tutti gli utenti ioBroker e aggiorna telecamere, campanello e rilevatori solo ogni 20 minuti.",
+    "ownAppInfo": "Non si tratta dell'app Netatmo su telefono o tablet, ma di credenziali gratuite per sviluppatori. Fare clic su \"Crea app Netatmo\", accedere con il proprio account Netatmo, compilare il modulo (ad es. nome \"ioBroker\") e salvare. Poi copiare l'ID client e il client secret nei campi sottostanti. Servono per campanello, rilevatori di fumo e CO e tutte le funzioni delle telecamere. Senza di esse l'adattatore usa credenziali condivise da tutti gli utenti ioBroker; telecamere (senza live stream) e tapparelle vengono quindi aggiornate solo ogni 20 minuti.",
     "ownAppLink": "Crea app Netatmo",
     "ownAppRequired": "Richiede credenziali proprie (Client ID/Secret)",
     "realtimeInfo": "Telecamere, videocitofono e rilevatori di fumo e CO possono segnalare gli eventi subito. Per questo serve l'adattatore iot di ioBroker con un account ioBroker Pro (licenza Assistant o Remote). Senza di esso questi dispositivi vengono comunque aggiornati, solo ogni pochi minuti.",

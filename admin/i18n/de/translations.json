@@ -32,7 +32,7 @@
     "netatmoBubendorff": "iDiamant / Bubendorff Rollläden",
     "netatmoCOSensor": "Kohlenmonoxidmelder",
     "netatmoDoorBell": "Video-Türklingel",
-    "ownAppInfo": "Gemeint ist nicht die Netatmo-App auf Handy oder Tablet, sondern kostenlose Zugangsdaten für Entwickler. Auf \"Netatmo-App anlegen\" klicken, mit dem Netatmo-Konto anmelden, das Formular ausfüllen (z. B. Name \"ioBroker\") und speichern. Danach Client-ID und Client-Secret in die Felder unten kopieren. Sie werden für Türklingel, Rauch- und CO-Melder und alle Kamerafunktionen benötigt. Ohne sie nutzt der Adapter gemeinsame Zugangsdaten aller ioBroker-Nutzer und aktualisiert Kameras, Klingel und Melder nur alle 20 Minuten.",
+    "ownAppInfo": "Gemeint ist nicht die Netatmo-App auf Handy oder Tablet, sondern kostenlose Zugangsdaten für Entwickler. Auf \"Netatmo-App anlegen\" klicken, mit dem Netatmo-Konto anmelden, das Formular ausfüllen (z. B. Name \"ioBroker\") und speichern. Danach Client-ID und Client-Secret in die Felder unten kopieren. Sie werden für Türklingel, Rauch- und CO-Melder und alle Kamerafunktionen benötigt. Ohne sie nutzt der Adapter gemeinsame Zugangsdaten aller ioBroker-Nutzer; Kameras (ohne Livestream) und Rollläden werden dann nur alle 20 Minuten aktualisiert.",
     "ownAppLink": "Netatmo-App anlegen",
     "ownAppRequired": "Erfordert eigene Zugangsdaten (Client-ID/Secret)",
     "realtimeInfo": "Kameras, Türklingel, Rauch- und CO-Melder können Ereignisse sofort melden. Dafür wird der ioBroker-iot-Adapter mit einem ioBroker-Pro-Konto (Assistenten- oder Remote-Lizenz) benötigt. Ohne ihn werden diese Geräte trotzdem aktualisiert, nur alle paar Minuten.",

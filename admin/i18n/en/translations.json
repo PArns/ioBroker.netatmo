@@ -32,7 +32,7 @@
     "netatmoBubendorff": "iDiamant / Bubendorff roller shutters",
     "netatmoCOSensor": "Smart Carbon Monoxide Alarm",
     "netatmoDoorBell": "Smart Video Doorbell",
-    "ownAppInfo": "This is not the Netatmo app on your phone or tablet, but free access data for developers. Click \"Create Netatmo app\", log in with your Netatmo account, fill in the form (e.g. name \"ioBroker\") and save. Then copy the client ID and client secret into the fields below. They are needed for doorbell, smoke and CO alarm and all camera functions. Without them, the adapter uses access data shared by all ioBroker users and updates cameras, doorbell and alarms only every 20 minutes.",
+    "ownAppInfo": "This is not the Netatmo app on your phone or tablet, but free access data for developers. Click \"Create Netatmo app\", log in with your Netatmo account, fill in the form (e.g. name \"ioBroker\") and save. Then copy the client ID and client secret into the fields below. They are needed for doorbell, smoke and CO alarm and all camera functions. Without them, the adapter uses access data shared by all ioBroker users; cameras (without live stream) and roller shutters are then updated only every 20 minutes.",
     "ownAppLink": "Create Netatmo app",
     "ownAppRequired": "Requires own access data (client ID/secret)",
     "realtimeInfo": "Cameras, doorbell, smoke and CO alarm can report events immediately. For this you need the ioBroker iot adapter with an ioBroker Pro account (Assistant or Remote license). Without it, these devices are still updated, just every few minutes.",

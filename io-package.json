@@ -360,6 +360,60 @@
           "uk": "Деталі",
           "zh-cn": "详情"
         }
+      },
+      {
+        "condition": {
+          "operand": "and",
+          "rules": [
+            "oldVersion<4.2.0",
+            "newVersion>=4.2.0"
+          ]
+        },
+        "title": {
+          "en": "Home Coach: status values moved",
+          "de": "Home Coach: Statuswerte verschoben",
+          "ru": "Home Coach: значения состояния перемещены",
+          "pt": "Home Coach: valores de estado movidos",
+          "nl": "Home Coach: statuswaarden verplaatst",
+          "fr": "Home Coach : valeurs d'état déplacées",
+          "it": "Home Coach: valori di stato spostati",
+          "es": "Home Coach: valores de estado movidos",
+          "pl": "Home Coach: wartości statusu przeniesione",
+          "uk": "Home Coach: значення стану переміщено",
+          "zh-cn": "Home Coach：状态值已移动"
+        },
+        "text": {
+          "en": "For the Home Coach, reachable, firmware, wifi_status and wifi_status_num are now only in the info folder of the device (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), like for all other Netatmo devices. The old states are deleted. Please adjust scripts and visualizations that use them.",
+          "de": "Beim Home Coach liegen reachable, firmware, wifi_status und wifi_status_num jetzt nur noch im Ordner info des Geräts (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), wie bei allen anderen Netatmo-Geräten. Die alten Datenpunkte werden gelöscht. Bitte Skripte und Visualisierungen anpassen, die sie verwenden.",
+          "ru": "У Home Coach значения reachable, firmware, wifi_status и wifi_status_num теперь находятся только в папке info устройства (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), как у всех других устройств Netatmo. Старые значения удаляются. Пожалуйста, измените скрипты и визуализации, которые их используют.",
+          "pt": "No Home Coach, reachable, firmware, wifi_status e wifi_status_num estão agora apenas na pasta info do dispositivo (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), como em todos os outros dispositivos Netatmo. Os estados antigos são eliminados. Ajuste os scripts e visualizações que os utilizam.",
+          "nl": "Bij de Home Coach staan reachable, firmware, wifi_status en wifi_status_num nu alleen nog in de map info van het apparaat (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), zoals bij alle andere Netatmo-apparaten. De oude statussen worden verwijderd. Pas scripts en visualisaties aan die ze gebruiken.",
+          "fr": "Pour le Home Coach, reachable, firmware, wifi_status et wifi_status_num se trouvent désormais uniquement dans le dossier info de l'appareil (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), comme pour tous les autres appareils Netatmo. Les anciens états sont supprimés. Veuillez adapter les scripts et visualisations qui les utilisent.",
+          "it": "Per l'Home Coach, reachable, firmware, wifi_status e wifi_status_num si trovano ora solo nella cartella info del dispositivo (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), come per tutti gli altri dispositivi Netatmo. I vecchi stati vengono eliminati. Adattare script e visualizzazioni che li utilizzano.",
+          "es": "En el Home Coach, reachable, firmware, wifi_status y wifi_status_num están ahora solo en la carpeta info del dispositivo (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), como en todos los demás dispositivos Netatmo. Los estados antiguos se eliminan. Adapte los scripts y visualizaciones que los usan.",
+          "pl": "W Home Coach wartości reachable, firmware, wifi_status i wifi_status_num znajdują się teraz tylko w folderze info urządzenia (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), tak jak we wszystkich innych urządzeniach Netatmo. Stare stany są usuwane. Dostosuj skrypty i wizualizacje, które ich używają.",
+          "uk": "У Home Coach значення reachable, firmware, wifi_status і wifi_status_num тепер знаходяться лише в папці info пристрою (info.reachable, info.firmware, info.wifi_status, info.wifi_strength), як у всіх інших пристроях Netatmo. Старі значення видаляються. Будь ласка, змініть скрипти та візуалізації, які їх використовують.",
+          "zh-cn": "Home Coach 的 reachable、firmware、wifi_status 和 wifi_status_num 现在只位于设备的 info 文件夹中（info.reachable、info.firmware、info.wifi_status、info.wifi_strength），与所有其他 Netatmo 设备相同。旧状态将被删除。请调整使用它们的脚本和可视化。"
+        },
+        "level": "warn",
+        "buttons": [
+          "agree",
+          "cancel"
+        ],
+        "link": "https://github.com/PArns/ioBroker.netatmo#device-status",
+        "linkText": {
+          "en": "Details",
+          "de": "Details",
+          "ru": "Подробности",
+          "pt": "Detalhes",
+          "nl": "Details",
+          "fr": "Détails",
+          "it": "Dettagli",
+          "es": "Detalles",
+          "pl": "Szczegóły",
+          "uk": "Деталі",
+          "zh-cn": "详情"
+        }
       }
     ],
     "licenseInformation": {

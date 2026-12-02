@@ -32,7 +32,7 @@ Thermostats and valves (Netatmo Energy) are not part of this adapter.
 ## What you need
 
 * A Netatmo account with your devices.
-* Recommended: **own access data** for the Netatmo interface (free, takes about 2 minutes, see step 2 below). Netatmo calls this an "app", but it is not the Netatmo app on your phone or tablet. Without own access data, the adapter uses access data shared by all ioBroker users: cameras, doorbell and alarms are then updated only every 20 minutes, and some camera functions are not available.
+* Recommended: **own access data** for the Netatmo interface (free, takes about 2 minutes, see step 2 below). Netatmo calls this an "app", but it is not the Netatmo app on your phone or tablet. Without own access data, the adapter uses access data shared by all ioBroker users: cameras and roller shutters are then updated only every 20 minutes; doorbell, smoke and CO alarms and the camera live stream need own access data.
 * Only for instant messages from cameras, doorbell, smoke and CO alarm: the ioBroker [iot adapter](https://github.com/ioBroker/ioBroker.iot) with an ioBroker Pro account (Assistant or Remote license). Without it, these devices are still updated, just every few minutes instead of immediately.
 
 ## Setup in 3 steps
@@ -92,8 +92,6 @@ Each device has a folder `info` with the values Netatmo provides for this device
 
 A device going offline or coming back is also written to the log.
 
-Home Coach: the old values directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are still written for now, but will be removed in the next major version. Please use the values in `info`.
-
 ### Mark persons as away or home (cameras)
 
 For example for an alarm system, in a script:
@@ -116,6 +114,11 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@Schimi1983) **Breaking:** Home Coach: the old status states directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are deleted, the values are in `info` since 4.1.0 (`info.reachable`, `info.firmware`, `info.wifi_status`, `info.wifi_strength`)
+* (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
+* (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)
+
 ### 4.1.0 (2026-12-02)
 * (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices; the old states stay until the next major version
 * (@Schimi1983, @henesseye) Cameras: `atHome` and `out_of_sight` of known persons are updated again (values from homestatus were not used) and set immediately when the camera sees a known person

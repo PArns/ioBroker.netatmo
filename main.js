@@ -27,6 +27,8 @@ const MIN_UPLOAD_PERIOD = 4 * 60;
 const UPLOAD_MARGIN = 60;
 /** Last upload time (last_status_store, seconds) and learned upload period per poll group */
 const uploadTimes = {};
+/** Interval planned at the last update per poll group (ms) */
+const plannedIntervals = {};
 
 const NetatmoCoach = require('./lib/netatmoCoach');
 let coach = null;
@@ -725,6 +727,7 @@ function pollGroup(group) {
         lastPlanText = text;
     }
     const interval = plan.intervals[group] * 60 * 1000;
+    plannedIntervals[group] = interval;
     pollTimers[group] = adapter.setTimeout(() => pollGroup(group), alignedDelay(group, interval));
 }
 
@@ -749,6 +752,12 @@ function reportUploadTime(group, storeTime) {
         entry.period = diff;
     }
     entry.last = storeTime;
+
+    // the timer was set before the answer arrived: place it after the next upload right away
+    if (pollTimers[group] && plannedIntervals[group] && !stopped) {
+        adapter.clearTimeout(pollTimers[group]);
+        pollTimers[group] = adapter.setTimeout(() => pollGroup(group), alignedDelay(group, plannedIntervals[group]));
+    }
 }
 
 /**

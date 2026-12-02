@@ -426,8 +426,8 @@ async function main() {
 
     adapter.config.cleanup_interval = parseInt(adapter.config.cleanup_interval, 10);
 
-    // @KI_HINWEIS: Das Abfrageintervall wird nicht mehr eingestellt, sondern aus dem Request-Budget
-    // geplant (lib/requestBudget.js, Netatmo-Limit 100 Requests pro Nutzer und Stunde ab 03/2027).
+    // The update interval is no longer configured, it is planned from the request budget
+    // (lib/requestBudget.js, Netatmo limit of 100 requests per user and hour from March 2027).
     const minCleanupInterval = individualCredentials ? 5 : 20;
     if (isNaN(adapter.config.cleanup_interval) || adapter.config.cleanup_interval < minCleanupInterval) {
         adapter.log.warn(`Invalid cleanup interval "${adapter.config.cleanup_interval}", fallback to 60 minutes`);
@@ -438,11 +438,11 @@ async function main() {
 
     adapter.config.location_elevation = Number(adapter.config.location_elevation) || 0;
     if (adapter.config.location_elevation_manual === undefined || adapter.config.location_elevation_manual === null) {
-        // @KI_HINWEIS: Bis 4.0.0 gab es nur das Feld "Hoehe" (Standard 0). Ein eingetragener Wert gilt
-        // weiter als manuell, 0 heisst: Hoehe von Netatmo uebernehmen. Einmalig in der Konfiguration
-        // speichern (startet die Instanz einmal neu), damit das Haekchen in der Konfiguration passt.
-        // Bewusst kein Default in io-package.json: js-controller ergaenzt beim Update neue native-Werte,
-        // dann waere die Unterscheidung alt/neu nicht mehr moeglich.
+        // Up to 4.0.0 there was only the field "elevation" (default 0). An entered value stays manual,
+        // 0 means: take the elevation from Netatmo. Saved once in the configuration (restarts the
+        // instance once), so the checkbox on the configuration page matches.
+        // Deliberately no default in io-package.json: js-controller adds new native defaults on update,
+        // then old and new configurations could not be told apart.
         const manual = adapter.config.location_elevation !== 0;
         adapter.log.info(`Elevation is ${manual ? `kept as entered (${adapter.config.location_elevation} m)` : 'taken from Netatmo'} from now on`);
         await adapter.extendForeignObjectAsync(`system.adapter.${adapter.namespace}`, {native: {location_elevation_manual: manual}});
@@ -580,10 +580,10 @@ function activeGroups(config) {
 
 /**
  * Polls one group and plans its next polling from the request budget.
- * @KI_HINWEIS: Statt fester Intervalle wird nach jeder Abfrage neu geplant: Netatmo erlaubt ab
- * 01.03.2027 nur 100 Requests pro Nutzer und Stunde, Schalten und Neustarts verbrauchen davon mit.
- * Die Produkte der Gruppe "home" werden im selben Moment abgefragt, netatmoLib fasst sie zu einer
- * Abfrage zusammen (homedataExtended).
+ * Instead of fixed intervals the next update is planned after each update: from March 2027
+ * Netatmo allows only 100 requests per user and hour, and switching and restarts use them too.
+ * The products of the group "home" are updated at the same time, netatmoLib combines them into
+ * one update (homedataExtended).
  * @param {string} group 'weather', 'coach' or 'home'
  */
 function pollGroup(group) {

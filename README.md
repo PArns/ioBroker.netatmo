@@ -18,11 +18,11 @@
 
 The adapter brings your Netatmo devices into ioBroker. You see their values (e.g. temperature, rain, doorbell ring) as states and can use them in scripts and visualizations. Some devices can also be controlled (e.g. camera on/off, roller shutters).
 
-| Product | What you get | Own Netatmo app needed? |
+| Product | What you get | Own access data needed? |
 |---|---|---|
 | Weather station with its modules (outdoor, rain, wind, indoor) | measurements, min/max, trends, battery | no |
 | Healthy Home Coach | air quality, CO2, humidity, noise | no |
-| Cameras (Welcome, Presence) and door/window sensors | status, events, persons, camera on/off | recommended |
+| Cameras (Welcome, Presence) and door/window sensors | status, events, persons at home, camera on/off, live stream | recommended (live stream only with) |
 | iDiamant / Bubendorff roller shutters | position, open/close/stop | no |
 | Smart Video Doorbell | ring, calls, events | yes |
 | Smart Smoke Alarm, Smart Carbon Monoxide Alarm | status, alarms | yes |
@@ -46,7 +46,7 @@ Open the settings of the adapter instance.
    * Copy the "client ID" and "client secret" of the new app into the two fields of the adapter settings.
 3. **Log in**: click "Log in with Netatmo", log in and allow access. The adapter saves the login and restarts. If no window opens, allow popups for the ioBroker admin page.
 
-Repeat step 3 whenever you change the products or the app data, otherwise some data may be missing.
+Repeat step 3 whenever you change the products or the access data, otherwise some data may be missing.
 
 If you use cameras, doorbell or alarms and have the iot adapter: select your iot instance in the tab "Realtime events".
 
@@ -59,6 +59,7 @@ You find all data in the objects tab under `netatmo.0`, sorted by home and devic
 * `netatmo.0.info.connection` shows whether the connection to Netatmo works.
 * Each device shows its status in the folder `info`, see [Device status](#device-status).
 * **Doorbell:** `ring` becomes `true` when somebody rings (also when nobody answers) and goes back to `false` after 60 seconds. `incoming_call`, `missed_call` and `accepted_call` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
+* **Cameras:** each known person has `atHome` (`true` when at home) and `last_seen`; when a camera sees a known person, `atHome` changes immediately (with the iot adapter). The last event of each camera is in `LastEventData.<camera>`: `type` 1 = human, 2 = animal, 3 = vehicle, 4 = big movement and 5 = small movement of a door/window sensor, 6 = door/window opened, 7 = siren.
 * **Smoke and CO alarm:** the latest alarms are also taken over with every update, so they show up without the iot adapter too, just a few minutes later.
 * **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop`. Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
 
@@ -69,7 +70,7 @@ From March 1, 2027, Netatmo allows only 100 requests per user and hour (before: 
 | Devices | How often |
 |---|---|
 | Weather station, Home Coach | every 10 minutes (Netatmo does not provide new values more often) |
-| Cameras, doorbell, smoke/CO alarms, shutters | as often as the remaining requests allow: at most every 5 minutes with own access data, every 20 minutes without |
+| Cameras, doorbell, smoke/CO alarms, shutters | as often as the remaining requests allow: at most every 5 minutes with own access data; without own access data cameras and shutters every 20 minutes |
 
 The adapter counts every request, including switching (e.g. shutters, camera monitoring), logins and restarts, and uses at most 85 of the 100 requests per hour. When you switch a lot, it automatically updates less often (at the latest every 30 or 60 minutes) and faster again afterwards. If Netatmo still reports the limit (e.g. because other programs use the same Netatmo account), the adapter uses fewer requests for the next 24 hours.
 
@@ -114,6 +115,9 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
+
 ### 4.2.0 (2026-12-02)
 * (@Schimi1983) **Breaking:** Home Coach: the old status states directly in the device (`reachable`, `firmware`, `wifi_status`, `wifi_status_num`) are deleted, the values are in `info` since 4.1.0 (`info.reachable`, `info.firmware`, `info.wifi_status`, `info.wifi_strength`)
 * (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)

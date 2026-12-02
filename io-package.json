@@ -369,9 +369,10 @@
   },
   "protectedNative": [
     "secret",
-    "id",
-    "username",
-    "password"
+    "id"
+  ],
+  "encryptedNative": [
+    "secret"
   ],
   "native": {
     "netatmoWeather": true,

@@ -166,10 +166,9 @@ function startAdapter(options) {
                             const native = storedArgs.scopes;
                             if (api.client_id !== DEFAULT_CLIENT_ID) {
                                 native.id = api.client_id;
-                                native.secret = api.client_secret;
+                                // encryptedNative: js-controller only decrypts, the adapter must store encrypted
+                                native.secret = adapter.encrypt(api.client_secret);
                             }
-                            native.username = null;
-                            native.password = null;
 
                             const tokenData = {
                                 access_token: api.access_token,
@@ -276,7 +275,7 @@ function startAdapter(options) {
 function cleanupResources() {
     try {
         for (const group of Object.keys(pollTimers)) {
-            pollTimers[group] && clearTimeout(pollTimers[group]);
+            pollTimers[group] && adapter.clearTimeout(pollTimers[group]);
             pollTimers[group] = null;
         }
 
@@ -405,6 +404,41 @@ function isEquivalent(a, b) {
     return true;
 }
 
+/**
+ * Since 4.3.0 the client secret is stored encrypted (encryptedNative). Up to 4.2 it was stored as plain
+ * text, and js-controller would now "decrypt" that plain text into garbage. Netatmo client secrets only
+ * contain letters and digits, encrypted values never do (they contain "$/" and ":" or binary characters),
+ * so a plain secret is recognized reliably and encrypted once. The legacy username/password of the
+ * login switched off by Netatmo in 2022 are removed from the configuration at the same time.
+ * Writing the instance object restarts the adapter.
+ *
+ * @returns {Promise<boolean>} true if the configuration was changed (the adapter restarts)
+ */
+async function migrateCredentials() {
+    const objId = `system.adapter.${adapter.namespace}`;
+    const obj = await adapter.getForeignObjectAsync(objId);
+    if (!obj || !obj.native) {
+        return false;
+    }
+    const native = obj.native;
+    let changed = false;
+    if (typeof native.secret === 'string' && /^[A-Za-z0-9]+$/.test(native.secret)) {
+        native.secret = adapter.encrypt(native.secret);
+        changed = true;
+        adapter.log.info('Client secret is stored encrypted from now on');
+    }
+    for (const key of ['username', 'password']) {
+        if (key in native) {
+            delete native[key];
+            changed = true;
+        }
+    }
+    if (changed) {
+        await adapter.setForeignObjectAsync(objId, obj);
+    }
+    return changed;
+}
+
 async function main() {
     adapter.setState('info.connection', { val: false, ack: true });
 
@@ -429,6 +463,10 @@ async function main() {
             return adapter.extendObjectAsync(id, obj, options);
         }
     };
+
+    if (await migrateCredentials()) {
+        return;
+    }
 
     if (adapter.config.id && adapter.config.secret) {
         id = adapter.config.id;
@@ -517,8 +555,6 @@ async function main() {
         client_id: id,
         client_secret: secret,
         scope: scope,
-        username: adapter.config.username,
-        password: adapter.config.password,
     };
     if (refresh_token) {
         auth.access_token = access_token;
@@ -647,10 +683,10 @@ function pollGroup(group) {
     if (stopped || !budget) {
         return;
     }
-    const wait = budget.waitTime();
-    if (wait > 0) {
-        adapter.log.debug(`Request budget used up, next ${group} update in ${Math.round(wait / 1000)} s`);
-        pollTimers[group] = setTimeout(() => pollGroup(group), wait);
+    const budgetDelay = budget.waitTime();
+    if (budgetDelay > 0) {
+        adapter.log.debug(`Request budget used up, next ${group} update in ${Math.round(budgetDelay / 1000)} s`);
+        pollTimers[group] = adapter.setTimeout(() => pollGroup(group), budgetDelay);
         return;
     }
 
@@ -677,7 +713,7 @@ function pollGroup(group) {
         lastPlanText ? adapter.log.debug(message) : adapter.log.info(message);
         lastPlanText = text;
     }
-    pollTimers[group] = setTimeout(() => pollGroup(group), plan.intervals[group] * 60 * 1000);
+    pollTimers[group] = adapter.setTimeout(() => pollGroup(group), plan.intervals[group] * 60 * 1000);
 }
 
 /**

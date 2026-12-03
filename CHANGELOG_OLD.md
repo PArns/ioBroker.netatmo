@@ -1,4 +1,8 @@
 # Older changes
+## 4.2.0 (2026-12-02)
+* (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
+* (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)
+
 ## 4.1.0 (2026-12-02)
 * (@Schimi1983) Home Coach: device status also in the folder `info` (`info.reachable`, `info.firmware`, `info.wifi_strength`, `info.wifi_status`) like for the other devices
 * (@Schimi1983, @henesseye) Cameras: `atHome` and `out_of_sight` of known persons are updated again (values from homestatus were not used) and set immediately when the camera sees a known person

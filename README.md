@@ -118,6 +118,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 ### **WORK IN PROGRESS**
 * (@Schimi1983) README: test badge shows the master branch, translation badge removed (the adapter is not translated on Weblate)
 * (@Schimi1983) README: picture links of doorbell and cameras are only valid for a few hours
+* (@Schimi1983) The adapter no longer runs in compact mode: the start in compact mode failed, the instance ran twice and restarted about every 30 seconds with a new login each time (#313)
 
 ### 4.4.0 (2026-12-02)
 * (@Schimi1983) Weather station and Home Coach: the update is timed about one minute after the device has sent new values to Netatmo. Before, the values could be up to 10 minutes old when they were fetched; the number of requests stays the same

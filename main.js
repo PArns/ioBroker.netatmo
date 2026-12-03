@@ -281,6 +281,9 @@ function startAdapter(options) {
     });
 
     adapter.on('ready', () => main().catch(err => adapter.log.error(`Cannot start: ${err.message}`)));
+
+    // js-controller needs the instance to attach its exit handler (#313)
+    return adapter;
 }
 
 function cleanupResources() {

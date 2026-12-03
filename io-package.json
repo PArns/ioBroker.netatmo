@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "NEXT": {
+        "en": "Fixed: in compact mode the adapter ran twice and restarted about every 30 seconds with a new login (#313); compact mode is switched off\nREADME: picture links of doorbell and cameras are only valid for a few hours",
+        "de": "Behoben: Im Compact-Modus lief der Adapter doppelt und startete etwa alle 30 Sekunden mit neuer Anmeldung neu (#313); der Compact-Modus ist abgeschaltet\nREADME: Bild-Links von Klingel und Kameras gelten nur wenige Stunden",
+        "ru": "Исправлено: в компактном режиме адаптер запускался дважды и перезапускался примерно каждые 30 секунд с новым входом (#313); компактный режим отключён\nREADME: ссылки на изображения дверного звонка и камер действительны только несколько часов",
+        "pt": "Corrigido: no modo compacto o adaptador era executado duas vezes e reiniciava cerca de 30 em 30 segundos com novo login (#313); o modo compacto foi desativado\nREADME: os links das imagens da campainha e das câmaras só são válidos durante algumas horas",
+        "nl": "Opgelost: in compacte modus draaide de adapter dubbel en startte ongeveer elke 30 seconden opnieuw met een nieuwe aanmelding (#313); de compacte modus is uitgeschakeld\nREADME: afbeeldingslinks van deurbel en camera's zijn maar enkele uren geldig",
+        "fr": "Corrigé : en mode compact, l'adaptateur tournait deux fois et redémarrait environ toutes les 30 secondes avec une nouvelle connexion (#313) ; le mode compact est désactivé\nREADME : les liens des images de la sonnette et des caméras ne sont valables que quelques heures",
+        "it": "Corretto: in modalità compatta l'adattatore veniva eseguito due volte e si riavviava circa ogni 30 secondi con un nuovo accesso (#313); la modalità compatta è disattivata\nREADME: i link alle immagini del campanello e delle telecamere sono validi solo per alcune ore",
+        "es": "Corregido: en modo compacto el adaptador se ejecutaba dos veces y se reiniciaba cada 30 segundos aproximadamente con un nuevo inicio de sesión (#313); el modo compacto está desactivado\nREADME: los enlaces de imagen del timbre y las cámaras solo son válidos unas horas",
+        "pl": "Naprawiono: w trybie kompaktowym adapter działał podwójnie i restartował się mniej więcej co 30 sekund z nowym logowaniem (#313); tryb kompaktowy jest wyłączony\nREADME: linki do zdjęć z dzwonka i kamer są ważne tylko kilka godzin",
+        "uk": "Виправлено: у компактному режимі адаптер працював двічі й перезапускався приблизно кожні 30 секунд із новим входом (#313); компактний режим вимкнено\nREADME: посилання на зображення дверного дзвінка та камер дійсні лише кілька годин",
+        "zh-cn": "已修复：在紧凑模式下适配器运行两次，并约每 30 秒以新登录重启（#313）；紧凑模式已关闭\nREADME：门铃和摄像头的图片链接仅在几小时内有效"
+      },
       "4.4.0": {
         "en": "Weather station and Home Coach: values are fetched about one minute after the device has sent them to Netatmo (before up to 10 minutes later), with the same number of requests\ninfo.requests.limit no longer shown as initial value (orange)",
         "de": "Wetterstation und Home Coach: Werte werden etwa eine Minute nach dem Senden an Netatmo abgeholt (bisher bis zu 10 Minuten später), bei gleich vielen Abfragen\ninfo.requests.limit wird nicht mehr als Startwert (orange) angezeigt",

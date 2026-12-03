@@ -115,7 +115,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.4.1 (2026-12-03)
 * (@Schimi1983) README: test badge shows the master branch, translation badge removed (the adapter is not translated on Weblate)
 * (@Schimi1983) README: picture links of doorbell and cameras are only valid for a few hours
 * (@Schimi1983) The adapter no longer runs in compact mode: the start in compact mode failed, the instance ran twice and restarted about every 30 seconds with a new login each time (#313)
@@ -136,10 +136,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 
 ### 4.2.1 (2026-12-02)
 * (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
-
-### 4.2.0 (2026-12-02)
-* (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
-* (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

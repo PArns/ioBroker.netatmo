@@ -388,7 +388,8 @@
     "location_elevation": 0,
     "id": "",
     "secret": "",
-    "iotInstance": ""
+    "iotInstance": "",
+    "picturesKeep": 1
   },
   "objects": [],
   "instanceObjects": [

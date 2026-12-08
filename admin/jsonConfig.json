@@ -288,6 +288,47 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4
+                },
+                "_headerPictures": {
+                    "type": "header",
+                    "size": 4,
+                    "text": "headerPictures",
+                    "newLine": true,
+                    "hidden": "!data.netatmoWelcome && !data.netatmoDoorBell",
+                    "style": {
+                        "marginTop": 20
+                    },
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_picturesInfo": {
+                    "type": "staticText",
+                    "text": "picturesInfo",
+                    "hidden": "!data.netatmoWelcome && !data.netatmoDoorBell",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "picturesKeep": {
+                    "type": "number",
+                    "label": "picturesKeep",
+                    "help": "picturesKeepHelp",
+                    "min": 0,
+                    "max": 50,
+                    "default": 1,
+                    "hidden": "!data.netatmoWelcome && !data.netatmoDoorBell",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
                 }
             }
         },
@@ -319,7 +360,17 @@
                     "type": "textSendTo",
                     "command": "getRequestPlan",
                     "jsonData": "{\"netatmoWeather\": ${data.netatmoWeather}, \"netatmoCoach\": ${data.netatmoCoach}, \"netatmoWelcome\": ${data.netatmoWelcome}, \"netatmoSmokedetector\": ${data.netatmoSmokedetector}, \"netatmoCOSensor\": ${data.netatmoCOSensor}, \"netatmoDoorBell\": ${data.netatmoDoorBell}, \"netatmoBubendorff\": ${data.netatmoBubendorff}, \"id\": \"${data.id}\", \"secret\": \"${data.secret ? 'x' : ''}\"}",
-                    "alsoDependsOn": ["netatmoWeather", "netatmoCoach", "netatmoWelcome", "netatmoSmokedetector", "netatmoCOSensor", "netatmoDoorBell", "netatmoBubendorff", "id", "secret"],
+                    "alsoDependsOn": [
+                        "netatmoWeather",
+                        "netatmoCoach",
+                        "netatmoWelcome",
+                        "netatmoSmokedetector",
+                        "netatmoCOSensor",
+                        "netatmoDoorBell",
+                        "netatmoBubendorff",
+                        "id",
+                        "secret"
+                    ],
                     "container": "div",
                     "hidden": "!_alive",
                     "newLine": true,

@@ -49,6 +49,7 @@ const NetatmoDoorBell = require('./lib/netatmoDoorBell');
 let doorbell = null;
 
 const NetatmoBubendorff = require('./lib/netatmoBubendorff');
+const PictureStore = require('./lib/pictureStore');
 let bubendorff = null;
 
 let storedOAuthData = {};
@@ -637,6 +638,12 @@ function initialize() {
     if (adapter.config.netatmoWeather) {
         station = new NetatmoStation(api, adapter);
     }
+    // picture links of Netatmo expire after a few hours, the store keeps the pictures (#312)
+    const picturesKeep = adapter.config.picturesKeep;
+    adapter.pictureStore = new PictureStore(
+        adapter,
+        picturesKeep === undefined || picturesKeep === null || picturesKeep === '' ? 1 : picturesKeep,
+    );
     if (adapter.config.netatmoWelcome) {
         welcome = new NetatmoWelcome(api, adapter);
         welcome.init();

@@ -90,6 +90,8 @@ The links start with `/netatmo.0/…` and can be used directly in vis and vis-2 
 
 In the configuration (tab "Realtime events") you set how many pictures are kept per device and event type: 1 = only the newest (default), up to 50, 0 = do not store pictures. The oldest pictures are deleted automatically. Many pictures need space in the ioBroker files and in the backup.
 
+The button "Delete stored pictures" in the same tab removes all pictures of the instance at once, for example to free space.
+
 ### Device status
 
 Each device has a folder `info` with the values Netatmo provides for this device type:

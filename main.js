@@ -93,6 +93,27 @@ function startAdapter(options) {
                             obj.callback && adapter.sendTo(obj.from, obj.command, { err, res }, obj.callback);
                         });
                     break;
+                case 'deletePictures': {
+                    const store = adapter.pictureStore || new PictureStore(adapter, 1);
+                    store
+                        .clear()
+                        .then(
+                            count =>
+                                obj.callback &&
+                                adapter.sendTo(
+                                    obj.from,
+                                    obj.command,
+                                    { result: `${count} pictures deleted` },
+                                    obj.callback,
+                                ),
+                        )
+                        .catch(
+                            err =>
+                                obj.callback &&
+                                adapter.sendTo(obj.from, obj.command, { error: err.message }, obj.callback),
+                        );
+                    break;
+                }
                 case 'getRequestPlan':
                     getRequestPlan(obj.message).then(text => {
                         obj.callback && adapter.sendTo(obj.from, obj.command, { text }, obj.callback);

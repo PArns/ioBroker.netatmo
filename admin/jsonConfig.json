@@ -329,6 +329,25 @@
                     "md": 6,
                     "lg": 4,
                     "xl": 4
+                },
+                "_deletePictures": {
+                    "type": "sendTo",
+                    "label": "deletePictures",
+                    "variant": "outlined",
+                    "command": "deletePictures",
+                    "disabled": "!_alive",
+                    "help": "deletePicturesHelp",
+                    "confirm": {
+                        "title": "deletePictures",
+                        "text": "deletePicturesConfirm",
+                        "type": "warning"
+                    },
+                    "hidden": "!data.netatmoWelcome && !data.netatmoDoorBell",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
                 }
             }
         },

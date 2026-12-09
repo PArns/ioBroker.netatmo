@@ -1,6 +1,6 @@
 {
   "name": "iobroker.netatmo",
-  "version": "4.6.0-alpha.0",
+  "version": "4.6.0",
   "description": "ioBroker netatmo Adapter",
   "author": "Patrick Arns <iobroker@patrick-arns.de>",
   "contributors": [

@@ -250,7 +250,8 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) Removed the internal Netatmo keys `snapshot_id`, `snapshot_key`, `vignette_id`, `vignette_key`, `face_id`, `face_key` and the `…_version` states
 * (@Schimi1983) Roles: CO2 of the Home Coach is `value.co2`, its device ID `info.mac`, picture links of the last event `url.cam`
 
-### 4.6.0-alpha.0 (2026-12-09)
+### 4.6.0 (2026-12-09)
+* (@Schimi1983) Maintenance: release builds no longer wait for a macOS test runner
 * (@Schimi1983) The adapter runs in compact mode again: each instance keeps its own data, so several instances can share one process (#313)
 * (@Schimi1983) The adapter is now written in TypeScript. Objects, states and settings stay the same; nothing to do after the update
 * (@Schimi1983) Home Coach without location data, shutters/CO alarms without rooms and realtime events without device ID no longer stop the update with an error

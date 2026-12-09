@@ -11,11 +11,15 @@ import { toMs } from './polledEvents';
  */
 export async function migrateObjects(adapter: ioBroker.Adapter): Promise<void> {
     const prefix = `${adapter.namespace}.`;
-    const objects = await adapter.getForeignObjectsAsync(`${prefix}*`);
+    // getForeignObjects() only returns states unless a type is given
+    const objects: Record<string, ioBroker.Object> = {};
+    for (const type of ['state', 'channel', 'folder', 'device'] as const) {
+        Object.assign(objects, await adapter.getForeignObjectsAsync(`${prefix}*`, type));
+    }
     const renames: [string, string][] = [];
     const removes: string[] = [];
     const dates: string[] = [];
-    for (const [id, obj] of Object.entries(objects || {})) {
+    for (const [id, obj] of Object.entries(objects)) {
         if (!obj) {
             continue;
         }
@@ -67,11 +71,16 @@ export async function migrateObjects(adapter: ioBroker.Adapter): Promise<void> {
             adapter.log.warn(`Cannot convert ${id}: ${err.message}`);
         }
     }
-    for (const id of renames.map(r => r[0]).concat(removes)) {
+    // children first, so no channel or folder stays behind
+    const deletes = renames
+        .map(r => r[0])
+        .concat(removes)
+        .sort((a, b) => b.split('.').length - a.split('.').length);
+    for (const id of deletes) {
         try {
             await adapter.delForeignObjectAsync(id);
         } catch (err) {
-            adapter.log.debug(`Cannot delete ${id}: ${err.message}`);
+            adapter.log.warn(`Cannot delete ${id}: ${err.message}`);
         }
     }
     adapter.log.info('Version 5: objects updated. Please adjust scripts, vis and aliases to the new ids (see README).');

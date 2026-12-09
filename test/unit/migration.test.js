@@ -29,8 +29,15 @@ describe('migrateObjects', () => {
             namespace: 'netatmo.0',
             log: { info: m => log.push(m), warn: m => log.push(`WARN ${m}`), debug() {} },
             logs: log,
-            async getForeignObjectsAsync() {
-                return JSON.parse(JSON.stringify(objects));
+            // like js-controller: without a type only states are returned
+            async getForeignObjectsAsync(pattern, type) {
+                const result = {};
+                for (const [id, obj] of Object.entries(objects)) {
+                    if (obj.type === (type || 'state')) {
+                        result[id] = JSON.parse(JSON.stringify(obj));
+                    }
+                }
+                return result;
             },
             async getForeignObjectAsync(id) {
                 return objects[id] || null;
@@ -60,6 +67,7 @@ describe('migrateObjects', () => {
             'netatmo.0.h.dev.LastUpdate': { _id: 'netatmo.0.h.dev.LastUpdate', type: 'state', common: { type: 'string', role: 'date', custom: { 'history.0': { enabled: true } } }, native: {} },
             'netatmo.0.h.dev.Temperature': { _id: 'netatmo.0.h.dev.Temperature', type: 'channel', common: { name: 'Temperature' }, native: {} },
             'netatmo.0.h.dev.Temperature.Temperature': { _id: 'netatmo.0.h.dev.Temperature.Temperature', type: 'state', common: { type: 'number', role: 'value.temperature' }, native: {} },
+            'netatmo.0.h.LastEventData': { _id: 'netatmo.0.h.LastEventData', type: 'folder', common: { name: 'LastEventData' }, native: {} },
             'netatmo.0.h.LastEventData.dev.time': { _id: 'netatmo.0.h.LastEventData.dev.time', type: 'state', common: { type: 'string', role: 'date' }, native: {} },
             'netatmo.0.h.LastEventData.dev.snapshot_key': { _id: 'x', type: 'state', common: { type: 'string', role: 'text' }, native: {} },
             'netatmo.0.info.connection': { _id: 'netatmo.0.info.connection', type: 'state', common: { type: 'boolean', role: 'indicator.connected' }, native: {} },
@@ -76,6 +84,7 @@ describe('migrateObjects', () => {
             'netatmo.0.h.dev.lastUpdate',
             'netatmo.0.h.dev.temperature',
             'netatmo.0.h.dev.temperature.temperature',
+            'netatmo.0.h.lastEventData',
             'netatmo.0.h.lastEventData.dev.time',
             'netatmo.0.info.connection',
         ]);

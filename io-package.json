@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "NEXT": {
+        "en": "Doorbell and cameras: the picture of each ring and camera event is stored in the ioBroker files, because the links from Netatmo expire after a few hours (#312). Number of pictures adjustable, button to delete them\nOutdoor cameras: the event history shows the sub-events again (#178)",
+        "de": "Klingel und Kameras: Das Bild jedes Klingelns und Kamera-Ereignisses wird in den ioBroker-Dateien gespeichert, weil die Links von Netatmo nach wenigen Stunden ablaufen (#312). Anzahl der Bilder einstellbar, Knopf zum Löschen\nAußenkameras: Der Ereignisverlauf zeigt die Unter-Ereignisse wieder (#178)",
+        "ru": "Дверной звонок и камеры: изображение каждого звонка и события камеры сохраняется в файлах ioBroker, так как ссылки Netatmo истекают через несколько часов (#312). Количество изображений настраивается, кнопка для удаления\nУличные камеры: история событий снова показывает подсобытия (#178)",
+        "pt": "Campainha e câmaras: a imagem de cada toque e evento de câmara é guardada nos ficheiros do ioBroker, porque os links da Netatmo expiram após algumas horas (#312). Número de imagens ajustável, botão para as eliminar\nCâmaras exteriores: o histórico de eventos volta a mostrar os subeventos (#178)",
+        "nl": "Deurbel en camera's: de afbeelding van elke beldruk en camera-gebeurtenis wordt opgeslagen in de ioBroker-bestanden, omdat de links van Netatmo na enkele uren verlopen (#312). Aantal afbeeldingen instelbaar, knop om ze te verwijderen\nBuitencamera's: de gebeurtenisgeschiedenis toont de subgebeurtenissen weer (#178)",
+        "fr": "Sonnette et caméras : l'image de chaque sonnerie et événement de caméra est enregistrée dans les fichiers ioBroker, car les liens de Netatmo expirent après quelques heures (#312). Nombre d'images réglable, bouton pour les supprimer\nCaméras extérieures : l'historique des événements affiche à nouveau les sous-événements (#178)",
+        "it": "Campanello e telecamere: l'immagine di ogni squillo ed evento della telecamera viene salvata nei file di ioBroker, perché i link di Netatmo scadono dopo alcune ore (#312). Numero di immagini regolabile, pulsante per eliminarle\nTelecamere esterne: la cronologia degli eventi mostra di nuovo i sotto-eventi (#178)",
+        "es": "Timbre y cámaras: la imagen de cada timbrazo y evento de cámara se guarda en los archivos de ioBroker, porque los enlaces de Netatmo caducan tras unas horas (#312). Número de imágenes ajustable, botón para eliminarlas\nCámaras exteriores: el historial de eventos vuelve a mostrar los subeventos (#178)",
+        "pl": "Dzwonek i kamery: zdjęcie każdego dzwonka i zdarzenia kamery jest zapisywane w plikach ioBroker, ponieważ linki Netatmo wygasają po kilku godzinach (#312). Liczba zdjęć regulowana, przycisk do ich usuwania\nKamery zewnętrzne: historia zdarzeń znów pokazuje zdarzenia podrzędne (#178)",
+        "uk": "Дверний дзвінок і камери: зображення кожного дзвінка та події камери зберігається у файлах ioBroker, бо посилання Netatmo діють лише кілька годин (#312). Кількість зображень налаштовується, кнопка для видалення\nЗовнішні камери: історія подій знову показує підподії (#178)",
+        "zh-cn": "门铃和摄像头：每次门铃和摄像头事件的图片都会保存在 ioBroker 文件中，因为 Netatmo 的链接几小时后就会失效（#312）。图片数量可调，并有删除按钮\n室外摄像头：事件历史再次显示子事件（#178）"
+      },
       "4.4.1": {
         "en": "Fixed: in compact mode the adapter ran twice and restarted about every 30 seconds with a new login (#313); compact mode is switched off\nREADME: picture links of doorbell and cameras are only valid for a few hours",
         "de": "Behoben: Im Compact-Modus lief der Adapter doppelt und startete etwa alle 30 Sekunden mit neuer Anmeldung neu (#313); der Compact-Modus ist abgeschaltet\nREADME: Bild-Links von Klingel und Kameras gelten nur wenige Stunden",

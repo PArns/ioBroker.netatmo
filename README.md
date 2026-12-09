@@ -239,7 +239,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
-- (Schimi1983) Fixed: the update to version 5 now also removes the old channels and folders (e.g. `Temperature`, `LastEventData`)
+* (@Schimi1983) Fixed: the update to version 5 now also removes the old channels and folders (e.g. `Temperature`, `LastEventData`)
 
 ### 5.0.0-alpha.1 (2026-12-09)
 * (@Schimi1983) Maintenance: release builds no longer wait for a macOS test runner

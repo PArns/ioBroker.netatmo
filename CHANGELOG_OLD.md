@@ -1,4 +1,7 @@
 # Older changes
+## 4.3.1 (2026-12-02)
+* (@Schimi1983) Netatmo library uses only the timers of the adapter; README links the older changelog
+
 ## 4.3.0 (2026-12-02)
 * (@Schimi1983) The client secret is stored encrypted; an existing secret is encrypted automatically at the first start. Username and password of the old login (switched off by Netatmo in 2022) are removed from the configuration
 * (@Schimi1983) Requests to Netatmo use the fetch built into Node.js instead of the deprecated package `request`, with a timeout of 60 seconds

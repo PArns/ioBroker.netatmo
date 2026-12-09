@@ -238,7 +238,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 5.0.0-alpha.0 (2026-12-09)
 * (@Schimi1983) **Breaking change:** all object names are now uniform (camelCase, e.g. `LastUpdate` → `lastUpdate`, `incoming_call` → `incomingCall`). The adapter moves the objects automatically, including the last value and the history settings. Scripts, vis and aliases must be adjusted, see [Update to version 5](#update-to-version-5-new-object-names)
 * (@Schimi1983) **Breaking change:** all times are timestamps (number) instead of text
 * (@Schimi1983) Removed the internal Netatmo keys `snapshot_id`, `snapshot_key`, `vignette_id`, `vignette_key`, `face_id`, `face_key` and the `…_version` states
@@ -265,9 +265,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 ### 4.4.0 (2026-12-02)
 * (@Schimi1983) Weather station and Home Coach: the update is timed about one minute after the device has sent new values to Netatmo. Before, the values could be up to 10 minutes old when they were fetched; the number of requests stays the same
 * (@Schimi1983) `info.requests.limit` was shown with the quality "initial value" (orange in the objects tab) when the limit equals the default of 85
-
-### 4.3.1 (2026-12-02)
-* (@Schimi1983) Netatmo library uses only the timers of the adapter; README links the older changelog
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

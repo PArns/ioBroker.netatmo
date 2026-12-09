@@ -129,7 +129,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 4.5.0 (2026-12-09)
 * (@Schimi1983) Doorbell and cameras: the picture of each ring and camera event is stored in the ioBroker files (links from Netatmo expire after a few hours); number of pictures per device and event type adjustable, links in the folder `pictures` of the device (#312)
 * (@Schimi1983) Outdoor cameras (Presence): the sub-events of the event history (`Presence.event-*`) are filled again from the current Netatmo answer, with time, message and picture links per sub-event; the camera of an event is stored again (#178)
 
@@ -151,9 +151,6 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 * (@Schimi1983) Requests to Netatmo use the fetch built into Node.js instead of the deprecated package `request`, with a timeout of 60 seconds
 * (@Schimi1983) Timers via the adapter (cleared automatically when the adapter stops)
 * (@Schimi1983) Maintenance: package-lock.json committed, translations in the short format (`admin/i18n/<lang>.json`), tsconfig.json, VS Code settings, `@types/node`, release-script plugin manual-review, Dependabot with random schedule; macOS tests only with Node.js 24 (GitHub often cancels macOS jobs, which skipped the deploy)
-
-### 4.2.1 (2026-12-02)
-* (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
 
 Older changes: [CHANGELOG_OLD.md](CHANGELOG_OLD.md)
 

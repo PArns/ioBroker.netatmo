@@ -21,11 +21,24 @@ export default [
         ],
     },
     {
-        // you may disable some 'jsdoc' warnings - but using jsdoc is highly recommended
-        // as this improves maintainability. jsdoc warnings will not block build process.
         rules: {
-            // Most of the code is older than the jsdoc rules; empty jsdoc stubs from --fix would add nothing
-            'jsdoc/require-jsdoc': 'off',
+            // JSDoc for all exported functions, classes and public methods; the many private state handlers of the
+            // device modules are self-explanatory (handleTemperature, handleCO2, ...)
+            'jsdoc/require-jsdoc': [
+                'warn',
+                {
+                    require: { FunctionDeclaration: true, ClassDeclaration: true, MethodDefinition: false },
+                    contexts: ['MethodDefinition:not([accessibility="private"]):not([kind="constructor"])'],
+                },
+            ],
+        },
+    },
+    {
+        languageOptions: {
+            parserOptions: {
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
+            },
         },
     },
 ];

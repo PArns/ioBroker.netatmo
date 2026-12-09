@@ -1,6 +1,6 @@
 {
   "name": "iobroker.netatmo",
-  "version": "4.5.0",
+  "version": "4.6.0-alpha.0",
   "description": "ioBroker netatmo Adapter",
   "author": "Patrick Arns <iobroker@patrick-arns.de>",
   "contributors": [
@@ -35,16 +35,13 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@iobroker/adapter-core": "^3.4.3",
-    "dewpoint": "^1.0.0",
-    "moment": "^2.31.0"
+    "@iobroker/adapter-core": "^3.4.3"
   },
-  "main": "main.js",
+  "main": "build/main.js",
   "files": [
     "admin/",
-    "lib/",
+    "build/",
     "io-package.json",
-    "main.js",
     "LICENSE"
   ],
   "devDependencies": {
@@ -56,22 +53,29 @@
     "@iobroker/dev-server": "^0.8.0",
     "@iobroker/eslint-config": "^2.3.4",
     "@iobroker/testing": "^6.3.4",
-    "@types/node": "^22.20.7"
+    "@iobroker/types": "^7.2.5",
+    "@types/node": "^22.20.7",
+    "typescript": "~6.0.3"
   },
   "bugs": {
     "url": "https://github.com/ioBroker/ioBroker.netatmo/issues"
   },
   "readmeFilename": "README.md",
   "scripts": {
+    "prebuild": "node -e \"require('node:fs').rmSync('build', { recursive: true, force: true })\"",
+    "build": "build-adapter ts --tst node22",
+    "watch": "build-adapter ts --tst node22 --watch",
+    "check": "tsc --noEmit",
     "test:package": "mocha test/package --exit",
     "test:integration": "mocha test/integration --exit",
-    "test": "npm run test:package",
+    "test": "npm run test:unit && npm run test:package",
     "release": "release-script",
     "release-patch": "release-script patch --yes",
     "release-minor": "release-script minor --yes",
     "release-major": "release-script major --yes",
     "translate": "translate-adapter",
     "dev-server": "dev-server",
-    "lint": "eslint -c eslint.config.mjs ."
+    "lint": "eslint -c eslint.config.mjs .",
+    "test:unit": "mocha \"test/unit/**/*.test.js\" --exit"
   }
 }

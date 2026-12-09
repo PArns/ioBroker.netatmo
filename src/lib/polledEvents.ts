@@ -1,4 +1,4 @@
-'use strict';
+import type { NetatmoAdapter } from './types';
 
 /**
  * Takes over events from the regular update (getevents) for devices whose states were only
@@ -13,29 +13,58 @@
  * @module polledEvents
  */
 
-/**
- * eventTime time of the event from Netatmo
- *
- * polled true: event comes from the regular update, not in realtime
- */
+/** Options for the realtime handler when an event is taken over from the regular update */
+export interface PolledEventOptions {
+    /** time of the event from Netatmo */
+    eventTime: Date;
+    /** true: event comes from the regular update, not in realtime */
+    polled: boolean;
+}
+
+/** Event of a home from getevents */
+export interface PolledEvent {
+    id: string;
+    type: string;
+    time: number;
+    module_id: string;
+    sub_type?: number;
+}
+
+/** Event data as passed to the realtime handler */
+export interface PolledAlert {
+    push_type: string;
+    event_type: string;
+    event_id: string;
+    device_id: string;
+    home_id: string;
+    sub_type?: number;
+}
 
 /**
  * Passes the newest event per device and event type of a home to the realtime handler,
  * if it is not yet stored.
  *
- * @param {ioBroker.Adapter} adapter adapter instance
- * @param {{id: string, modules?: {id: string}[], events?: {id: string, type: string, time: number, module_id: string, sub_type?: number}[]}} aHome home from homedataExtended
- * @param {string[]} eventTypes event types the product handles
- * @param {(data: object, options: PolledEventOptions) => Promise<void>} handler realtime event handler
+ * @param adapter adapter instance
+ * @param aHome home from homedataExtended
+ * @param aHome.id home ID
+ * @param aHome.modules modules of the home
+ * @param aHome.events events of the home
+ * @param eventTypes event types the product handles
+ * @param handler realtime event handler
  */
-async function applyPolledEvents(adapter, aHome, eventTypes, handler) {
+export async function applyPolledEvents(
+    adapter: NetatmoAdapter,
+    aHome: { id: string; modules?: { id: string }[]; events?: PolledEvent[] } | null | undefined,
+    eventTypes: string[],
+    handler: (data: PolledAlert, options: PolledEventOptions) => Promise<void>,
+): Promise<void> {
     if (!aHome || !Array.isArray(aHome.events) || !Array.isArray(aHome.modules)) {
         return;
     }
     const homePath = aHome.id.replace(/:/g, '-');
 
     /** newest event per device and type */
-    const newest = new Map();
+    const newest = new Map<string, PolledEvent>();
     for (const event of aHome.events) {
         if (
             !event ||
@@ -84,7 +113,3 @@ async function applyPolledEvents(adapter, aHome, eventTypes, handler) {
         );
     }
 }
-
-module.exports = {
-    applyPolledEvents,
-};

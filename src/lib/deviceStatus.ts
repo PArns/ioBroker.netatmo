@@ -1,4 +1,4 @@
-'use strict';
+import type { NetatmoAdapter } from './types';
 
 /**
  * Common device status handling for all Netatmo device types.
@@ -13,7 +13,7 @@
 const UNREACHABLE_ERRORS = ['device_unreachable', 'module_unreachable'];
 
 /** Battery states as delivered by homestatus */
-const BATTERY_STATES = {
+const BATTERY_STATES: Record<string, string> = {
     max: 'max',
     full: 'full',
     high: 'high',
@@ -22,45 +22,51 @@ const BATTERY_STATES = {
     very_low: 'very low',
 };
 
-/**
- * Last known reachability per device, key: `<namespace>.<deviceId>`
- *
- */
-const lastReachable = new Map();
+/** Last known reachability per device, key: `<namespace>.<deviceId>` */
+const lastReachable = new Map<string, boolean>();
 
-/**
- * id Netatmo module ID
- *
- * [name] device name
- *
- * [reachable] reachability from homestatus/getstationsdata
- *
- * [statusReceived] true if homestatus data was merged for this module
- *
- * [errorStatus] error text from homestatus "errors"
- *
- * [wifi_strength] WiFi signal (lower is better)
- *
- * [rf_strength] radio signal (lower is better)
- *
- * [battery_state] battery state
- *
- * [battery_level] battery voltage in mV
- *
- * [firmware_revision] firmware revision
- *
- * [firmware_name] firmware name
- */
+/** Merged homesdata/homestatus data of a device, as far as the status is concerned */
+export interface StatusModule {
+    /** Netatmo module ID */
+    id: string;
+    name?: string;
+    /** reachability from homestatus/getstationsdata */
+    reachable?: boolean;
+    /** true if homestatus data was merged for this module */
+    statusReceived?: boolean;
+    /** error text from homestatus "errors" */
+    errorStatus?: string;
+    /** WiFi signal (lower is better) */
+    wifi_strength?: number;
+    /** radio signal (lower is better) */
+    rf_strength?: number;
+    battery_state?: string;
+    /** battery voltage in mV */
+    battery_level?: number;
+    firmware_revision?: number | string | null;
+    firmware_name?: string;
+}
 
-/**
- * [skip] info states the calling module already writes itself
- */
+/** Options of updateDeviceStatus */
+export interface StatusOptions {
+    /** info states the calling module already writes itself */
+    skip?: string[];
+}
 
-/**
- * State definitions of the info states, written only if the value is delivered by Netatmo
- *
- */
-const STATUS_STATES = {
+/** Definition of a state written by this module */
+export interface StateDef {
+    name: string;
+    type: ioBroker.CommonType;
+    role: string;
+    unit?: string;
+}
+
+interface StatusStateDef extends StateDef {
+    get: (m: StatusModule) => ioBroker.StateValue | undefined;
+}
+
+/** State definitions of the info states, written only if the value is delivered by Netatmo */
+const STATUS_STATES: Record<string, StatusStateDef> = {
     wifi_strength: {
         name: 'WiFi signal strength (lower is better)',
         type: 'number',
@@ -102,10 +108,10 @@ const STATUS_STATES = {
 /**
  * Determines the reachability of a module from the merged homesdata/homestatus data.
  *
- * @param {StatusModule} aModule module data
- * @returns {boolean|undefined} undefined if Netatmo delivered no status for this module
+ * @param aModule module data
+ * @returns undefined if Netatmo delivered no status for this module
  */
-function getReachable(aModule) {
+export function getReachable(aModule: StatusModule): boolean | undefined {
     if (typeof aModule.reachable === 'boolean') {
         return aModule.reachable;
     }
@@ -123,13 +129,18 @@ function getReachable(aModule) {
 /**
  * Writes a state, creating the object first.
  *
- * @param {ioBroker.Adapter & {extendOrSetObjectNotExistsAsync: Function}} adapter adapter instance
- * @param {string} id state ID relative to the namespace
- * @param {{name: string, type: ioBroker.CommonType, role: string, unit?: string}} def state definition
- * @param {ioBroker.StateValue} val value
+ * @param adapter adapter instance
+ * @param id state ID relative to the namespace
+ * @param def state definition
+ * @param val value
  */
-async function writeState(adapter, id, def, val) {
-    const common = {
+export async function writeState(
+    adapter: NetatmoAdapter,
+    id: string,
+    def: StateDef,
+    val: ioBroker.StateValue,
+): Promise<void> {
+    const common: Partial<ioBroker.StateCommon> = {
         name: def.name,
         type: def.type,
         role: def.role,
@@ -147,12 +158,12 @@ async function writeState(adapter, id, def, val) {
  * Logs a change of the reachability of a device (offline as warning, back online as info).
  * The first known state is only logged if the device is offline.
  *
- * @param {ioBroker.Adapter} adapter adapter instance
- * @param {string} deviceId Netatmo device ID
- * @param {string} label device name for the log
- * @param {boolean} reachable new reachability
+ * @param adapter adapter instance
+ * @param deviceId Netatmo device ID
+ * @param label device name for the log
+ * @param reachable new reachability
  */
-function logReachability(adapter, deviceId, label, reachable) {
+function logReachability(adapter: NetatmoAdapter, deviceId: string, label: string, reachable: boolean): void {
     const key = `${adapter.namespace}.${deviceId}`;
     const previous = lastReachable.get(key);
     lastReachable.set(key, reachable);
@@ -169,13 +180,19 @@ function logReachability(adapter, deviceId, label, reachable) {
 /**
  * Writes the reachability of a device and logs changes.
  *
- * @param {ioBroker.Adapter & {extendOrSetObjectNotExistsAsync: Function}} adapter adapter instance
- * @param {string} stateId full state ID relative to the namespace, e.g. "<home>.<device>.info.reachable"
- * @param {string} deviceId Netatmo device ID
- * @param {string} label device name for the log
- * @param {boolean} reachable reachability
+ * @param adapter adapter instance
+ * @param stateId full state ID relative to the namespace, e.g. "<home>.<device>.info.reachable"
+ * @param deviceId Netatmo device ID
+ * @param label device name for the log
+ * @param reachable reachability
  */
-async function setReachable(adapter, stateId, deviceId, label, reachable) {
+export async function setReachable(
+    adapter: NetatmoAdapter,
+    stateId: string,
+    deviceId: string,
+    label: string,
+    reachable: boolean,
+): Promise<void> {
     await writeState(
         adapter,
         stateId,
@@ -190,12 +207,17 @@ async function setReachable(adapter, stateId, deviceId, label, reachable) {
  * into its info channel: reachable, error, wifi_strength, rf_strength, battery_state,
  * battery_level and firmware. Values Netatmo does not deliver for a device are not created.
  *
- * @param {ioBroker.Adapter & {extendOrSetObjectNotExistsAsync: Function}} adapter adapter instance
- * @param {string} infoPath ID of the info channel of the device, relative to the namespace
- * @param {StatusModule} aModule merged homesdata/homestatus data of the device
- * @param {StatusOptions} [options] options
+ * @param adapter adapter instance
+ * @param infoPath ID of the info channel of the device, relative to the namespace
+ * @param aModule merged homesdata/homestatus data of the device
+ * @param options options
  */
-async function updateDeviceStatus(adapter, infoPath, aModule, options) {
+export async function updateDeviceStatus(
+    adapter: NetatmoAdapter,
+    infoPath: string,
+    aModule: StatusModule | null | undefined,
+    options?: StatusOptions,
+): Promise<void> {
     if (!aModule || !aModule.id) {
         return;
     }
@@ -227,9 +249,31 @@ async function updateDeviceStatus(adapter, infoPath, aModule, options) {
     }
 }
 
-module.exports = {
-    updateDeviceStatus,
-    setReachable,
-    getReachable,
-    writeState,
-};
+/**
+ * Stores a new absolute minimum or maximum (e.g. TemperatureAbsoluteMin) with its date (`<id>Date`).
+ *
+ * @param adapter adapter instance
+ * @param id ID of the record state
+ * @param value current value
+ * @param kind 'min' or 'max'
+ */
+export async function updateRecord(
+    adapter: NetatmoAdapter,
+    id: string,
+    value: number | undefined,
+    kind: 'min' | 'max',
+): Promise<void> {
+    if (value === undefined) {
+        return;
+    }
+    try {
+        const state = await adapter.getStateAsync(id);
+        const old = state ? (state.val as number) : undefined;
+        if (!state || (kind === 'min' ? old! > value : old! < value)) {
+            await adapter.setStateAsync(id, { val: value, ack: true });
+            await adapter.setStateAsync(`${id}Date`, { val: new Date().toString(), ack: true });
+        }
+    } catch (err) {
+        adapter.log.debug(`Cannot update ${id}: ${err.message}`);
+    }
+}

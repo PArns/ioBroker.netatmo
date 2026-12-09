@@ -1,4 +1,10 @@
 # Older changes
+## 4.3.0 (2026-12-02)
+* (@Schimi1983) The client secret is stored encrypted; an existing secret is encrypted automatically at the first start. Username and password of the old login (switched off by Netatmo in 2022) are removed from the configuration
+* (@Schimi1983) Requests to Netatmo use the fetch built into Node.js instead of the deprecated package `request`, with a timeout of 60 seconds
+* (@Schimi1983) Timers via the adapter (cleared automatically when the adapter stops)
+* (@Schimi1983) Maintenance: package-lock.json committed, translations in the short format (`admin/i18n/<lang>.json`), tsconfig.json, VS Code settings, `@types/node`, release-script plugin manual-review, Dependabot with random schedule; macOS tests only with Node.js 24 (GitHub often cancels macOS jobs, which skipped the deploy)
+
 ## 4.2.1 (2026-12-02)
 * (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
 

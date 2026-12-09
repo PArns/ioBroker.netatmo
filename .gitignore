@@ -7,3 +7,6 @@
 
 # created by the ioBroker release script
 .commitinfo
+
+# compiled TypeScript
+/build/

@@ -124,7 +124,7 @@
     "platform": "Javascript/Node.js",
     "mode": "daemon",
     "icon": "netatmo.png",
-    "compact": false,
+    "compact": true,
     "connectionType": "cloud",
     "dataSource": "poll",
     "tier": 2,

@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "5.0.0-alpha.0",
+    "version": "5.0.0-alpha.1",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "5.0.0-alpha.1": {
+        "en": "Maintenance: release builds no longer wait for a macOS test runner",
+        "de": "Wartung: Release-Builds warten nicht mehr auf macOS",
+        "ru": "Техническое обслуживание: релизные сборки больше не ждут запуска тестов macOS",
+        "pt": "Manutenção: versões não esperam mais por um testador do macOS",
+        "nl": "Onderhoud: de versies van de release wachten niet langer op een macOS-testrunner",
+        "fr": "Maintenance : les versions n'attendent plus de test sur macOS",
+        "it": "Manutenzione: le release non attendono più un test di macOS",
+        "es": "Mantenimiento: las versiones ya no esperan a un test de macOS",
+        "pl": "Konserwacja: kompilacje wersji nie czekają już na program testowy systemu macOS",
+        "uk": "Технічне обслуговування: збірки випуску більше не чекають тестового запуску macOS",
+        "zh-cn": "维护：发布版本不再等待 macOS 测试运行器"
+      },
       "5.0.0-alpha.0": {
         "en": "Breaking change: all object names are uniform now (e.g. LastUpdate → lastUpdate, incoming_call → incomingCall). The adapter moves the objects automatically, including the last value and the history settings. Scripts, vis and aliases must be adjusted, see README\nBreaking change: all times are timestamps (number) instead of text\nRemoved the internal Netatmo keys (snapshot_id/key, vignette_id/key, face_id/key, …_version)\nRoles: Home Coach CO2 value.co2, its device ID info.mac, picture link of the last event url.cam",
         "de": "Wichtige Änderung: Alle Objektnamen sind jetzt einheitlich (z. B. LastUpdate → lastUpdate, incoming_call → incomingCall). Der Adapter zieht die Objekte automatisch um, inklusive letztem Wert und History-Einstellungen. Skripte, vis und Aliase müssen angepasst werden, siehe README\nWichtige Änderung: Alle Zeiten sind Zeitstempel (Zahl) statt Text\nDie internen Netatmo-Schlüssel (snapshot_id/key, vignette_id/key, face_id/key, …_version) entfernt\nRollen: CO2 des Home Coach value.co2, seine Geräte-ID info.mac, Bildlink des letzten Ereignisses url.cam",
@@ -93,19 +106,6 @@
         "pl": "Konserwacja zgodnie z repository checkerem ioBroker",
         "uk": "Обслуговування за результатами перевірки репозиторію ioBroker",
         "zh-cn": "根据 ioBroker 仓库检查器进行维护"
-      },
-      "4.3.0": {
-        "en": "The client secret is stored encrypted (existing secrets are encrypted automatically)\nRequests to Netatmo with the fetch built into Node.js instead of the outdated package request\nMaintenance according to the ioBroker repository checker",
-        "de": "Das Client-Secret wird verschlüsselt gespeichert (vorhandene Secrets werden automatisch verschlüsselt)\nAbfragen an Netatmo mit dem in Node.js eingebauten fetch statt des veralteten Pakets request\nWartung nach dem ioBroker-Repository-Checker",
-        "ru": "Client secret хранится в зашифрованном виде (существующие секреты шифруются автоматически)\nЗапросы к Netatmo через встроенный в Node.js fetch вместо устаревшего пакета request\nОбслуживание по результатам проверки репозитория ioBroker",
-        "pt": "O client secret é guardado encriptado (os secrets existentes são encriptados automaticamente)\nPedidos à Netatmo com o fetch integrado no Node.js em vez do pacote desatualizado request\nManutenção de acordo com o verificador de repositórios do ioBroker",
-        "nl": "Het client secret wordt versleuteld opgeslagen (bestaande secrets worden automatisch versleuteld)\nVerzoeken aan Netatmo met de in Node.js ingebouwde fetch in plaats van het verouderde pakket request\nOnderhoud volgens de ioBroker-repositorychecker",
-        "fr": "Le client secret est enregistré chiffré (les secrets existants sont chiffrés automatiquement)\nRequêtes vers Netatmo avec le fetch intégré à Node.js au lieu du paquet obsolète request\nMaintenance selon le vérificateur de dépôt ioBroker",
-        "it": "Il client secret viene salvato cifrato (i secret esistenti vengono cifrati automaticamente)\nRichieste a Netatmo con il fetch integrato in Node.js invece del pacchetto obsoleto request\nManutenzione secondo il repository checker di ioBroker",
-        "es": "El client secret se guarda cifrado (los secrets existentes se cifran automáticamente)\nSolicitudes a Netatmo con el fetch integrado en Node.js en lugar del paquete obsoleto request\nMantenimiento según el verificador de repositorios de ioBroker",
-        "pl": "Client secret jest zapisywany w postaci zaszyfrowanej (istniejące sekrety są szyfrowane automatycznie)\nZapytania do Netatmo za pomocą wbudowanego w Node.js fetch zamiast przestarzałego pakietu request\nKonserwacja zgodnie z repository checkerem ioBroker",
-        "uk": "Client secret зберігається в зашифрованому вигляді (наявні секрети шифруються автоматично)\nЗапити до Netatmo через вбудований у Node.js fetch замість застарілого пакета request\nОбслуговування за результатами перевірки репозиторію ioBroker",
-        "zh-cn": "客户端密钥现在加密存储（现有密钥会自动加密）\n使用 Node.js 内置的 fetch 代替过时的 request 包向 Netatmo 发送请求\n根据 ioBroker 仓库检查器进行维护"
       }
     },
     "desc": {

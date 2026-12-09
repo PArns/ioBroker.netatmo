@@ -1,4 +1,8 @@
 # Older changes
+## 4.4.0 (2026-12-02)
+* (@Schimi1983) Weather station and Home Coach: the update is timed about one minute after the device has sent new values to Netatmo. Before, the values could be up to 10 minutes old when they were fetched; the number of requests stays the same
+* (@Schimi1983) `info.requests.limit` was shown with the quality "initial value" (orange in the objects tab) when the limit equals the default of 85
+
 ## 4.3.1 (2026-12-02)
 * (@Schimi1983) Netatmo library uses only the timers of the adapter; README links the older changelog
 

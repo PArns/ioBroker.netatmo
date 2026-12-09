@@ -131,6 +131,11 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 -->
 ### **WORK IN PROGRESS**
 * (@Schimi1983) The adapter runs in compact mode again: each instance keeps its own data, so several instances can share one process (#313)
+* (@Schimi1983) The adapter is now written in TypeScript. Objects, states and settings stay the same; nothing to do after the update
+* (@Schimi1983) Home Coach without location data, shutters/CO alarms without rooms and realtime events without device ID no longer stop the update with an error
+* (@Schimi1983) Cameras: errors of `setAway`/`setHome` (sendTo) are now returned to the script instead of no answer
+* (@Schimi1983) The message after deleting the stored pictures is shown in German on German systems
+* (@Schimi1983) Dependencies `moment` and `dewpoint` removed (dew point calculated by the adapter itself, same formula)
 
 ### 4.5.0 (2026-12-09)
 * (@Schimi1983) Doorbell and cameras: the picture of each ring and camera event is stored in the ioBroker files (links from Netatmo expire after a few hours); number of pictures per device and event type adjustable, links in the folder `pictures` of the device (#312)

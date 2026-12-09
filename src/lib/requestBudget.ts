@@ -1,4 +1,4 @@
-'use strict';
+import type { PollGroup } from './types';
 
 /**
  * Request budget for the Netatmo API.
@@ -35,39 +35,81 @@ const SAVE_DELAY = 60 * 1000;
  * weather/coach: Netatmo updates the data only about every 10 minutes, so shorter intervals make no sense.
  * home: cameras, doorbell, smoke/CO alarms and shutters share one combined request (homestatus + getevents per home).
  */
-const GROUPS = {
+const GROUPS: Record<PollGroup, { min: number; minShared: number; max: number; defaultCost: number }> = {
     weather: { min: 10, minShared: 10, max: 30, defaultCost: 1 },
     coach: { min: 10, minShared: 10, max: 30, defaultCost: 1 },
     home: { min: 5, minShared: 20, max: 60, defaultCost: 2 },
 };
 
-class RequestBudget {
+/** Kind of a request: 'poll:<group>', 'auth' or 'other' */
+export type RequestKind = `poll:${PollGroup}` | 'auth' | 'other';
+
+/** Intervals in minutes per poll group */
+export type Intervals = Partial<Record<PollGroup, number>>;
+
+/** Result of plan() */
+export interface Plan {
+    /** intervals in minutes */
+    intervals: Intervals;
+    /** requests of the last hour not caused by polling */
+    other: number;
+    /** planned polling requests per hour */
+    polling: number;
+    /** upper limit in effect */
+    cap: number;
+    /** requests in the last hour */
+    used: number;
+    /** at least one group is limited to its longest interval */
+    limited: boolean;
+}
+
+interface LogEntry {
+    /** time (ms) */
+    t: number;
+    k: RequestKind;
+}
+
+interface Penalty {
+    cap: number;
+    until: number;
+}
+
+/** Counts the requests to Netatmo and plans the polling intervals */
+export class RequestBudget {
+    static readonly GROUPS = GROUPS;
+    static readonly NETATMO_LIMIT = NETATMO_LIMIT;
+    static readonly CAP = CAP;
+
+    private readonly adapter: ioBroker.Adapter;
+    private readonly shared: boolean;
+    /** sent requests */
+    private log: LogEntry[] = [];
+    /** lowered upper limit after a limit message from Netatmo */
+    private penalty: Penalty | null = null;
+    /** start times of the polling cycles per group */
+    private readonly cycles: Partial<Record<PollGroup, number[]>> = {};
+    private saveTimer: ioBroker.Timeout | undefined | null = null;
+    private lastSave = 0;
+    private warnedMax = false;
+    /** the info.requests states were written once since the start */
+    private published = false;
+    private stopped = false;
+
     /**
-     * @param {ioBroker.Adapter} adapter adapter instance
-     * @param {{shared: boolean}} options shared: the shared ioBroker app is used
+     * @param adapter adapter instance
+     * @param options options
+     * @param options.shared the shared ioBroker app is used
      */
-    constructor(adapter, options) {
+    constructor(adapter: ioBroker.Adapter, options?: { shared: boolean }) {
         this.adapter = adapter;
         this.shared = !!(options && options.shared);
-        /** sent requests; k = 'poll:<group>', 'auth' or 'other' */
-        this.log = [];
-        /** lowered upper limit after a limit message from Netatmo */
-        this.penalty = null;
-        /** start times of the polling cycles per group */
-        this.cycles = {};
-        this.saveTimer = null;
-        this.lastSave = 0;
-        this.warnedMax = false;
-        /** the info.requests states were written once since the start */
-        this.published = false;
-        this.stopped = false;
     }
 
     /**
      * Creates the states and restores the history of the last hour.
      */
-    async init() {
-        const objects = {
+    async init(): Promise<void> {
+        const objects: Record<string, ioBroker.PartialObject> = {
             'info.requests': { type: 'channel', common: { name: 'Netatmo requests' }, native: {} },
             'info.requests.lastHour': {
                 type: 'state',
@@ -124,16 +166,21 @@ class RequestBudget {
         }
         try {
             const state = await this.adapter.getStateAsync('info.requests.history');
-            const data = state && state.val ? JSON.parse(String(state.val)) : null;
+            const data: { log?: unknown; cycles?: Record<string, unknown>; penalty?: Penalty } | null =
+                state && state.val ? JSON.parse(String(state.val)) : null;
             if (data) {
                 const now = Date.now();
                 if (Array.isArray(data.log)) {
-                    this.log = data.log.filter(e => e && typeof e.t === 'number' && now - e.t < WINDOW && e.t <= now);
+                    this.log = (data.log as LogEntry[]).filter(
+                        e => e && typeof e.t === 'number' && now - e.t < WINDOW && e.t <= now,
+                    );
                 }
                 if (data.cycles && typeof data.cycles === 'object') {
                     for (const [group, times] of Object.entries(data.cycles)) {
-                        if (GROUPS[group] && Array.isArray(times)) {
-                            this.cycles[group] = times.filter(t => typeof t === 'number' && now - t < WINDOW);
+                        if (group in GROUPS && Array.isArray(times)) {
+                            this.cycles[group as PollGroup] = (times as unknown[]).filter(
+                                (t): t is number => typeof t === 'number' && now - t < WINDOW,
+                            );
                         }
                     }
                 }
@@ -148,7 +195,7 @@ class RequestBudget {
     }
 
     /** Stops the budget and saves the history. */
-    async stop() {
+    async stop(): Promise<void> {
         this.stopped = true;
         this.saveTimer && this.adapter.clearTimeout(this.saveTimer);
         this.saveTimer = null;
@@ -156,7 +203,7 @@ class RequestBudget {
     }
 
     /** Removes entries older than the window. */
-    prune() {
+    private prune(): void {
         const limit = Date.now() - WINDOW;
         while (this.log.length && this.log[0].t <= limit) {
             this.log.shift();
@@ -174,9 +221,9 @@ class RequestBudget {
     /**
      * Records a request that is sent to Netatmo.
      *
-     * @param {string} kind 'poll:<group>', 'auth' or 'other'
+     * @param kind 'poll:<group>', 'auth' or 'other'
      */
-    record(kind) {
+    record(kind: RequestKind): void {
         this.log.push({ t: Date.now(), k: kind });
         this.scheduleSave();
     }
@@ -184,20 +231,20 @@ class RequestBudget {
     /**
      * Records the start of a polling cycle of a group (used to learn the requests per cycle).
      *
-     * @param {string} group group name
+     * @param group group name
      */
-    recordCycle(group) {
+    recordCycle(group: PollGroup): void {
         (this.cycles[group] = this.cycles[group] || []).push(Date.now());
     }
 
-    /** @returns {number} upper limit currently in effect */
-    get cap() {
+    /** @returns upper limit currently in effect */
+    get cap(): number {
         this.prune();
         return this.penalty ? Math.min(CAP, this.penalty.cap) : CAP;
     }
 
-    /** @returns {number} requests in the last hour */
-    get used() {
+    /** @returns requests in the last hour */
+    get used(): number {
         this.prune();
         return this.log.length;
     }
@@ -206,7 +253,7 @@ class RequestBudget {
      * Netatmo reported the request limit: lower the upper limit for 24 hours.
      * If this happens despite the budget, other programs use the same account.
      */
-    onLimitReached() {
+    onLimitReached(): void {
         const used = this.used;
         const cap = Math.max(MIN_CAP, Math.min(this.cap, used) - 10);
         this.penalty = { cap, until: Date.now() + PENALTY_TIME };
@@ -219,10 +266,10 @@ class RequestBudget {
     /**
      * Average requests per polling cycle of a group, learned from the last hour.
      *
-     * @param {string} group group name
-     * @returns {number} requests per cycle
+     * @param group group name
+     * @returns requests per cycle
      */
-    costPerCycle(group) {
+    costPerCycle(group: PollGroup): number {
         this.prune();
         const cycles = (this.cycles[group] || []).length;
         const requests = this.log.filter(e => e.k === `poll:${group}`).length;
@@ -235,28 +282,29 @@ class RequestBudget {
     /**
      * Plans the polling intervals of the active groups.
      *
-     * @param {string[]} groups active groups
-     * @param {{[group: string]: number}} [costs] requests per cycle, default: learned
-     * @param {boolean} [shared] shared ioBroker app, default: as configured
-     * @returns {{intervals: {[group: string]: number}, other: number, polling: number, cap: number, used: number, limited: boolean}} intervals in minutes
+     * @param groups active groups
+     * @param costs requests per cycle, default: learned
+     * @param shared shared ioBroker app, default: as configured
+     * @returns plan with the intervals in minutes
      */
-    plan(groups, costs, shared) {
+    plan(groups: PollGroup[], costs?: Partial<Record<PollGroup, number>>, shared?: boolean): Plan {
         const isShared = shared === undefined ? this.shared : !!shared;
         const cap = this.cap;
         const used = this.used;
         // requests not caused by the planned polling: switching, token refresh, updates after events, restarts
         const other = this.log.filter(e => !e.k.startsWith('poll:')).length;
         const available = Math.max(0, cap - Math.max(other, MIN_RESERVE));
-        const cost = {};
+        const cost: Partial<Record<PollGroup, number>> = {};
         let need = 0;
         for (const group of groups) {
-            cost[group] = (costs && costs[group]) || this.costPerCycle(group);
-            need += (cost[group] * 60) / this.minInterval(group, isShared);
+            const groupCost = (costs && costs[group]) || this.costPerCycle(group);
+            cost[group] = groupCost;
+            need += (groupCost * 60) / this.minInterval(group, isShared);
         }
         // If the budget is not sufficient, all intervals are extended by the same factor (limited to the
         // maximum of each group), so the ratio between the groups stays the same.
         const factor = need > available ? (available > 0 ? need / available : Infinity) : 1;
-        const intervals = {};
+        const intervals: Intervals = {};
         let limited = false;
         let polling = 0;
         for (const group of groups) {
@@ -266,26 +314,26 @@ class RequestBudget {
                 limited = true;
             }
             intervals[group] = interval;
-            polling += (cost[group] * 60) / interval;
+            polling += (cost[group]! * 60) / interval;
         }
         return { intervals, other, polling: Math.round(polling), cap, used, limited };
     }
 
     /**
-     * @param {string} group group name
-     * @param {boolean} [shared] shared ioBroker app, default: as configured
-     * @returns {number} shortest interval of the group in minutes
+     * @param group group name
+     * @param shared shared ioBroker app, default: as configured
+     * @returns shortest interval of the group in minutes
      */
-    minInterval(group, shared) {
+    minInterval(group: PollGroup, shared?: boolean): number {
         return (shared === undefined ? this.shared : shared) ? GROUPS[group].minShared : GROUPS[group].min;
     }
 
     /**
      * Requests of the last hour by kind.
      *
-     * @returns {{polling: number, other: number, auth: number, total: number}} counts
+     * @returns counts
      */
-    counts() {
+    counts(): { polling: number; other: number; auth: number; total: number } {
         this.prune();
         const result = { polling: 0, other: 0, auth: 0, total: this.log.length };
         for (const e of this.log) {
@@ -303,9 +351,9 @@ class RequestBudget {
     /**
      * Time until the next request may be sent without exceeding the upper limit.
      *
-     * @returns {number} ms, 0 = now
+     * @returns ms, 0 = now
      */
-    waitTime() {
+    waitTime(): number {
         const cap = this.cap;
         if (this.log.length < cap) {
             return 0;
@@ -318,9 +366,9 @@ class RequestBudget {
     /**
      * Updates the visible states.
      *
-     * @param {{intervals: {[group: string]: number}, limited: boolean}} plan current plan
+     * @param plan current plan
      */
-    async publish(plan) {
+    async publish(plan: Pick<Plan, 'intervals' | 'limited'>): Promise<void> {
         if (this.stopped) {
             return;
         }
@@ -336,8 +384,9 @@ class RequestBudget {
         // setStateChanged would keep that quality if the value equals the default (e.g. limit 85),
         // so the first write after the start is always a full write
         const write = this.published
-            ? (id, val) => this.adapter.setStateChangedAsync(id, val, true)
-            : (id, val) => this.adapter.setStateAsync(id, val, true);
+            ? (id: string, val: ioBroker.StateValue): Promise<unknown> =>
+                  this.adapter.setStateChangedAsync(id, val, true)
+            : (id: string, val: ioBroker.StateValue): Promise<unknown> => this.adapter.setStateAsync(id, val, true);
         try {
             await write('info.requests.lastHour', this.used);
             await write('info.requests.limit', this.cap);
@@ -351,9 +400,9 @@ class RequestBudget {
     /**
      * Saves the history (at most every SAVE_DELAY).
      *
-     * @param {boolean} [now] save immediately
+     * @param now save immediately
      */
-    scheduleSave(now) {
+    private scheduleSave(now?: boolean): void {
         if (this.stopped) {
             return;
         }
@@ -371,7 +420,7 @@ class RequestBudget {
         }, delay);
     }
 
-    async save() {
+    private async save(): Promise<void> {
         this.lastSave = Date.now();
         this.prune();
         try {
@@ -391,13 +440,13 @@ class RequestBudget {
     /**
      * Text of the intervals, e.g. "weather station every 10 min, cameras/doorbell/alarms/shutters every 5 min".
      *
-     * @param {{[group: string]: number}} intervals minutes per group
-     * @param {string} lang 'de' or other (English)
-     * @returns {string} text
+     * @param intervals minutes per group
+     * @param lang 'de' or other (English)
+     * @returns text
      */
-    static describe(intervals, lang) {
+    static describe(intervals: Intervals, lang: string): string {
         const de = lang === 'de';
-        const names = de
+        const names: Record<string, string> = de
             ? { weather: 'Wetterstation', coach: 'Home Coach', home: 'Kameras/Klingel/Melder/Rollläden' }
             : { weather: 'weather station', coach: 'Home Coach', home: 'cameras/doorbell/alarms/shutters' };
         const parts = Object.entries(intervals).map(([group, min]) =>
@@ -406,9 +455,3 @@ class RequestBudget {
         return parts.join(', ') || (de ? 'keine Geräte ausgewählt' : 'no devices selected');
     }
 }
-
-RequestBudget.GROUPS = GROUPS;
-RequestBudget.NETATMO_LIMIT = NETATMO_LIMIT;
-RequestBudget.CAP = CAP;
-
-module.exports = RequestBudget;

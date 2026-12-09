@@ -1,4 +1,4 @@
-'use strict';
+import type { NetatmoAdapter } from './types';
 
 /**
  * Keeps the pictures of doorbell and camera events in the ioBroker file storage.
@@ -13,51 +13,61 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT = 30000;
 
 /**
- * @param {number} ms time in milliseconds
- * @returns {string} local time as YYYYMMDD-HHMMSS
+ * @param ms time in milliseconds
+ * @returns local time as YYYYMMDD-HHMMSS
  */
-function fileTime(ms) {
+export function fileTime(ms: number): string {
     const d = new Date(ms);
-    const p = n => String(n).padStart(2, '0');
+    const p = (n: number): string => String(n).padStart(2, '0');
     return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
 }
 
 /**
- * @param {string} name part of an object id or file name
- * @returns {string} name with only letters, digits, dash and underscore
+ * @param name part of an object id or file name
+ * @returns name with only letters, digits, dash and underscore
  */
-function safeName(name) {
+export function safeName(name: string): string {
     return String(name).replace(/[^A-Za-z0-9_-]/g, '_');
 }
 
-class PictureStore {
+/** Stored picture in the list state */
+export interface PictureEntry {
+    time: string;
+    url: string;
+}
+
+/** Stores the pictures of doorbell and camera events */
+export class PictureStore {
+    private readonly adapter: ioBroker.Adapter;
+    /** number of pictures to keep per device and event type, 0 = off */
+    readonly keep: number;
+    private metaReady: Promise<unknown> | null = null;
+    /** one save at a time per device and type, so rotation never runs twice in parallel */
+    private readonly queues = new Map<string, Promise<void>>();
+
     /**
-     * @param {ioBroker.Adapter} adapter adapter instance
-     * @param {number} keep number of pictures to keep per device and event type, 0 = off
+     * @param adapter adapter instance
+     * @param keep number of pictures to keep per device and event type, 0 = off
      */
-    constructor(adapter, keep) {
+    constructor(adapter: NetatmoAdapter | ioBroker.Adapter, keep: number | string | null | undefined) {
         this.adapter = adapter;
         const n = Math.round(Number(keep));
         this.keep = Number.isFinite(n) ? Math.min(Math.max(n, 0), MAX_PICTURES) : 1;
-        this.metaReady = null;
-        // one save at a time per device and type, so rotation never runs twice in parallel
-        this.queues = new Map();
     }
 
-    /** @returns {boolean} true when pictures are stored */
-    get enabled() {
+    /** @returns true when pictures are stored */
+    get enabled(): boolean {
         return this.keep > 0;
     }
 
     /**
      * Downloads the picture of an event and stores it. Never throws; failures are logged.
      *
-     * @param {string} devicePath object path of the device without trailing dot, e.g. "<home>.<device>"
-     * @param {string} kind event type, e.g. "incoming_call" or "human"
-     * @param {string | null | undefined} url picture link sent by Netatmo
-     * @returns {Promise<void>}
+     * @param devicePath object path of the device without trailing dot, e.g. "<home>.<device>"
+     * @param kind event type, e.g. "incoming_call" or "human"
+     * @param url picture link sent by Netatmo
      */
-    save(devicePath, kind, url) {
+    save(devicePath: string, kind: string, url: string | null | undefined): Promise<void> {
         if (!this.enabled || !url || typeof url !== 'string' || !/^https:\/\//.test(url)) {
             return Promise.resolve();
         }
@@ -67,16 +77,16 @@ class PictureStore {
             .then(() => this._save(devicePath, safeName(kind), url))
             .catch(err => this.adapter.log.warn(`Cannot store the picture of ${key}: ${err.message}`));
         this.queues.set(key, next);
-        next.then(() => this.queues.get(key) === next && this.queues.delete(key));
+        void next.then(() => this.queues.get(key) === next && this.queues.delete(key));
         return next;
     }
 
     /**
-     * @param {string} devicePath object path of the device
-     * @param {string} kind sanitized event type
-     * @param {string} url picture link
+     * @param devicePath object path of the device
+     * @param kind sanitized event type
+     * @param url picture link
      */
-    async _save(devicePath, kind, url) {
+    private async _save(devicePath: string, kind: string, url: string): Promise<void> {
         await this._ensureMeta();
         const data = await this._download(url);
         const ns = this.adapter.namespace;
@@ -106,15 +116,15 @@ class PictureStore {
     /**
      * Deletes the oldest pictures of a type above the number to keep.
      *
-     * @param {string} folder file folder of the device
-     * @param {string} kind sanitized event type
-     * @param {number} keep number of pictures with time in the name to keep
-     * @returns {Promise<{time: string, url: string}[]>} kept pictures, newest first
+     * @param folder file folder of the device
+     * @param kind sanitized event type
+     * @param keep number of pictures with time in the name to keep
+     * @returns kept pictures, newest first
      */
-    async _rotate(folder, kind, keep) {
+    private async _rotate(folder: string, kind: string, keep: number): Promise<PictureEntry[]> {
         const ns = this.adapter.namespace;
         const pattern = new RegExp(`^${kind}_(\\d{8}-\\d{6})\\.jpg$`);
-        let entries = [];
+        let entries: ioBroker.ReadDirResult[] = [];
         try {
             entries = await this.adapter.readDirAsync(ns, folder);
         } catch {
@@ -133,7 +143,7 @@ class PictureStore {
             }
         }
         return files.slice(0, keep).map(f => {
-            const t = f.match(pattern)[1];
+            const t = f.match(pattern)![1];
             return {
                 time: `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)} ${t.slice(9, 11)}:${t.slice(11, 13)}:${t.slice(13, 15)}`,
                 url: `/${ns}/${folder}/${f}`,
@@ -142,10 +152,10 @@ class PictureStore {
     }
 
     /**
-     * @param {string} url picture link
-     * @returns {Promise<Buffer>} picture data
+     * @param url picture link
+     * @returns picture data
      */
-    async _download(url) {
+    private async _download(url: string): Promise<Buffer> {
         const res = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT) });
         if (!res.ok) {
             // an expired or unreachable link (camera offline) answers 403/404
@@ -170,14 +180,14 @@ class PictureStore {
      * Deletes all stored pictures of this instance and empties the picture states.
      * Waits for running downloads first, so no file is written right after the cleanup.
      *
-     * @returns {Promise<number>} number of deleted files
+     * @returns number of deleted files
      */
-    async clear() {
+    async clear(): Promise<number> {
         await Promise.all([...this.queues.values()]);
         const ns = this.adapter.namespace;
         let deleted = 0;
-        const walk = async dir => {
-            let entries = [];
+        const walk = async (dir: string): Promise<void> => {
+            let entries: ioBroker.ReadDirResult[] = [];
             try {
                 entries = await this.adapter.readDirAsync(ns, dir);
             } catch {
@@ -204,7 +214,7 @@ class PictureStore {
     }
 
     /** Creates the meta object that holds the files of this instance. */
-    _ensureMeta() {
+    private _ensureMeta(): Promise<unknown> {
         if (!this.metaReady) {
             this.metaReady = this.adapter
                 .setObjectNotExistsAsync(this.adapter.namespace, {
@@ -221,10 +231,10 @@ class PictureStore {
     }
 
     /**
-     * @param {string} channel id of the pictures channel
-     * @param {string} kind sanitized event type
+     * @param channel id of the pictures channel
+     * @param kind sanitized event type
      */
-    async _ensureObjects(channel, kind) {
+    private async _ensureObjects(channel: string, kind: string): Promise<void> {
         await this.adapter.setObjectNotExistsAsync(channel, {
             type: 'channel',
             common: { name: 'Stored pictures' },
@@ -267,7 +277,3 @@ class PictureStore {
         }
     }
 }
-
-module.exports = PictureStore;
-module.exports.fileTime = fileTime;
-module.exports.safeName = safeName;

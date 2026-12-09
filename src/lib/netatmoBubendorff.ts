@@ -1,102 +1,108 @@
-module.exports = function (myapi, myadapter) {
-    const deviceStatus = require('./deviceStatus.js');
-    const api = myapi;
-    const adapter = myadapter;
+import type { NetatmoApi } from './netatmoLib';
+import type { Home, HomeModule, HomesData } from './netatmoTypes';
+import type { NetatmoAdapter } from './types';
+import * as deviceStatus from './deviceStatus';
 
-    let homeIds = [];
-    let moduleIds = [];
+/** Bubendorff shutters: homes data with gateway type NBG */
+export class NetatmoBubendorff {
+    private readonly api: NetatmoApi;
+    private readonly adapter: NetatmoAdapter;
+    private homeIds: string[] = [];
+    private moduleIds: string[] = [];
+    private updateTimer: ioBroker.Timeout | undefined | null = null;
+    private finalized = false;
 
-    let updateTimer = null;
-    let finalized = false;
+    /**
+     * @param api Netatmo API of the instance
+     * @param adapter adapter instance
+     */
+    constructor(api: NetatmoApi, adapter: NetatmoAdapter) {
+        this.api = api;
+        this.adapter = adapter;
+    }
 
-    let that = null;
-
-    this.init = function () {
-        // the callbacks of the API and timers need the instance, which is only known here
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        that = this;
-    };
-
-    this.finalize = function () {
-        finalized = true;
-        if (updateTimer) {
-            adapter.clearTimeout(updateTimer);
-            updateTimer = null;
+    /** Stops the module (adapter stop or new login) */
+    finalize(): void {
+        this.finalized = true;
+        if (this.updateTimer) {
+            this.adapter.clearTimeout(this.updateTimer);
+            this.updateTimer = null;
         }
-    };
+    }
 
-    this.situativeUpdate = function (homeId, moduleId) {
-        if (finalized) {
+    /**
+     * Updates the data soon after a value of this module was switched.
+     *
+     * @param homeId home ID
+     * @param moduleId module ID
+     */
+    situativeUpdate(homeId: string, moduleId?: string): void {
+        if (this.finalized) {
             return;
         }
-        if (homeIds.includes(homeId) && moduleIds.includes(moduleId)) {
-            updateTimer && adapter.clearTimeout(updateTimer);
-            updateTimer = adapter.setTimeout(async () => {
-                await that.requestUpdateBubendorff(true);
-                updateTimer && adapter.clearTimeout(updateTimer);
-                updateTimer = adapter.setTimeout(async () => {
-                    updateTimer && adapter.clearTimeout(updateTimer);
-                    updateTimer = null;
-                    await that.requestUpdateBubendorff(true);
+        if (moduleId && this.homeIds.includes(homeId) && this.moduleIds.includes(moduleId)) {
+            this.updateTimer && this.adapter.clearTimeout(this.updateTimer);
+            this.updateTimer = this.adapter.setTimeout(async () => {
+                await this.requestUpdateBubendorff(true);
+                this.updateTimer && this.adapter.clearTimeout(this.updateTimer);
+                this.updateTimer = this.adapter.setTimeout(async () => {
+                    this.updateTimer && this.adapter.clearTimeout(this.updateTimer);
+                    this.updateTimer = null;
+                    await this.requestUpdateBubendorff(true);
                 }, 15000);
             }, 2000);
         }
-    };
-
-    this.requestUpdateBubendorff = function (ignoreTimer) {
-        return new Promise(resolve => {
-            if (updateTimer && !ignoreTimer) {
-                adapter.log.debug('Update already scheduled');
-                resolve();
-                return;
-            }
-
-            api.homedataExtended(
-                {
-                    gateway_types: 'NBG',
-                },
-                async (err, data) => {
-                    if (finalized) {
-                        return;
-                    }
-                    api.reportResult('Bubendorff', err);
-                    if (err !== null) {
-                        // already logged by reportResult
-                    } else {
-                        const homes = data.homes;
-                        homeIds = [];
-                        moduleIds = [];
-
-                        if (Array.isArray(homes)) {
-                            for (let h = 0; h < homes.length; h++) {
-                                const aHome = homes[h];
-                                if (!aHome.modules) {
-                                    continue;
-                                }
-                                adapter.log.debug(`Get Shutter for Home ${h}: ${JSON.stringify(aHome)}`);
-
-                                await handleHome(aHome);
-                            }
-                        }
-                    }
-                    resolve();
-                },
-            );
-        });
-    };
-
-    /*
-    function formatName(aHomeName) {
-        return aHomeName.replace(/ /g, '-').replace(/---/g, '-').replace(/--/g, '-').replace(adapter.FORBIDDEN_CHARS, '_').replace(/\s|\./g, '_');
     }
-    */
 
-    async function handleHome(aHome) {
+    /**
+     * Reads the data of the homes and writes the states.
+     *
+     * @param ignoreTimer update even if a delayed update after switching is planned
+     */
+    async requestUpdateBubendorff(ignoreTimer?: boolean): Promise<void> {
+        if (this.updateTimer && !ignoreTimer) {
+            this.adapter.log.debug('Update already scheduled');
+            return;
+        }
+
+        let data: HomesData;
+        try {
+            data = await this.api.homedataExtended(['NBG']);
+        } catch (err) {
+            !this.finalized && this.api.reportResult('Bubendorff', err);
+            return;
+        }
+        if (this.finalized) {
+            return;
+        }
+        this.api.reportResult('Bubendorff', null);
+        try {
+            const homes = data.homes;
+            this.homeIds = [];
+            this.moduleIds = [];
+
+            if (Array.isArray(homes)) {
+                for (let h = 0; h < homes.length; h++) {
+                    const aHome = homes[h];
+                    if (!aHome.modules) {
+                        continue;
+                    }
+                    this.adapter.log.debug(`Get Shutter for Home ${h}: ${JSON.stringify(aHome)}`);
+
+                    await this.handleHome(aHome);
+                }
+            }
+        } catch (err) {
+            this.adapter.log.error(`Bubendorff: ${err.message}`);
+        }
+    }
+
+    private async handleHome(aHome: Home): Promise<void> {
         const homeId = aHome.id.replace(/:/g, '-'); //formatName(aHome.name);
 
-        homeIds.push(aHome.id);
+        this.homeIds.push(aHome.id);
 
-        await adapter.extendOrSetObjectNotExistsAsync(homeId, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(homeId, {
             type: 'folder',
             common: {
                 name: aHome.name || aHome.id,
@@ -109,20 +115,20 @@ module.exports = function (myapi, myadapter) {
         if (aHome.modules) {
             for (const aRollerShutter of aHome.modules) {
                 if (aRollerShutter.id) {
-                    moduleIds.push(aRollerShutter.id);
-                    await handleRollerShutter(aRollerShutter, aHome);
+                    this.moduleIds.push(aRollerShutter.id);
+                    await this.handleRollerShutter(aRollerShutter, aHome);
                 }
             }
         }
     }
 
-    async function handleRollerShutter(aRollerShutter, aHome) {
+    private async handleRollerShutter(aRollerShutter: HomeModule, aHome: Home): Promise<void> {
         const aParent = aHome.id.replace(/:/g, '-'); // formatName(aHome.name);
-        const aParentRooms = aHome.rooms;
+        const aParentRooms = aHome.rooms || [];
         const fullPath = `${aParent}.${aRollerShutter.id.replace(/:/g, '-')}`;
         const infoPath = `${fullPath}.info`;
 
-        await adapter.extendOrSetObjectNotExistsAsync(fullPath, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(fullPath, {
             type: 'device',
             common: {
                 name: aRollerShutter.name || aRollerShutter.id,
@@ -134,7 +140,7 @@ module.exports = function (myapi, myadapter) {
             },
         });
 
-        await adapter.extendOrSetObjectNotExistsAsync(infoPath, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(infoPath, {
             type: 'channel',
             common: {
                 name: `${aRollerShutter.name || aRollerShutter.id} Info`,
@@ -142,10 +148,10 @@ module.exports = function (myapi, myadapter) {
             native: {},
         });
 
-        await deviceStatus.updateDeviceStatus(adapter, infoPath, aRollerShutter, { skip: ['wifi_strength'] });
+        await deviceStatus.updateDeviceStatus(this.adapter, infoPath, aRollerShutter, { skip: ['wifi_strength'] });
 
         if (aRollerShutter.id) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.id`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.id`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} ID`,
@@ -155,11 +161,11 @@ module.exports = function (myapi, myadapter) {
                     write: false,
                 },
             });
-            await adapter.setStateAsync(`${infoPath}.id`, { val: aRollerShutter.id, ack: true });
+            await this.adapter.setStateAsync(`${infoPath}.id`, { val: aRollerShutter.id, ack: true });
         }
 
         if (aRollerShutter.setup_date) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.setup_date`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.setup_date`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Setup date`,
@@ -170,14 +176,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${infoPath}.setup_date`, {
+            await this.adapter.setStateAsync(`${infoPath}.setup_date`, {
                 val: new Date(aRollerShutter.setup_date * 1000).toString(),
                 ack: true,
             });
         }
 
         if (aRollerShutter.name) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.name`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.name`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Name`,
@@ -188,11 +194,11 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${infoPath}.name`, { val: aRollerShutter.name, ack: true });
+            await this.adapter.setStateAsync(`${infoPath}.name`, { val: aRollerShutter.name, ack: true });
         }
 
         if (aRollerShutter.wifi_strength) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.wifi_strength`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.wifi_strength`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Wifi Strength`,
@@ -203,10 +209,13 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${infoPath}.wifi_strength`, { val: aRollerShutter.wifi_strength, ack: true });
+            await this.adapter.setStateAsync(`${infoPath}.wifi_strength`, {
+                val: aRollerShutter.wifi_strength,
+                ack: true,
+            });
         }
 
-        await adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.isBridge`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.isBridge`, {
             type: 'state',
             common: {
                 name: `${aRollerShutter.name || aRollerShutter.id} Is Bridge?`,
@@ -217,12 +226,12 @@ module.exports = function (myapi, myadapter) {
             },
         });
 
-        await adapter.setStateAsync(`${infoPath}.isBridge`, { val: !!aRollerShutter.modules_bridged, ack: true });
+        await this.adapter.setStateAsync(`${infoPath}.isBridge`, { val: !!aRollerShutter.modules_bridged, ack: true });
 
         if (aRollerShutter.room_id) {
-            const roomName = aParentRooms.find(r => r.id === aRollerShutter.room_id);
+            const roomName = (aParentRooms || []).find(r => r.id === aRollerShutter.room_id);
             if (roomName) {
-                await adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.room`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.room`, {
                     type: 'state',
                     common: {
                         name: `${aRollerShutter.name || aRollerShutter.id} Room`,
@@ -233,12 +242,12 @@ module.exports = function (myapi, myadapter) {
                     },
                 });
 
-                await adapter.setStateAsync(`${infoPath}.room`, { val: roomName.name, ack: true });
+                await this.adapter.setStateAsync(`${infoPath}.room`, { val: roomName.name, ack: true });
             }
         }
 
         if (!aRollerShutter.modules_bridged) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.currentPosition`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.currentPosition`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Current Position`,
@@ -249,12 +258,12 @@ module.exports = function (myapi, myadapter) {
                     write: false,
                 },
             });
-            await adapter.setStateAsync(`${fullPath}.currentPosition`, {
+            await this.adapter.setStateAsync(`${fullPath}.currentPosition`, {
                 val: aRollerShutter.current_position,
                 ack: true,
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.targetPosition`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.targetPosition`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Target Position`,
@@ -276,16 +285,16 @@ module.exports = function (myapi, myadapter) {
                     moduleId: aRollerShutter.id,
                     bridgeId: aRollerShutter.bridge,
                     field: 'target_position',
-                    // position step reported by Netatmo, applied to positions 0..100 in main.js
+                    // position step reported by Netatmo, applied to positions 0..100 in main.ts
                     positionStep: aRollerShutter['target_position:step'],
                 },
             });
-            await adapter.setStateAsync(`${fullPath}.targetPosition`, {
+            await this.adapter.setStateAsync(`${fullPath}.targetPosition`, {
                 val: aRollerShutter.target_position,
                 ack: true,
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.open`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.open`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Open`,
@@ -302,9 +311,9 @@ module.exports = function (myapi, myadapter) {
                     setValue: 100,
                 },
             });
-            await adapter.setStateAsync(`${fullPath}.open`, { val: false, ack: true });
+            await this.adapter.setStateAsync(`${fullPath}.open`, { val: false, ack: true });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.close`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.close`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Close`,
@@ -321,9 +330,9 @@ module.exports = function (myapi, myadapter) {
                     setValue: 0,
                 },
             });
-            await adapter.setStateAsync(`${fullPath}.close`, { val: false, ack: true });
+            await this.adapter.setStateAsync(`${fullPath}.close`, { val: false, ack: true });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.stop`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.stop`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Stop`,
@@ -340,7 +349,7 @@ module.exports = function (myapi, myadapter) {
                     setValue: -1,
                 },
             });
-            await adapter.setStateAsync(`${fullPath}.stop`, { val: false, ack: true });
+            await this.adapter.setStateAsync(`${fullPath}.stop`, { val: false, ack: true });
         }
     }
-};
+}

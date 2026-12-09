@@ -1,42 +1,64 @@
-module.exports = function (myapi, myadapter) {
-    const deviceStatus = require('./deviceStatus.js');
-    const api = myapi;
-    const adapter = myadapter;
+import type { NetatmoApi } from './netatmoLib';
+import type { StationDevice } from './netatmoTypes';
+import type { NetatmoAdapter } from './types';
+import * as deviceStatus from './deviceStatus';
+import { calcDewPoint } from './dewPoint';
 
-    let finalized = false;
+/** States of the device status, before 4.0 directly in the device/module, now in the info channel */
+const OLD_STATUS_STATES = ['Reachable', 'Firmware', 'WifiStatus', 'BatteryStatus', 'RfStatus'];
 
-    const DewPoint = require('dewpoint');
-
+/** Weather station: getstationsdata, polled in the group 'weather' */
+export class NetatmoStation {
+    private readonly api: NetatmoApi;
+    private readonly adapter: NetatmoAdapter;
+    private finalized = false;
     /** Elevation used for the dew point of the current station (m) */
-    let elevation = 0;
+    private elevation = 0;
+    /** Paths where the old status states were already removed */
+    private readonly migrated = new Set<string>();
 
-    this.finalize = function () {
-        finalized = true;
-    };
+    /**
+     * @param api Netatmo API of the instance
+     * @param adapter adapter instance
+     */
+    constructor(api: NetatmoApi, adapter: NetatmoAdapter) {
+        this.api = api;
+        this.adapter = adapter;
+    }
 
-    this.requestUpdateWeatherStation = function () {
-        api.getStationsData({}, async (err, data) => {
-            if (finalized) {
-                return;
-            }
-            api.reportResult('Weather station', err);
-            adapter.log.debug(`Get WeatherStation data: ${JSON.stringify(data)}`);
-            if (!err) {
-                for (const aDevice of [].concat(data || [])) {
-                    // Netatmo reports the elevation of the location; it is used for the dew point as long as no
-                    // elevation is entered in the configuration.
-                    elevation = adapter.getElevation(aDevice.place, aDevice.station_name);
-                    await handleDevice(aDevice);
-                }
-            }
-        });
-    };
+    /** Stops the module (adapter stop or new login) */
+    finalize(): void {
+        this.finalized = true;
+    }
 
-    async function handleDevice(aDevice, aParent) {
+    /** Reads the data of all weather stations and writes the states */
+    requestUpdateWeatherStation(): void {
+        this.api
+            .getStationsData()
+            .then(
+                async data => {
+                    if (this.finalized) {
+                        return;
+                    }
+                    this.api.reportResult('Weather station', null);
+                    this.adapter.log.debug(`Get WeatherStation data: ${JSON.stringify(data)}`);
+                    for (const aDevice of data) {
+                        // Netatmo reports the elevation of the location; it is used for the dew point as long as no
+                        // elevation is entered in the configuration.
+                        this.elevation = this.adapter.getElevation(aDevice.place, aDevice.station_name);
+                        await this.handleDevice(aDevice);
+                    }
+                },
+                err => !this.finalized && this.api.reportResult('Weather station', err),
+            )
+            .catch(err => this.adapter.log.error(`Weather station: ${err.message}`));
+    }
+
+    private async handleDevice(aDevice: StationDevice, aParent?: string): Promise<void> {
         if (aDevice.home_id && !aParent) {
             const homeId = aDevice.home_id.replace(/:/g, '-'); // formatDeviceName(aDevice.station_name);
             aParent = homeId;
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'folder',
                 common: {
                     name: aDevice.home_name || aDevice.home_id,
@@ -46,12 +68,12 @@ module.exports = function (myapi, myadapter) {
                     id: aDevice._id,
                 },
             });
-            await handleDevice(aDevice, aParent);
+            await this.handleDevice(aDevice, aParent);
         } else {
             const deviceId = aDevice._id.replace(/:/g, '-'); // formatDeviceName(aDevice.module_name);
             const fullPath = aParent ? `${aParent}.${deviceId}` : deviceId;
 
-            await adapter.extendOrSetObjectNotExistsAsync(fullPath, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(fullPath, {
                 type: aDevice.station_name ? 'device' : 'channel',
                 common: {
                     name: aDevice.station_name || aDevice.module_name || aDevice._id,
@@ -62,42 +84,42 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await handleModule(aDevice, fullPath);
+            await this.handleModule(aDevice, fullPath);
 
             if (aDevice.modules) {
                 for (const aModule of aDevice.modules) {
-                    await handleDevice(aModule, fullPath);
+                    await this.handleDevice(aModule, fullPath);
                 }
             }
         }
     }
 
-    async function handleModule(aModule, aParent) {
+    private async handleModule(aModule: StationDevice, aParent: string): Promise<void> {
         for (const aDeviceType of aModule.data_type) {
             switch (aDeviceType) {
                 case 'Temperature':
-                    await handleTemperature(aModule, aParent);
+                    await this.handleTemperature(aModule, aParent);
                     break;
                 case 'CO2':
-                    await handleCO2(aModule, aParent);
+                    await this.handleCO2(aModule, aParent);
                     break;
                 case 'Humidity':
-                    await handleHumidity(aModule, aParent);
+                    await this.handleHumidity(aModule, aParent);
                     break;
                 case 'Noise':
-                    await handleNoise(aModule, aParent);
+                    await this.handleNoise(aModule, aParent);
                     break;
                 case 'Pressure':
-                    await handlePressure(aModule, aParent);
+                    await this.handlePressure(aModule, aParent);
                     break;
                 case 'Rain':
-                    await handleRain(aModule, aParent);
+                    await this.handleRain(aModule, aParent);
                     break;
                 case 'Wind':
-                    await handleWind(aModule, aParent);
+                    await this.handleWind(aModule, aParent);
                     break;
                 default:
-                    adapter.log.info(`UNKNOWN DEVICE TYPE: ${aDeviceType} ${JSON.stringify(aModule)}`);
+                    this.adapter.log.info(`UNKNOWN DEVICE TYPE: ${aDeviceType} ${JSON.stringify(aModule)}`);
                     break;
             }
         }
@@ -107,10 +129,13 @@ module.exports = function (myapi, myadapter) {
             typeof aModule.dashboard_data.Temperature !== 'undefined' &&
             typeof aModule.dashboard_data.Humidity !== 'undefined'
         ) {
-            const dp = new DewPoint(elevation);
-            const point = dp.Calc(+aModule.dashboard_data.Temperature, +aModule.dashboard_data.Humidity);
+            const point = calcDewPoint(
+                this.elevation,
+                +aModule.dashboard_data.Temperature,
+                +aModule.dashboard_data.Humidity,
+            );
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Temperature.DewPoint`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Temperature.DewPoint`, {
                 type: 'state',
                 common: {
                     name: 'Dew point temperature',
@@ -122,7 +147,7 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Humidity.AbsoluteHumidity`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Humidity.AbsoluteHumidity`, {
                 type: 'state',
                 common: {
                     name: 'Absolute humidity in gram per kilogram air',
@@ -134,23 +159,23 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.Temperature.DewPoint`, {
+            await this.adapter.setStateAsync(`${aParent}.Temperature.DewPoint`, {
                 val: parseFloat(point.dp.toFixed(1)),
                 ack: true,
             });
-            await adapter.setStateAsync(`${aParent}.Humidity.AbsoluteHumidity`, {
+            await this.adapter.setStateAsync(`${aParent}.Humidity.AbsoluteHumidity`, {
                 val: parseFloat(point.x.toFixed(3)),
                 ack: true,
             });
         }
 
-        await handleStatus(aModule, aParent);
+        await this.handleStatus(aModule, aParent);
 
         if (aModule.last_status_store) {
-            adapter.reportUploadTime && adapter.reportUploadTime('weather', aModule.last_status_store);
+            this.adapter.reportUploadTime && this.adapter.reportUploadTime('weather', aModule.last_status_store);
             const theDate = new Date(aModule.last_status_store * 1000);
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.LastUpdate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.LastUpdate`, {
                 type: 'state',
                 common: {
                     name: 'Last update',
@@ -161,11 +186,11 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.LastUpdate`, { val: theDate.toString(), ack: true });
+            await this.adapter.setStateAsync(`${aParent}.LastUpdate`, { val: theDate.toString(), ack: true });
         } else if (aModule.last_seen) {
             const theDate = new Date(aModule.last_seen * 1000);
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.LastUpdate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.LastUpdate`, {
                 type: 'state',
                 common: {
                     name: 'Last update',
@@ -176,22 +201,17 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.LastUpdate`, { val: theDate.toString(), ack: true });
+            await this.adapter.setStateAsync(`${aParent}.LastUpdate`, { val: theDate.toString(), ack: true });
         }
     }
-
-    /** States of the device status, before 4.0 directly in the device/module, now in the info channel */
-    const OLD_STATUS_STATES = ['Reachable', 'Firmware', 'WifiStatus', 'BatteryStatus', 'RfStatus'];
-    /** Paths where the old status states were already removed */
-    const migrated = new Set();
 
     /**
      * Converts a Netatmo signal value (lower is better) into a text.
      *
-     * @param {number} value signal value
-     * @returns {string} good, average or bad
+     * @param value signal value
+     * @returns good, average or bad
      */
-    function signalText(value) {
+    private signalText(value: number): string {
         if (value > 85) {
             return 'bad';
         }
@@ -204,22 +224,22 @@ module.exports = function (myapi, myadapter) {
      * Up to 3.x Reachable/Firmware/WifiStatus/BatteryStatus/RfStatus were directly in the device.
      * The old objects are deleted once, so no outdated values remain.
      *
-     * @param {any} aModule station or module from getstationsdata
-     * @param {string} aParent object ID of the device/module
+     * @param aModule station or module from getstationsdata
+     * @param aParent object ID of the device/module
      */
-    async function handleStatus(aModule, aParent) {
-        if (!migrated.has(aParent)) {
-            migrated.add(aParent);
+    private async handleStatus(aModule: StationDevice, aParent: string): Promise<void> {
+        if (!this.migrated.has(aParent)) {
+            this.migrated.add(aParent);
             for (const name of OLD_STATUS_STATES) {
-                const obj = await adapter.getObjectAsync(`${aParent}.${name}`);
+                const obj = await this.adapter.getObjectAsync(`${aParent}.${name}`);
                 if (obj) {
-                    await adapter.delObjectAsync(`${aParent}.${name}`);
+                    await this.adapter.delObjectAsync(`${aParent}.${name}`);
                 }
             }
         }
 
         const infoPath = `${aParent}.info`;
-        await adapter.extendOrSetObjectNotExistsAsync(infoPath, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(infoPath, {
             type: 'channel',
             common: { name: 'Device status' },
             native: {},
@@ -228,12 +248,18 @@ module.exports = function (myapi, myadapter) {
         // Reachability (unreachable modules deliver no dashboard_data, values would silently stay old)
         if (typeof aModule.reachable === 'boolean' && aModule._id) {
             const label = aModule.module_name || aModule.station_name || aModule._id;
-            await deviceStatus.setReachable(adapter, `${infoPath}.reachable`, aModule._id, label, aModule.reachable);
+            await deviceStatus.setReachable(
+                this.adapter,
+                `${infoPath}.reachable`,
+                aModule._id,
+                label,
+                aModule.reachable,
+            );
         }
 
         if (aModule.firmware !== undefined && aModule.firmware !== null) {
             await deviceStatus.writeState(
-                adapter,
+                this.adapter,
                 `${infoPath}.firmware`,
                 { name: 'Firmware', type: 'string', role: 'text' },
                 String(aModule.firmware),
@@ -242,37 +268,37 @@ module.exports = function (myapi, myadapter) {
 
         if (typeof aModule.wifi_status === 'number') {
             await deviceStatus.writeState(
-                adapter,
+                this.adapter,
                 `${infoPath}.wifi_strength`,
                 { name: 'WiFi signal strength (lower is better)', type: 'number', role: 'value' },
                 aModule.wifi_status,
             );
             await deviceStatus.writeState(
-                adapter,
+                this.adapter,
                 `${infoPath}.wifi_status`,
                 { name: 'WiFi status (good, average, bad)', type: 'string', role: 'text' },
-                signalText(aModule.wifi_status),
+                this.signalText(aModule.wifi_status),
             );
         }
 
         if (typeof aModule.rf_status === 'number') {
             await deviceStatus.writeState(
-                adapter,
+                this.adapter,
                 `${infoPath}.rf_strength`,
                 { name: 'Radio signal strength (lower is better)', type: 'number', role: 'value' },
                 aModule.rf_status,
             );
             await deviceStatus.writeState(
-                adapter,
+                this.adapter,
                 `${infoPath}.rf_status`,
                 { name: 'Radio status (good, average, bad)', type: 'string', role: 'text' },
-                signalText(aModule.rf_status),
+                this.signalText(aModule.rf_status),
             );
         }
 
         if (typeof aModule.battery_percent === 'number') {
             await deviceStatus.writeState(
-                adapter,
+                this.adapter,
                 `${infoPath}.battery`,
                 { name: 'Battery', type: 'number', role: 'value.battery', unit: '%' },
                 aModule.battery_percent,
@@ -281,7 +307,7 @@ module.exports = function (myapi, myadapter) {
 
         if (typeof aModule.battery_vp === 'number') {
             await deviceStatus.writeState(
-                adapter,
+                this.adapter,
                 `${infoPath}.battery_level`,
                 { name: 'Battery voltage', type: 'number', role: 'value.voltage', unit: 'mV' },
                 aModule.battery_vp,
@@ -289,7 +315,7 @@ module.exports = function (myapi, myadapter) {
         }
     }
 
-    async function handleTemperature(aModule, aParent) {
+    private async handleTemperature(aModule: StationDevice, aParent: string): Promise<void> {
         aParent += '.Temperature';
 
         if (!aModule.dashboard_data) {
@@ -297,14 +323,14 @@ module.exports = function (myapi, myadapter) {
         }
 
         if (aModule.dashboard_data.Temperature !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'channel',
                 common: {
                     name: 'Temperature',
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Temperature`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Temperature`, {
                 type: 'state',
                 common: {
                     name: 'Temperature',
@@ -316,12 +342,12 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.Temperature`, {
+            await this.adapter.setStateAsync(`${aParent}.Temperature`, {
                 val: aModule.dashboard_data.Temperature,
                 ack: true,
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMin`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMin`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature minimum',
@@ -333,7 +359,7 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMax`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMax`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature maximum',
@@ -345,7 +371,7 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMinDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMinDate`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature minimum date',
@@ -356,7 +382,7 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMaxDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMaxDate`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature maximum date',
@@ -367,35 +393,23 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            adapter.getState(`${aParent}.TemperatureAbsoluteMin`, async (err, state) => {
-                if (!state || state.val > aModule.dashboard_data.Temperature) {
-                    await adapter.setStateAsync(`${aParent}.TemperatureAbsoluteMin`, {
-                        val: aModule.dashboard_data.Temperature,
-                        ack: true,
-                    });
-                    await adapter.setStateAsync(`${aParent}.TemperatureAbsoluteMinDate`, {
-                        val: new Date().toString(),
-                        ack: true,
-                    });
-                }
-            });
+            await deviceStatus.updateRecord(
+                this.adapter,
+                `${aParent}.TemperatureAbsoluteMin`,
+                aModule.dashboard_data.Temperature,
+                'min',
+            );
 
-            adapter.getState(`${aParent}.TemperatureAbsoluteMax`, async (err, state) => {
-                if (!state || state.val < aModule.dashboard_data.Temperature) {
-                    await adapter.setStateAsync(`${aParent}.TemperatureAbsoluteMax`, {
-                        val: aModule.dashboard_data.Temperature,
-                        ack: true,
-                    });
-                    await adapter.setStateAsync(`${aParent}.TemperatureAbsoluteMaxDate`, {
-                        val: new Date().toString(),
-                        ack: true,
-                    });
-                }
-            });
+            await deviceStatus.updateRecord(
+                this.adapter,
+                `${aParent}.TemperatureAbsoluteMax`,
+                aModule.dashboard_data.Temperature,
+                'max',
+            );
         }
 
         if (aModule.dashboard_data.min_temp !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMin`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMin`, {
                 type: 'state',
                 common: {
                     name: 'Temperature minimum',
@@ -407,14 +421,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.TemperatureMin`, {
+            await this.adapter.setStateAsync(`${aParent}.TemperatureMin`, {
                 val: aModule.dashboard_data.min_temp,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.date_min_temp !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMinDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMinDate`, {
                 type: 'state',
                 common: {
                     name: 'Temperature minimum date',
@@ -425,14 +439,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.TemperatureMinDate`, {
+            await this.adapter.setStateAsync(`${aParent}.TemperatureMinDate`, {
                 val: new Date(aModule.dashboard_data.date_min_temp * 1000).toString(),
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.max_temp !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMax`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMax`, {
                 type: 'state',
                 common: {
                     name: 'Temperature maximum',
@@ -444,14 +458,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.TemperatureMax`, {
+            await this.adapter.setStateAsync(`${aParent}.TemperatureMax`, {
                 val: aModule.dashboard_data.max_temp,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.date_max_temp !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMaxDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMaxDate`, {
                 type: 'state',
                 common: {
                     name: 'Temperature maximum date',
@@ -462,14 +476,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.TemperatureMaxDate`, {
+            await this.adapter.setStateAsync(`${aParent}.TemperatureMaxDate`, {
                 val: new Date(aModule.dashboard_data.date_max_temp * 1000).toString(),
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.temp_trend !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureTrend`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureTrend`, {
                 type: 'state',
                 common: {
                     name: 'Temperature trend',
@@ -480,14 +494,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.TemperatureTrend`, {
+            await this.adapter.setStateAsync(`${aParent}.TemperatureTrend`, {
                 val: aModule.dashboard_data.temp_trend,
                 ack: true,
             });
         }
     }
 
-    async function handleCO2(aModule, aParent) {
+    private async handleCO2(aModule: StationDevice, aParent: string): Promise<void> {
         aParent += '.CO2';
 
         if (!aModule.dashboard_data) {
@@ -495,14 +509,14 @@ module.exports = function (myapi, myadapter) {
         }
 
         if (aModule.dashboard_data.CO2 !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'channel',
                 common: {
                     name: 'CO2',
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.CO2`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.CO2`, {
                 type: 'state',
                 common: {
                     name: 'CO2',
@@ -514,11 +528,11 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.CO2`, { val: aModule.dashboard_data.CO2, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.CO2`, { val: aModule.dashboard_data.CO2, ack: true });
         }
 
         if (aModule.co2_calibrating !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Calibrating`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Calibrating`, {
                 type: 'state',
                 common: {
                     name: 'Calibrating',
@@ -529,11 +543,11 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.Calibrating`, { val: aModule.co2_calibrating, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.Calibrating`, { val: aModule.co2_calibrating, ack: true });
         }
     }
 
-    async function handleHumidity(aModule, aParent) {
+    private async handleHumidity(aModule: StationDevice, aParent: string): Promise<void> {
         aParent += '.Humidity';
 
         if (!aModule.dashboard_data) {
@@ -541,14 +555,14 @@ module.exports = function (myapi, myadapter) {
         }
 
         if (aModule.dashboard_data.Humidity !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'channel',
                 common: {
                     name: 'Humidity',
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Humidity`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Humidity`, {
                 type: 'state',
                 common: {
                     name: 'Humidity',
@@ -560,11 +574,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.Humidity`, { val: aModule.dashboard_data.Humidity, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.Humidity`, {
+                val: aModule.dashboard_data.Humidity,
+                ack: true,
+            });
         }
     }
 
-    async function handleNoise(aModule, aParent) {
+    private async handleNoise(aModule: StationDevice, aParent: string): Promise<void> {
         aParent += '.Noise';
 
         if (!aModule.dashboard_data) {
@@ -572,14 +589,14 @@ module.exports = function (myapi, myadapter) {
         }
 
         if (aModule.dashboard_data.Noise !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'channel',
                 common: {
                     name: 'Noise',
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Noise`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Noise`, {
                 type: 'state',
                 common: {
                     name: 'Noise',
@@ -591,11 +608,11 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.Noise`, { val: aModule.dashboard_data.Noise, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.Noise`, { val: aModule.dashboard_data.Noise, ack: true });
         }
     }
 
-    async function handlePressure(aModule, aParent) {
+    private async handlePressure(aModule: StationDevice, aParent: string): Promise<void> {
         aParent += '.Pressure';
 
         if (!aModule.dashboard_data) {
@@ -603,14 +620,14 @@ module.exports = function (myapi, myadapter) {
         }
 
         if (aModule.dashboard_data.Pressure !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'channel',
                 common: {
                     name: 'Pressure',
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Pressure`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Pressure`, {
                 type: 'state',
                 common: {
                     name: 'Pressure',
@@ -622,11 +639,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.Pressure`, { val: aModule.dashboard_data.Pressure, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.Pressure`, {
+                val: aModule.dashboard_data.Pressure,
+                ack: true,
+            });
         }
 
         if (aModule.dashboard_data.AbsolutePressure !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.AbsolutePressure`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.AbsolutePressure`, {
                 type: 'state',
                 common: {
                     name: 'Absolute pressure',
@@ -638,14 +658,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.AbsolutePressure`, {
+            await this.adapter.setStateAsync(`${aParent}.AbsolutePressure`, {
                 val: aModule.dashboard_data.AbsolutePressure,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.pressure_trend !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.PressureTrend`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.PressureTrend`, {
                 type: 'state',
                 common: {
                     name: 'Pressure trend',
@@ -656,14 +676,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.PressureTrend`, {
+            await this.adapter.setStateAsync(`${aParent}.PressureTrend`, {
                 val: aModule.dashboard_data.pressure_trend,
                 ack: true,
             });
         }
     }
 
-    async function handleRain(aModule, aParent) {
+    private async handleRain(aModule: StationDevice, aParent: string): Promise<void> {
         aParent += '.Rain';
 
         if (!aModule.dashboard_data) {
@@ -671,14 +691,14 @@ module.exports = function (myapi, myadapter) {
         }
 
         if (aModule.dashboard_data.Rain !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'channel',
                 common: {
                     name: 'Rain',
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Rain`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Rain`, {
                 type: 'state',
                 common: {
                     name: 'Rain',
@@ -690,11 +710,11 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.Rain`, { val: aModule.dashboard_data.Rain, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.Rain`, { val: aModule.dashboard_data.Rain, ack: true });
         }
 
         if (aModule.dashboard_data.sum_rain_1 !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain1`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain1`, {
                 type: 'state',
                 common: {
                     name: 'Rain in the last hour',
@@ -706,9 +726,12 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.SumRain1`, { val: aModule.dashboard_data.sum_rain_1, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.SumRain1`, {
+                val: aModule.dashboard_data.sum_rain_1,
+                ack: true,
+            });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain1Max`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain1Max`, {
                 type: 'state',
                 common: {
                     name: 'Absolute rain in 1 hour maximum',
@@ -720,7 +743,7 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain1MaxDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain1MaxDate`, {
                 type: 'state',
                 common: {
                     name: 'Absolute rain in 1 hour maximum date',
@@ -731,22 +754,16 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            adapter.getState(`${aParent}.SumRain1Max`, async (err, state) => {
-                if (!state || state.val < aModule.dashboard_data.sum_rain_1) {
-                    await adapter.setStateAsync(`${aParent}.SumRain1Max`, {
-                        val: aModule.dashboard_data.sum_rain_1,
-                        ack: true,
-                    });
-                    await adapter.setStateAsync(`${aParent}.SumRain1MaxDate`, {
-                        val: new Date().toString(),
-                        ack: true,
-                    });
-                }
-            });
+            await deviceStatus.updateRecord(
+                this.adapter,
+                `${aParent}.SumRain1Max`,
+                aModule.dashboard_data.sum_rain_1,
+                'max',
+            );
         }
 
         if (aModule.dashboard_data.sum_rain_24 !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain24`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain24`, {
                 type: 'state',
                 common: {
                     name: 'Rain in the last 24 hours',
@@ -758,9 +775,12 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.SumRain24`, { val: aModule.dashboard_data.sum_rain_24, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.SumRain24`, {
+                val: aModule.dashboard_data.sum_rain_24,
+                ack: true,
+            });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain24Max`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain24Max`, {
                 type: 'state',
                 common: {
                     name: 'Absolute rain in 24 hours maximum',
@@ -772,7 +792,7 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain24MaxDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.SumRain24MaxDate`, {
                 type: 'state',
                 common: {
                     name: 'Absolute rain in 24 hours maximum date',
@@ -783,22 +803,16 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            adapter.getState(`${aParent}.SumRain24Max`, async (err, state) => {
-                if (!state || state.val < aModule.dashboard_data.sum_rain_24) {
-                    await adapter.setStateAsync(`${aParent}.SumRain24Max`, {
-                        val: aModule.dashboard_data.sum_rain_24,
-                        ack: true,
-                    });
-                    await adapter.setStateAsync(`${aParent}.SumRain24MaxDate`, {
-                        val: new Date().toString(),
-                        ack: true,
-                    });
-                }
-            });
+            await deviceStatus.updateRecord(
+                this.adapter,
+                `${aParent}.SumRain24Max`,
+                aModule.dashboard_data.sum_rain_24,
+                'max',
+            );
         }
     }
 
-    async function handleWind(aModule, aParent) {
+    private async handleWind(aModule: StationDevice, aParent: string): Promise<void> {
         aParent += '.Wind';
 
         if (!aModule.dashboard_data) {
@@ -806,14 +820,14 @@ module.exports = function (myapi, myadapter) {
         }
 
         if (aModule.dashboard_data.WindStrength !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(aParent, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(aParent, {
                 type: 'channel',
                 common: {
                     name: 'Wind',
                 },
             });
 
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.WindStrength`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.WindStrength`, {
                 type: 'state',
                 common: {
                     name: 'Wind strength',
@@ -825,14 +839,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.WindStrength`, {
+            await this.adapter.setStateAsync(`${aParent}.WindStrength`, {
                 val: aModule.dashboard_data.WindStrength,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.WindAngle !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.WindAngle`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.WindAngle`, {
                 type: 'state',
                 common: {
                     name: 'Wind angle',
@@ -844,11 +858,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.WindAngle`, { val: aModule.dashboard_data.WindAngle, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.WindAngle`, {
+                val: aModule.dashboard_data.WindAngle,
+                ack: true,
+            });
         }
 
         if (aModule.dashboard_data.GustStrength !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.GustStrength`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.GustStrength`, {
                 type: 'state',
                 common: {
                     name: 'Wind strength',
@@ -860,14 +877,14 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.GustStrength`, {
+            await this.adapter.setStateAsync(`${aParent}.GustStrength`, {
                 val: aModule.dashboard_data.GustStrength,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.GustAngle !== undefined) {
-            await adapter.extendOrSetObjectNotExistsAsync(`${aParent}.GustAngle`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.GustAngle`, {
                 type: 'state',
                 common: {
                     name: 'Gust angle',
@@ -879,7 +896,10 @@ module.exports = function (myapi, myadapter) {
                 },
             });
 
-            await adapter.setStateAsync(`${aParent}.GustAngle`, { val: aModule.dashboard_data.GustAngle, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.GustAngle`, {
+                val: aModule.dashboard_data.GustAngle,
+                ack: true,
+            });
         }
     }
-};
+}

@@ -1,4 +1,7 @@
 # Older changes
+## 4.2.1 (2026-12-02)
+* (@Schimi1983) README and configuration: "access data" used consistently, cameras (persons at home, event types) described
+
 ## 4.2.0 (2026-12-02)
 * (@Schimi1983) Configuration and README: which devices need own access data is described correctly (doorbell, smoke and CO alarm, camera live stream)
 * (@Schimi1983) chai and mocha removed from devDependencies (included in `@iobroker/testing`)

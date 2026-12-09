@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "4.4.1",
+    "version": "4.5.0",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,7 +16,7 @@
       "uk": "Netatmo"
     },
     "news": {
-      "NEXT": {
+      "4.5.0": {
         "en": "Doorbell and cameras: the picture of each ring and camera event is stored in the ioBroker files, because the links from Netatmo expire after a few hours (#312). Number of pictures adjustable, button to delete them\nOutdoor cameras: the event history shows the sub-events again (#178)",
         "de": "Klingel und Kameras: Das Bild jedes Klingelns und Kamera-Ereignisses wird in den ioBroker-Dateien gespeichert, weil die Links von Netatmo nach wenigen Stunden ablaufen (#312). Anzahl der Bilder einstellbar, Knopf zum Löschen\nAußenkameras: Der Ereignisverlauf zeigt die Unter-Ereignisse wieder (#178)",
         "ru": "Дверной звонок и камеры: изображение каждого звонка и события камеры сохраняется в файлах ioBroker, так как ссылки Netatmo истекают через несколько часов (#312). Количество изображений настраивается, кнопка для удаления\nУличные камеры: история событий снова показывает подсобытия (#178)",
@@ -106,19 +106,6 @@
         "pl": "Konfiguracja: poprawnie opisano, które urządzenia wymagają własnych danych dostępowych",
         "uk": "Налаштування: правильно описано, яким пристроям потрібні власні дані доступу",
         "zh-cn": "配置：正确说明了哪些设备需要自己的访问凭据"
-      },
-      "4.1.0": {
-        "en": "Home Coach: device status also in the folder info\nCameras: atHome of known persons is updated again; events of door/window tags and siren\nRoles of smoke and CO alarm and gust angle corrected\nConfiguration: \"own access data\" instead of \"own Netatmo app\"\nMaintenance: ESLint 9, dependencies updated",
-        "de": "Home Coach: Gerätestatus auch im Ordner info\nKameras: atHome bekannter Personen wird wieder aktualisiert; Ereignisse von Tür-/Fenstersensoren und Sirene\nRollen von Rauch- und CO-Melder und Böenrichtung korrigiert\nKonfiguration: \"eigene Zugangsdaten\" statt \"eigene Netatmo-App\"\nWartung: ESLint 9, Abhängigkeiten aktualisiert",
-        "ru": "Home Coach: состояние устройства также в папке info\nКамеры: atHome известных людей снова обновляется; события датчиков дверей/окон и сирены\nИсправлены роли датчиков дыма и CO и направления порывов ветра\nНастройки: «собственные данные доступа» вместо «собственного приложения Netatmo»\nОбслуживание: ESLint 9, обновлены зависимости",
-        "pt": "Home Coach: estado do dispositivo também na pasta info\nCâmaras: atHome das pessoas conhecidas é atualizado novamente; eventos dos sensores de porta/janela e da sirene\nFunções dos detetores de fumo e CO e da direção das rajadas corrigidas\nConfiguração: \"dados de acesso próprios\" em vez de \"app Netatmo própria\"\nManutenção: ESLint 9, dependências atualizadas",
-        "nl": "Home Coach: apparaatstatus ook in de map info\nCamera's: atHome van bekende personen wordt weer bijgewerkt; gebeurtenissen van deur-/raamsensoren en sirene\nRollen van rook- en CO-melder en windstootrichting gecorrigeerd\nConfiguratie: \"eigen toegangsgegevens\" in plaats van \"eigen Netatmo-app\"\nOnderhoud: ESLint 9, afhankelijkheden bijgewerkt",
-        "fr": "Home Coach : état de l'appareil aussi dans le dossier info\nCaméras : atHome des personnes connues est de nouveau mis à jour ; événements des détecteurs de porte/fenêtre et de la sirène\nRôles des détecteurs de fumée et de CO et de la direction des rafales corrigés\nConfiguration : « identifiants personnels » au lieu de « propre application Netatmo »\nMaintenance : ESLint 9, dépendances mises à jour",
-        "it": "Home Coach: stato del dispositivo anche nella cartella info\nTelecamere: atHome delle persone conosciute viene di nuovo aggiornato; eventi dei sensori porta/finestra e della sirena\nRuoli dei rilevatori di fumo e CO e della direzione delle raffiche corretti\nConfigurazione: \"credenziali proprie\" invece di \"app Netatmo propria\"\nManutenzione: ESLint 9, dipendenze aggiornate",
-        "es": "Home Coach: estado del dispositivo también en la carpeta info\nCámaras: atHome de las personas conocidas se actualiza de nuevo; eventos de sensores de puerta/ventana y de la sirena\nRoles de los detectores de humo y CO y de la dirección de las ráfagas corregidos\nConfiguración: \"datos de acceso propios\" en lugar de \"app Netatmo propia\"\nMantenimiento: ESLint 9, dependencias actualizadas",
-        "pl": "Home Coach: stan urządzenia także w folderze info\nKamery: atHome znanych osób jest znów aktualizowane; zdarzenia czujników drzwi/okien i syreny\nPoprawiono role czujników dymu i CO oraz kierunku porywów wiatru\nKonfiguracja: \"własne dane dostępowe\" zamiast \"własnej aplikacji Netatmo\"\nKonserwacja: ESLint 9, zaktualizowane zależności",
-        "uk": "Home Coach: стан пристрою також у папці info\nКамери: atHome відомих осіб знову оновлюється; події датчиків дверей/вікон і сирени\nВиправлено ролі датчиків диму та CO і напрямку поривів вітру\nНалаштування: «власні дані доступу» замість «власного застосунку Netatmo»\nОбслуговування: ESLint 9, оновлено залежності",
-        "zh-cn": "Home Coach：设备状态也写入 info 文件夹\n摄像头：已知人员的 atHome 重新更新；门窗传感器和警笛事件\n修正烟雾和一氧化碳报警器以及阵风方向的角色\n配置：\"自己的访问凭据\"取代\"自己的 Netatmo 应用\"\n维护：ESLint 9，更新依赖项"
       }
     },
     "desc": {

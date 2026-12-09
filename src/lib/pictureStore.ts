@@ -1,3 +1,4 @@
+import { idName } from './ids';
 import type { NetatmoAdapter } from './types';
 
 /**
@@ -99,13 +100,16 @@ export class PictureStore {
         const channel = `${devicePath}.pictures`;
         await this._ensureObjects(channel, kind);
         const latestLink = `/${ns}/${latestFile}?ts=${now}`;
-        await this.adapter.setStateAsync(`${channel}.${kind}`, { val: latestLink, ack: true });
+        await this.adapter.setStateAsync(`${channel}.${idName(kind)}`, { val: latestLink, ack: true });
         await this.adapter.setStateAsync(`${channel}.last`, { val: latestLink, ack: true });
 
         if (this.keep > 1) {
             await this.adapter.writeFileAsync(ns, `${folder}/${kind}_${fileTime(now)}.jpg`, data);
             const list = await this._rotate(folder, kind, this.keep);
-            await this.adapter.setStateAsync(`${channel}.${kind}_list`, { val: JSON.stringify(list), ack: true });
+            await this.adapter.setStateAsync(`${channel}.${idName(kind)}List`, {
+                val: JSON.stringify(list),
+                ack: true,
+            });
         } else {
             // the number was lowered to 1: remove the older pictures of a former setting
             await this._rotate(folder, kind, 0);
@@ -251,7 +255,7 @@ export class PictureStore {
             },
             native: {},
         });
-        await this.adapter.setObjectNotExistsAsync(`${channel}.${kind}`, {
+        await this.adapter.setObjectNotExistsAsync(`${channel}.${idName(kind)}`, {
             type: 'state',
             common: {
                 name: `Newest stored picture (${kind})`,
@@ -263,7 +267,7 @@ export class PictureStore {
             native: {},
         });
         if (this.keep > 1) {
-            await this.adapter.setObjectNotExistsAsync(`${channel}.${kind}_list`, {
+            await this.adapter.setObjectNotExistsAsync(`${channel}.${idName(kind)}List`, {
                 type: 'state',
                 common: {
                     name: `Stored pictures (${kind}), newest first`,

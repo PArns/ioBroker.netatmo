@@ -1,3 +1,4 @@
+import { idName } from './ids';
 import type { NetatmoAdapter } from './types';
 
 /**
@@ -88,13 +89,13 @@ export async function applyPolledEvents(
     // oldest first, so the home wide "LastEventData" ends with the newest event
     const events = [...newest.values()].sort((a, b) => a.time - b.time);
     for (const event of events) {
-        const statePath = `${homePath}.${event.module_id.replace(/:/g, '-')}.${event.type}`;
-        const storedId = await adapter.getStateAsync(`${statePath}.LastEventId`);
+        const statePath = `${homePath}.${event.module_id.replace(/:/g, '-')}.${idName(event.type)}`;
+        const storedId = await adapter.getStateAsync(`${statePath}.lastEventId`);
         if (storedId && storedId.val === event.id) {
             continue;
         }
-        const storedTime = await adapter.getStateAsync(`${statePath}.LastEvent`);
-        const storedTs = storedTime && storedTime.val ? Date.parse(String(storedTime.val)) : NaN;
+        const storedTime = await adapter.getStateAsync(`${statePath}.lastEvent`);
+        const storedTs = toMs(storedTime?.val);
         if (!isNaN(storedTs) && storedTs > event.time * 1000) {
             // a newer event was already received in realtime
             continue;
@@ -112,4 +113,17 @@ export async function applyPolledEvents(
             { eventTime: new Date(event.time * 1000), polled: true },
         );
     }
+}
+
+/**
+ * Time of a date state in milliseconds. Before 5.0.0 the dates were stored as text.
+ *
+ * @param val value of a date state
+ * @returns milliseconds or NaN
+ */
+export function toMs(val: ioBroker.StateValue | undefined): number {
+    if (typeof val === 'number') {
+        return val;
+    }
+    return val ? Date.parse(String(val)) : NaN;
 }

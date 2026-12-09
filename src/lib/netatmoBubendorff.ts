@@ -165,19 +165,19 @@ export class NetatmoBubendorff {
         }
 
         if (aRollerShutter.setup_date) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.setup_date`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.setupDate`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Setup date`,
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.setup_date`, {
-                val: new Date(aRollerShutter.setup_date * 1000).toString(),
+            await this.adapter.setStateAsync(`${infoPath}.setupDate`, {
+                val: aRollerShutter.setup_date * 1000,
                 ack: true,
             });
         }
@@ -198,7 +198,7 @@ export class NetatmoBubendorff {
         }
 
         if (aRollerShutter.wifi_strength) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.wifi_strength`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.wifiStrength`, {
                 type: 'state',
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Wifi Strength`,
@@ -209,7 +209,7 @@ export class NetatmoBubendorff {
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.wifi_strength`, {
+            await this.adapter.setStateAsync(`${infoPath}.wifiStrength`, {
                 val: aRollerShutter.wifi_strength,
                 ack: true,
             });

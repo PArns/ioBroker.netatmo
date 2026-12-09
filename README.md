@@ -57,9 +57,9 @@ You find all data in the objects tab under `netatmo.0`, sorted by home and devic
 
 * `netatmo.0.info.connection` shows whether the connection to Netatmo works.
 * Each device shows its status in the folder `info`, see [Device status](#device-status).
-* **Doorbell:** `ring` becomes `true` when somebody rings (also when nobody answers) and goes back to `false` after 60 seconds. `incoming_call`, `missed_call` and `accepted_call` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
-* **Cameras:** each known person has `atHome` (`true` when at home) and `last_seen`; when a camera sees a known person, `atHome` changes immediately (with the iot adapter). The last event of each camera is in `LastEventData.<camera>`: `type` 1 = human, 2 = animal, 3 = vehicle, 4 = big movement and 5 = small movement of a door/window sensor, 6 = door/window opened, 7 = siren.
-* **Pictures:** the links in `snapshot_url` and `vignette_url` (doorbell and cameras) are only valid for a few hours, Netatmo sets this time. That is why the adapter stores the picture of every ring and camera event right away, see [Stored pictures](#stored-pictures).
+* **Doorbell:** `ring` becomes `true` when somebody rings (also when nobody answers) and goes back to `false` after 60 seconds. `incomingCall`, `missedCall` and `acceptedCall` show time and snapshot picture of the last call. Netatmo sends these messages with a delay of a few seconds up to about 2 minutes, and it does not always report an answered call.
+* **Cameras:** each known person has `atHome` (`true` when at home) and `lastSeen`; when a camera sees a known person, `atHome` changes immediately (with the iot adapter). The last event of each camera is in `lastEventData.<camera>`: `type` 1 = human, 2 = animal, 3 = vehicle, 4 = big movement and 5 = small movement of a door/window sensor, 6 = door/window opened, 7 = siren.
+* **Pictures:** the links in `snapshotUrl` and `vignetteUrl` (doorbell and cameras) are only valid for a few hours, Netatmo sets this time. That is why the adapter stores the picture of every ring and camera event right away, see [Stored pictures](#stored-pictures).
 * **Smoke and CO alarm:** the latest alarms are also taken over with every update, so they show up without the iot adapter too, just a few minutes later.
 * **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop`. Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
 
@@ -83,8 +83,8 @@ The current values are in the states `info.requests.lastHour` (requests in the l
 For the doorbell and the cameras, the adapter downloads the picture of each ring and camera event and keeps it in the ioBroker files. In the folder `pictures` of the device you find:
 
 * `last`: link to the newest picture of this device
-* one state per event type (for example `incoming_call`, `missed_call`, `human`, `animal`, `vehicle`): link to the newest picture of this type
-* `<type>_list` (only when more than one picture is kept): list of the stored pictures with time and link
+* one state per event type (for example `incomingCall`, `missedCall`, `human`, `animal`, `vehicle`): link to the newest picture of this type
+* `<type>List` (only when more than one picture is kept): list of the stored pictures with time and link
 
 The links start with `/netatmo.0/…` and can be used directly in vis and vis-2 (image widget). In the browser they open with the web adapter, for example `http://<ioBroker>:8082/netatmo.0/…`.
 
@@ -100,12 +100,121 @@ Each device has a folder `info` with the values Netatmo provides for this device
 |---|---|
 | `info.reachable` | `false` when the device cannot be reached, e.g. without WiFi or radio connection |
 | `info.error` | error reported by Netatmo (cameras, doorbell, alarms, shutters), empty if ok |
-| `info.wifi_strength`, `info.rf_strength` | signal strength (lower is better) |
-| `info.wifi_status`, `info.rf_status` | signal as text: `good`, `average` or `bad` (weather station, Home Coach) |
-| `info.battery`, `info.battery_level`, `info.battery_state` | battery in %, voltage in mV, battery state |
+| `info.wifiStrength`, `info.rfStrength` | signal strength (lower is better) |
+| `info.wifiStatus`, `info.rfStatus` | signal as text: `good`, `average` or `bad` (weather station, Home Coach) |
+| `info.battery`, `info.batteryLevel`, `info.batteryState` | battery in %, voltage in mV, battery state |
 | `info.firmware` | firmware version |
 
 A device going offline or coming back is also written to the log.
+
+### Update to version 5: new object names
+
+Version 5 cleans up the objects. The adapter does this automatically at the first start, but **scripts, vis views and aliases that use netatmo objects must be adjusted once**.
+
+* **New names:** all names start with a small letter and have no underscores, for example `LastUpdate` → `lastUpdate`, `Temperature.TemperatureMax` → `temperature.temperatureMax`, `incoming_call` → `incomingCall`, `snapshot_url` → `snapshotUrl`. Exceptions: `CO2` → `co2`, `date_setup` → `setupDate`, `Last_fw_Upgrade` → `lastFirmwareUpgrade`. Home and device folders (e.g. `70-ee-50-…`) keep their names.
+* **Times are real timestamps:** all times (e.g. `lastUpdate`, `temperatureMaxDate`, `lastEvent`, `setupDate`) are now numbers (milliseconds) instead of text. vis, vis-2 and scripts can format them directly, e.g. `formatDate(getState('netatmo.0.….lastUpdate').val, 'DD.MM.YYYY hh:mm')`.
+* **Removed:** `snapshot_id`, `snapshot_key`, `vignette_id`, `vignette_key`, `face_id`, `face_key` and the `…_version` states. They were internal Netatmo keys; use the picture links (`snapshotUrl`, `vignetteUrl`, `faceUrl`) or the [stored pictures](#stored-pictures) instead.
+* **History (history, influxdb, sql):** the logging settings and the last value are taken over to the new objects, logging continues there. Values logged before the update stay in the database under the old name.
+
+<details>
+<summary>All renamed names</summary>
+
+| Before | Now |
+|---|---|
+| `AbsoluteHumidity` | `absoluteHumidity` |
+| `AbsolutePressure` | `absolutePressure` |
+| `accepted_call` | `acceptedCall` |
+| `AirQuality` | `airQuality` |
+| `alim_status` | `alimStatus` |
+| `battery_level` | `batteryLevel` |
+| `battery_state` | `batteryState` |
+| `battery_status` | `batteryStatus` |
+| `Calibrating` | `calibrating` |
+| `camera_id` | `cameraId` |
+| `co_detected` | `coDetected` |
+| `CO2` | `co2` |
+| `date_setup` | `setupDate` |
+| `detection_chamber_status` | `detectionChamberStatus` |
+| `DewPoint` | `dewPoint` |
+| `event_id` | `eventId` |
+| `Events` | `events` |
+| `face_url` | `faceUrl` |
+| `GustAngle` | `gustAngle` |
+| `GustStrength` | `gustStrength` |
+| `HealthIdx` | `healthIdx` |
+| `HealthIdxString` | `healthIdxString` |
+| `Humidity` | `humidity` |
+| `incoming_call` | `incomingCall` |
+| `is_arrival` | `isArrival` |
+| `Known` | `known` |
+| `Last_fw_Upgrade` | `lastFirmwareUpgrade` |
+| `last_seen` | `lastSeen` |
+| `last_setup` | `lastSetup` |
+| `LastEvent` | `lastEvent` |
+| `LastEventData` | `lastEventData` |
+| `LastEventDeviceId` | `lastEventDeviceId` |
+| `LastEventId` | `lastEventId` |
+| `LastEventType` | `lastEventType` |
+| `LastKnownPersonName` | `lastKnownPersonName` |
+| `LastKnownPersonSeen` | `lastKnownPersonSeen` |
+| `LastMovementDetected` | `lastMovementDetected` |
+| `LastMovementType` | `lastMovementType` |
+| `LastPushType` | `lastPushType` |
+| `LastUnknownPersonSeen` | `lastUnknownPersonSeen` |
+| `LastUpdate` | `lastUpdate` |
+| `missed_call` | `missedCall` |
+| `module_id` | `moduleId` |
+| `Noise` | `noise` |
+| `out_of_sight` | `outOfSight` |
+| `person_id` | `personId` |
+| `Persons` | `persons` |
+| `Place` | `place` |
+| `Presence` | `presence` |
+| `Pressure` | `pressure` |
+| `PressureTrend` | `pressureTrend` |
+| `Rain` | `rain` |
+| `rf_status` | `rfStatus` |
+| `rf_strength` | `rfStrength` |
+| `sd_status` | `sdStatus` |
+| `setup_date` | `setupDate` |
+| `snapshot_url` | `snapshotUrl` |
+| `sound_test` | `soundTest` |
+| `sub_type` | `subType` |
+| `sub_type_text` | `subTypeText` |
+| `subevent_id` | `subeventId` |
+| `SubType` | `subType` |
+| `SumRain1` | `sumRain1` |
+| `SumRain1Max` | `sumRain1Max` |
+| `SumRain1MaxDate` | `sumRain1MaxDate` |
+| `SumRain24` | `sumRain24` |
+| `SumRain24Max` | `sumRain24Max` |
+| `SumRain24MaxDate` | `sumRain24MaxDate` |
+| `tag_big_move` | `tagBigMove` |
+| `tag_open` | `tagOpen` |
+| `tag_small_move` | `tagSmallMove` |
+| `Temperature` | `temperature` |
+| `TemperatureAbsoluteMax` | `temperatureAbsoluteMax` |
+| `TemperatureAbsoluteMaxDate` | `temperatureAbsoluteMaxDate` |
+| `TemperatureAbsoluteMin` | `temperatureAbsoluteMin` |
+| `TemperatureAbsoluteMinDate` | `temperatureAbsoluteMinDate` |
+| `TemperatureMax` | `temperatureMax` |
+| `TemperatureMaxDate` | `temperatureMaxDate` |
+| `TemperatureMin` | `temperatureMin` |
+| `TemperatureMinDate` | `temperatureMinDate` |
+| `TemperatureTrend` | `temperatureTrend` |
+| `Unknown` | `unknown` |
+| `video_id` | `videoId` |
+| `video_status` | `videoStatus` |
+| `video_url` | `videoUrl` |
+| `vignette_url` | `vignetteUrl` |
+| `wifi_status` | `wifiStatus` |
+| `wifi_strength` | `wifiStrength` |
+| `Wind` | `wind` |
+| `WindAngle` | `windAngle` |
+| `WindStrength` | `windStrength` |
+| `<type>_list` (pictures) | `<type>List` |
+
+</details>
 
 ### Mark persons as away or home (cameras)
 
@@ -129,6 +238,12 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+* (@Schimi1983) **Breaking change:** all object names are now uniform (camelCase, e.g. `LastUpdate` → `lastUpdate`, `incoming_call` → `incomingCall`). The adapter moves the objects automatically, including the last value and the history settings. Scripts, vis and aliases must be adjusted, see [Update to version 5](#update-to-version-5-new-object-names)
+* (@Schimi1983) **Breaking change:** all times are timestamps (number) instead of text
+* (@Schimi1983) Removed the internal Netatmo keys `snapshot_id`, `snapshot_key`, `vignette_id`, `vignette_key`, `face_id`, `face_key` and the `…_version` states
+* (@Schimi1983) Roles: CO2 of the Home Coach is `value.co2`, its device ID `info.mac`, picture links of the last event `url.cam`
+
 ### 4.6.0-alpha.0 (2026-12-09)
 * (@Schimi1983) The adapter runs in compact mode again: each instance keeps its own data, so several instances can share one process (#313)
 * (@Schimi1983) The adapter is now written in TypeScript. Objects, states and settings stay the same; nothing to do after the update

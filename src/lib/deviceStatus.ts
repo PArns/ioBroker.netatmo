@@ -1,3 +1,4 @@
+import { idName } from './ids';
 import type { NetatmoAdapter } from './types';
 
 /**
@@ -244,7 +245,7 @@ export async function updateDeviceStatus(
         }
         const val = def.get(aModule);
         if (val !== undefined) {
-            await writeState(adapter, `${infoPath}.${key}`, def, val);
+            await writeState(adapter, `${infoPath}.${idName(key)}`, def, val);
         }
     }
 }
@@ -271,7 +272,7 @@ export async function updateRecord(
         const old = state ? (state.val as number) : undefined;
         if (!state || (kind === 'min' ? old! > value : old! < value)) {
             await adapter.setStateAsync(id, { val: value, ack: true });
-            await adapter.setStateAsync(`${id}Date`, { val: new Date().toString(), ack: true });
+            await adapter.setStateAsync(`${id}Date`, { val: Date.now(), ack: true });
         }
     } catch (err) {
         adapter.log.debug(`Cannot update ${id}: ${err.message}`);

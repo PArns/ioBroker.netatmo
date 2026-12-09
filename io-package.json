@@ -360,6 +360,60 @@
           "uk": "Деталі",
           "zh-cn": "详情"
         }
+      },
+      {
+        "condition": {
+          "operand": "and",
+          "rules": [
+            "oldVersion<5.0.0",
+            "newVersion>=5.0.0"
+          ]
+        },
+        "title": {
+          "en": "New object names",
+          "de": "Neue Objektnamen",
+          "ru": "Новые имена объектов",
+          "pt": "Novos nomes de objetos",
+          "nl": "Nieuwe objectnamen",
+          "fr": "Nouveaux noms d'objets",
+          "it": "Nuovi nomi degli oggetti",
+          "es": "Nuevos nombres de objetos",
+          "pl": "Nowe nazwy obiektów",
+          "uk": "Нові імена об'єктів",
+          "zh-cn": "新的对象名称"
+        },
+        "text": {
+          "en": "Version 5 renames the objects to a uniform scheme (e.g. LastUpdate → lastUpdate, incoming_call → incomingCall) and stores all times as timestamps. The adapter moves the objects automatically at the first start, including the last value and the history settings. Scripts, vis views and aliases that use netatmo objects must be adjusted. The README lists all new names.",
+          "de": "Version 5 benennt die Objekte einheitlich um (z. B. LastUpdate → lastUpdate, incoming_call → incomingCall) und speichert alle Zeiten als Zeitstempel. Der Adapter zieht die Objekte beim ersten Start automatisch um, inklusive letztem Wert und History-Einstellungen. Skripte, vis-Ansichten und Aliase, die netatmo-Objekte nutzen, müssen angepasst werden. Die README listet alle neuen Namen.",
+          "ru": "Версия 5 переименовывает объекты по единой схеме (например, LastUpdate → lastUpdate, incoming_call → incomingCall) и сохраняет все времена как метки времени. Адаптер автоматически переносит объекты при первом запуске, включая последнее значение и настройки истории. Скрипты, представления vis и алиасы, использующие объекты netatmo, нужно изменить. В README перечислены все новые имена.",
+          "pt": "A versão 5 renomeia os objetos num esquema uniforme (p. ex. LastUpdate → lastUpdate, incoming_call → incomingCall) e guarda todas as horas como timestamps. O adaptador move os objetos automaticamente no primeiro arranque, incluindo o último valor e as configurações de histórico. Scripts, vistas vis e aliases que usam objetos netatmo devem ser ajustados. O README lista todos os novos nomes.",
+          "nl": "Versie 5 geeft de objecten een uniforme naam (bijv. LastUpdate → lastUpdate, incoming_call → incomingCall) en slaat alle tijden op als tijdstempel. De adapter verplaatst de objecten automatisch bij de eerste start, inclusief de laatste waarde en de history-instellingen. Scripts, vis-weergaven en aliassen die netatmo-objecten gebruiken, moeten worden aangepast. De README bevat alle nieuwe namen.",
+          "fr": "La version 5 renomme les objets selon un schéma uniforme (p. ex. LastUpdate → lastUpdate, incoming_call → incomingCall) et enregistre toutes les heures comme horodatages. L'adaptateur déplace les objets automatiquement au premier démarrage, avec la dernière valeur et les réglages d'historique. Les scripts, vues vis et alias qui utilisent des objets netatmo doivent être adaptés. Le README liste tous les nouveaux noms.",
+          "it": "La versione 5 rinomina gli oggetti con uno schema uniforme (ad es. LastUpdate → lastUpdate, incoming_call → incomingCall) e salva tutti gli orari come timestamp. L'adattatore sposta gli oggetti automaticamente al primo avvio, compresi l'ultimo valore e le impostazioni della cronologia. Script, viste vis e alias che usano oggetti netatmo devono essere adattati. Il README elenca tutti i nuovi nomi.",
+          "es": "La versión 5 renombra los objetos con un esquema uniforme (p. ej. LastUpdate → lastUpdate, incoming_call → incomingCall) y guarda todas las horas como marcas de tiempo. El adaptador mueve los objetos automáticamente en el primer inicio, incluido el último valor y los ajustes de historial. Los scripts, vistas vis y alias que usan objetos netatmo deben adaptarse. El README lista todos los nombres nuevos.",
+          "pl": "Wersja 5 zmienia nazwy obiektów na jednolity schemat (np. LastUpdate → lastUpdate, incoming_call → incomingCall) i zapisuje wszystkie czasy jako znaczniki czasu. Adapter automatycznie przenosi obiekty przy pierwszym uruchomieniu, wraz z ostatnią wartością i ustawieniami historii. Skrypty, widoki vis i aliasy używające obiektów netatmo trzeba dostosować. README zawiera wszystkie nowe nazwy.",
+          "uk": "Версія 5 перейменовує об'єкти за єдиною схемою (напр. LastUpdate → lastUpdate, incoming_call → incomingCall) і зберігає всі часи як мітки часу. Адаптер автоматично переносить об'єкти під час першого запуску разом з останнім значенням і налаштуваннями історії. Скрипти, подання vis і аліаси, що використовують об'єкти netatmo, потрібно змінити. У README наведено всі нові імена.",
+          "zh-cn": "版本 5 将对象统一重命名（例如 LastUpdate → lastUpdate，incoming_call → incomingCall），并将所有时间保存为时间戳。适配器在首次启动时会自动迁移对象，包括最后的值和历史设置。使用 netatmo 对象的脚本、vis 视图和别名必须调整。README 列出了所有新名称。"
+        },
+        "level": "warn",
+        "link": "https://github.com/PArns/ioBroker.netatmo#update-to-version-5-new-object-names",
+        "linkText": {
+          "en": "New names",
+          "de": "Neue Namen",
+          "ru": "Новые имена",
+          "pt": "Novos nomes",
+          "nl": "Nieuwe namen",
+          "fr": "Nouveaux noms",
+          "it": "Nuovi nomi",
+          "es": "Nombres nuevos",
+          "pl": "Nowe nazwy",
+          "uk": "Нові імена",
+          "zh-cn": "新名称"
+        },
+        "buttons": [
+          "agree",
+          "cancel"
+        ]
       }
     ],
     "licenseInformation": {

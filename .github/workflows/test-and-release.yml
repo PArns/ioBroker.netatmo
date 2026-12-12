@@ -47,15 +47,16 @@ jobs:
       fail-fast: false
       matrix:
         node-version: [22.x, 24.x, 26.x]
-        # macOS runners are scarce and often queued for a long time, a cancelled macOS job skips the
-        # deploy. The adapter has no native dependencies: macOS runs with one Node.js version on
-        # branches and pull requests, not for release tags (the same commit was tested on its branch).
-        os: ${{ startsWith(github.ref, 'refs/tags/') && fromJSON('["ubuntu-latest","windows-latest"]') || fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') }}
+        os: [ubuntu-latest, windows-latest, macos-latest]
         exclude:
+          # macOS runs with one Node.js version only (no native dependencies)
           - os: macos-latest
             node-version: 22.x
           - os: macos-latest
             node-version: 26.x
+          # macOS runners are scarce and often queued for a long time, a cancelled macOS job skips the
+          # deploy: no macOS job for release tags (the same commit was tested on its branch)
+          - os: ${{ startsWith(github.ref, 'refs/tags/') && 'macos-latest' || 'none' }}
 
     steps:
       - uses: ioBroker/testing-action-adapter@v1

@@ -40,7 +40,7 @@ export class NetatmoCoach {
                     }
                     this.api.reportResult('Health Coach', null);
                     this.adapter.log.debug(`Get Coach data: ${JSON.stringify(data)}`);
-                    await this.adapter.extendOrSetObjectNotExistsAsync('AirQuality', {
+                    await this.adapter.extendOrSetObjectNotExistsAsync('airQuality', {
                         type: 'folder',
                         common: {
                             name: 'Air quality devices',
@@ -48,7 +48,7 @@ export class NetatmoCoach {
                         native: {},
                     });
                     for (const aDevice of data) {
-                        await this.handleDevice(aDevice, 'AirQuality');
+                        await this.handleDevice(aDevice, 'airQuality');
                     }
                 },
                 err => !this.finalized && this.api.reportResult('Health Coach', err),
@@ -110,7 +110,7 @@ export class NetatmoCoach {
                 +aModule.dashboard_data.Humidity,
             );
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Temperature.DewPoint`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperature.dewPoint`, {
                 type: 'state',
                 common: {
                     name: 'Dew point temperature',
@@ -122,7 +122,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Humidity.AbsoluteHumidity`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.humidity.absoluteHumidity`, {
                 type: 'state',
                 common: {
                     name: 'Absolute humidity in gram per kilogram air',
@@ -134,11 +134,11 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.Temperature.DewPoint`, {
+            await this.adapter.setStateAsync(`${aParent}.temperature.dewPoint`, {
                 val: parseFloat(point.dp.toFixed(1)),
                 ack: true,
             });
-            await this.adapter.setStateAsync(`${aParent}.Humidity.AbsoluteHumidity`, {
+            await this.adapter.setStateAsync(`${aParent}.humidity.absoluteHumidity`, {
                 val: parseFloat(point.x.toFixed(3)),
                 ack: true,
             });
@@ -150,7 +150,7 @@ export class NetatmoCoach {
                 common: {
                     name: '_id',
                     type: 'string',
-                    role: 'info.address',
+                    role: 'info.mac',
                     read: true,
                     write: false,
                 },
@@ -163,18 +163,18 @@ export class NetatmoCoach {
             this.adapter.reportUploadTime && this.adapter.reportUploadTime('coach', aModule.last_status_store);
             const theDate = new Date(aModule.last_status_store * 1000);
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.LastUpdate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.lastUpdate`, {
                 type: 'state',
                 common: {
                     name: 'Last update',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.LastUpdate`, { val: theDate.toString(), ack: true });
+            await this.adapter.setStateAsync(`${aParent}.lastUpdate`, { val: theDate.getTime(), ack: true });
         }
 
         if (aModule.place && aModule.place.city) {
@@ -199,52 +199,52 @@ export class NetatmoCoach {
         if (aModule.date_setup) {
             const theDate4 = new Date(aModule.date_setup * 1000);
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.date_setup`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.setupDate`, {
                 type: 'state',
                 common: {
                     name: 'date setup',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.date_setup`, { val: theDate4.toString(), ack: true });
+            await this.adapter.setStateAsync(`${aParent}.setupDate`, { val: theDate4.getTime(), ack: true });
         }
 
         if (aModule.last_setup) {
             const theDate3 = new Date(aModule.last_setup * 1000);
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.last_setup`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.lastSetup`, {
                 type: 'state',
                 common: {
                     name: 'Last setup',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.last_setup`, { val: theDate3.toString(), ack: true });
+            await this.adapter.setStateAsync(`${aParent}.lastSetup`, { val: theDate3.getTime(), ack: true });
         }
 
         if (aModule.last_upgrade) {
             const theDate2 = new Date(aModule.last_upgrade * 1000);
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Last_fw_Upgrade`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.lastFirmwareUpgrade`, {
                 type: 'state',
                 common: {
                     name: 'Last firmware upgrade',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.Last_fw_Upgrade`, { val: theDate2.toString(), ack: true });
+            await this.adapter.setStateAsync(`${aParent}.lastFirmwareUpgrade`, { val: theDate2.getTime(), ack: true });
         }
 
         await this.handleInfo(aModule, aParent);
@@ -299,13 +299,13 @@ export class NetatmoCoach {
         if (typeof aModule.wifi_status === 'number') {
             await deviceStatus.writeState(
                 this.adapter,
-                `${infoPath}.wifi_strength`,
+                `${infoPath}.wifiStrength`,
                 { name: 'WiFi signal strength (lower is better)', type: 'number', role: 'value' },
                 aModule.wifi_status,
             );
             await deviceStatus.writeState(
                 this.adapter,
-                `${infoPath}.wifi_status`,
+                `${infoPath}.wifiStatus`,
                 { name: 'WiFi status (good, average, bad)', type: 'string', role: 'text' },
                 this.signalText(aModule.wifi_status),
             );
@@ -326,7 +326,7 @@ export class NetatmoCoach {
     }
 
     private async handleTemperature(aModule: StationDevice, aParent: string): Promise<void> {
-        aParent += '.Temperature';
+        aParent += '.temperature';
         if (!aModule.dashboard_data) {
             return;
         }
@@ -339,7 +339,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Temperature`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperature`, {
                 type: 'state',
                 common: {
                     name: 'Temperature',
@@ -351,12 +351,12 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.Temperature`, {
+            await this.adapter.setStateAsync(`${aParent}.temperature`, {
                 val: aModule.dashboard_data.Temperature,
                 ack: true,
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMin`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureAbsoluteMin`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature minimum',
@@ -368,7 +368,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMax`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureAbsoluteMax`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature maximum',
@@ -380,22 +380,22 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMinDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureAbsoluteMinDate`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature minimum date',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureAbsoluteMaxDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureAbsoluteMaxDate`, {
                 type: 'state',
                 common: {
                     name: 'Absolute temperature maximum date',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
@@ -404,21 +404,21 @@ export class NetatmoCoach {
 
             await deviceStatus.updateRecord(
                 this.adapter,
-                `${aParent}.TemperatureAbsoluteMin`,
+                `${aParent}.temperatureAbsoluteMin`,
                 aModule.dashboard_data.Temperature,
                 'min',
             );
 
             await deviceStatus.updateRecord(
                 this.adapter,
-                `${aParent}.TemperatureAbsoluteMax`,
+                `${aParent}.temperatureAbsoluteMax`,
                 aModule.dashboard_data.Temperature,
                 'max',
             );
         }
 
         if (aModule.dashboard_data.min_temp !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMin`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureMin`, {
                 type: 'state',
                 common: {
                     name: 'Temperature minimum',
@@ -430,32 +430,32 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.TemperatureMin`, {
+            await this.adapter.setStateAsync(`${aParent}.temperatureMin`, {
                 val: aModule.dashboard_data.min_temp,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.date_min_temp !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMinDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureMinDate`, {
                 type: 'state',
                 common: {
                     name: 'Temperature minimum date',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.TemperatureMinDate`, {
-                val: new Date(aModule.dashboard_data.date_min_temp * 1000).toString(),
+            await this.adapter.setStateAsync(`${aParent}.temperatureMinDate`, {
+                val: aModule.dashboard_data.date_min_temp * 1000,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.max_temp !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMax`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureMax`, {
                 type: 'state',
                 common: {
                     name: 'Temperature maximum',
@@ -467,32 +467,32 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.TemperatureMax`, {
+            await this.adapter.setStateAsync(`${aParent}.temperatureMax`, {
                 val: aModule.dashboard_data.max_temp,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.date_max_temp !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureMaxDate`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureMaxDate`, {
                 type: 'state',
                 common: {
                     name: 'Temperature maximum date',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.TemperatureMaxDate`, {
-                val: new Date(aModule.dashboard_data.date_max_temp * 1000).toString(),
+            await this.adapter.setStateAsync(`${aParent}.temperatureMaxDate`, {
+                val: aModule.dashboard_data.date_max_temp * 1000,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.temp_trend !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.TemperatureTrend`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.temperatureTrend`, {
                 type: 'state',
                 common: {
                     name: 'Temperature trend',
@@ -503,7 +503,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.TemperatureTrend`, {
+            await this.adapter.setStateAsync(`${aParent}.temperatureTrend`, {
                 val: aModule.dashboard_data.temp_trend,
                 ack: true,
             });
@@ -511,7 +511,7 @@ export class NetatmoCoach {
     }
 
     private async handleCO2(aModule: StationDevice, aParent: string): Promise<void> {
-        aParent += '.CO2';
+        aParent += '.co2';
 
         if (!aModule.dashboard_data) {
             return;
@@ -525,23 +525,23 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.CO2`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.co2`, {
                 type: 'state',
                 common: {
                     name: 'CO2',
                     type: 'number',
-                    role: 'value',
+                    role: 'value.co2',
                     read: true,
                     write: false,
                     unit: 'ppm',
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.CO2`, { val: aModule.dashboard_data.CO2, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.co2`, { val: aModule.dashboard_data.CO2, ack: true });
         }
 
         if (aModule.co2_calibrating !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Calibrating`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.calibrating`, {
                 type: 'state',
                 common: {
                     name: 'Calibrating',
@@ -552,12 +552,12 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.Calibrating`, { val: aModule.co2_calibrating, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.calibrating`, { val: aModule.co2_calibrating, ack: true });
         }
     }
 
     private async handleHumidity(aModule: StationDevice, aParent: string): Promise<void> {
-        aParent += '.Humidity';
+        aParent += '.humidity';
 
         if (!aModule.dashboard_data) {
             return;
@@ -571,7 +571,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Humidity`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.humidity`, {
                 type: 'state',
                 common: {
                     name: 'Humidity',
@@ -583,7 +583,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.Humidity`, {
+            await this.adapter.setStateAsync(`${aParent}.humidity`, {
                 val: aModule.dashboard_data.Humidity,
                 ack: true,
             });
@@ -591,7 +591,7 @@ export class NetatmoCoach {
     }
 
     private async handleNoise(aModule: StationDevice, aParent: string): Promise<void> {
-        aParent += '.Noise';
+        aParent += '.noise';
 
         if (!aModule.dashboard_data) {
             return;
@@ -605,7 +605,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Noise`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.noise`, {
                 type: 'state',
                 common: {
                     name: 'Noise',
@@ -617,12 +617,12 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.Noise`, { val: aModule.dashboard_data.Noise, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.noise`, { val: aModule.dashboard_data.Noise, ack: true });
         }
     }
 
     private async handleHealthIdx(aModule: StationDevice, aParent: string): Promise<void> {
-        aParent += '.HealthIdx';
+        aParent += '.healthIdx';
 
         if (!aModule.dashboard_data) {
             return;
@@ -636,7 +636,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.HealthIdx`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.healthIdx`, {
                 type: 'state',
                 common: {
                     name: 'Health Index',
@@ -647,12 +647,12 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.HealthIdx`, {
+            await this.adapter.setStateAsync(`${aParent}.healthIdx`, {
                 val: aModule.dashboard_data.health_idx,
                 ack: true,
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.HealthIdxString`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.healthIdxString`, {
                 type: 'state',
                 common: {
                     name: 'Health Index (String)',
@@ -693,12 +693,12 @@ export class NetatmoCoach {
                     break;
             }
 
-            await this.adapter.setStateAsync(`${aParent}.HealthIdxString`, { val: health_status, ack: true });
+            await this.adapter.setStateAsync(`${aParent}.healthIdxString`, { val: health_status, ack: true });
         }
     }
 
     private async handlePlace(aModule: StationDevice, aParent: string): Promise<void> {
-        aParent += '.Place';
+        aParent += '.place';
 
         if (!aModule.place) {
             return;
@@ -772,7 +772,7 @@ export class NetatmoCoach {
     }
 
     private async handlePressure(aModule: StationDevice, aParent: string): Promise<void> {
-        aParent += '.Pressure';
+        aParent += '.pressure';
 
         if (!aModule.dashboard_data) {
             return;
@@ -786,7 +786,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.Pressure`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.pressure`, {
                 type: 'state',
                 common: {
                     name: 'Pressure',
@@ -798,14 +798,14 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.Pressure`, {
+            await this.adapter.setStateAsync(`${aParent}.pressure`, {
                 val: aModule.dashboard_data.Pressure,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.AbsolutePressure !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.AbsolutePressure`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.absolutePressure`, {
                 type: 'state',
                 common: {
                     name: 'Absolute pressure',
@@ -817,14 +817,14 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.AbsolutePressure`, {
+            await this.adapter.setStateAsync(`${aParent}.absolutePressure`, {
                 val: aModule.dashboard_data.AbsolutePressure,
                 ack: true,
             });
         }
 
         if (aModule.dashboard_data.pressure_trend !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.PressureTrend`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.pressureTrend`, {
                 type: 'state',
                 common: {
                     name: 'Pressure trend',
@@ -835,7 +835,7 @@ export class NetatmoCoach {
                 },
             });
 
-            await this.adapter.setStateAsync(`${aParent}.PressureTrend`, {
+            await this.adapter.setStateAsync(`${aParent}.pressureTrend`, {
                 val: aModule.dashboard_data.pressure_trend,
                 ack: true,
             });

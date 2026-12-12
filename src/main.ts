@@ -3,6 +3,7 @@
  * and Bubendorff shutters.
  */
 
+import { migrateObjects } from './lib/migration';
 import * as utils from '@iobroker/adapter-core';
 import * as fs from 'node:fs';
 
@@ -590,6 +591,12 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
     /** Start of the instance: configuration, stored tokens and login. */
     private async onReady(): Promise<void> {
         void this.setState('info.connection', { val: false, ack: true });
+
+        try {
+            await migrateObjects(this);
+        } catch (err) {
+            this.log.warn(`Cannot update the objects to version 5: ${err.message}`);
+        }
 
         let id = DEFAULT_CLIENT_ID;
         let secret = DEFAULT_CLIENT_SECRET;

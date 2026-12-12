@@ -1,3 +1,4 @@
+import { idName } from './ids';
 import type { NetatmoApi } from './netatmoLib';
 import type { Home, HomeModule, HomesData, WebhookAlert } from './netatmoTypes';
 import type { NetatmoAdapter } from './types';
@@ -130,55 +131,55 @@ export class NetatmoCOSensor {
 
         const polled = !!(options && options.polled);
         const eventDate = polled ? options.eventTime : new Date();
-        const now = eventDate.toString();
+        const now = eventDate.getTime();
         // an old event from the regular update must not show an alarm as active
         const isRecent = !polled || Date.now() - eventDate.getTime() < this.EventTime * 60 * 60 * 1000;
 
         if (data) {
-            const path = `${data.home_id.replace(/:/g, '-')}.LastEventData.`; // formatName(data.home_name) + '.LastEventData.';
+            const path = `${data.home_id.replace(/:/g, '-')}.lastEventData.`; // formatName(data.home_name) + '.lastEventData.';
             const devicePath = `${data.home_id.replace(/:/g, '-')}.${data.device_id.replace(/:/g, '-')}.`;
             if (CODetectorEvents.includes(data.event_type)) {
-                const homeLast = polled ? await this.adapter.getStateAsync(`${path}LastEvent`) : null;
-                const homeLastTs = homeLast && homeLast.val ? Date.parse(String(homeLast.val)) : NaN;
+                const homeLast = polled ? await this.adapter.getStateAsync(`${path}lastEvent`) : null;
+                const homeLastTs = polledEvents.toMs(homeLast?.val);
                 if (!polled || isNaN(homeLastTs) || homeLastTs <= eventDate.getTime()) {
-                    await this.adapter.setStateAsync(`${path}LastPushType`, { val: data.push_type, ack: true });
-                    await this.adapter.setStateAsync(`${path}LastEventType`, { val: data.event_type, ack: true });
-                    await this.adapter.setStateAsync(`${path}LastEventDeviceId`, { val: data.device_id, ack: true });
-                    await this.adapter.setStateAsync(`${path}LastEventId`, { val: data.event_id, ack: true });
-                    await this.adapter.setStateAsync(`${path}LastEvent`, { val: now, ack: true });
+                    await this.adapter.setStateAsync(`${path}lastPushType`, { val: data.push_type, ack: true });
+                    await this.adapter.setStateAsync(`${path}lastEventType`, { val: data.event_type, ack: true });
+                    await this.adapter.setStateAsync(`${path}lastEventDeviceId`, { val: data.device_id, ack: true });
+                    await this.adapter.setStateAsync(`${path}lastEventId`, { val: data.event_id, ack: true });
+                    await this.adapter.setStateAsync(`${path}lastEvent`, { val: now, ack: true });
                 }
 
-                await this.adapter.setStateAsync(`${devicePath}${data.event_type}.LastEvent`, {
+                await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.lastEvent`, {
                     val: now,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${devicePath}${data.event_type}.LastEventId`, {
+                await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.lastEventId`, {
                     val: data.event_id,
                     ack: true,
                 });
 
                 if (data.event_type === 'co_detected') {
-                    await this.adapter.setStateAsync(`${devicePath}${data.event_type}.SubType`, {
+                    await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.subType`, {
                         val: CODetectorSubtypes[data.sub_type ?? -1] ?? null,
                         ack: true,
                     });
                 } else if (data.event_type === 'wifi_status') {
-                    await this.adapter.setStateAsync(`${devicePath}${data.event_type}.SubType`, {
+                    await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.subType`, {
                         val: WifiSubtypes[data.sub_type ?? -1] ?? null,
                         ack: true,
                     });
                 } else if (data.event_type === 'sound_test') {
-                    await this.adapter.setStateAsync(`${devicePath}${data.event_type}.SubType`, {
+                    await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.subType`, {
                         val: SoundSubtypes[data.sub_type ?? -1] ?? null,
                         ack: true,
                     });
                 } else if (data.event_type === 'tampered') {
-                    await this.adapter.setStateAsync(`${devicePath}${data.event_type}.SubType`, {
+                    await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.subType`, {
                         val: TamperedSubtypes[data.sub_type ?? -1] ?? null,
                         ack: true,
                     });
                 } else if (data.event_type === 'battery_status') {
-                    await this.adapter.setStateAsync(`${devicePath}${data.event_type}.SubType`, {
+                    await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.subType`, {
                         val: BatterySubtypes[data.sub_type ?? -1] ?? null,
                         ack: true,
                     });
@@ -188,7 +189,7 @@ export class NetatmoCOSensor {
                 if ((data.sub_type || 0) > 0 && isRecent) {
                     active = true;
                 }
-                await this.adapter.setStateAsync(`${devicePath}${data.event_type}.active`, {
+                await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.active`, {
                     val: active,
                     ack: true,
                 });
@@ -218,14 +219,14 @@ export class NetatmoCOSensor {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData`, {
             type: 'channel',
             common: {
                 name: 'LastEventData',
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastPushType`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastPushType`, {
             type: 'state',
             common: {
                 name: 'LastPushType',
@@ -239,7 +240,7 @@ export class NetatmoCOSensor {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEventId`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEventId`, {
             type: 'state',
             common: {
                 name: 'LastEventId',
@@ -253,7 +254,7 @@ export class NetatmoCOSensor {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEventType`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEventType`, {
             type: 'state',
             common: {
                 name: 'LastEventTypes',
@@ -267,7 +268,7 @@ export class NetatmoCOSensor {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEventDeviceId`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEventDeviceId`, {
             type: 'state',
             common: {
                 name: 'LastEventDeviceId',
@@ -281,11 +282,11 @@ export class NetatmoCOSensor {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEvent`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEvent`, {
             type: 'state',
             common: {
                 name: 'LastEvent',
-                type: 'string',
+                type: 'number',
                 role: 'date',
                 read: true,
                 write: false,
@@ -349,19 +350,19 @@ export class NetatmoCOSensor {
         }
 
         if (aCODetector.setup_date) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.setup_date`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.setupDate`, {
                 type: 'state',
                 common: {
                     name: 'CODetector setup date',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.setup_date`, {
-                val: new Date(aCODetector.setup_date * 1000).toString(),
+            await this.adapter.setStateAsync(`${infoPath}.setupDate`, {
+                val: aCODetector.setup_date * 1000,
                 ack: true,
             });
         }
@@ -400,14 +401,14 @@ export class NetatmoCOSensor {
         }
 
         for (const e of CODetectorEvents) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${e}`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${idName(e)}`, {
                 type: 'channel',
                 common: {
                     name: e,
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${e}.LastEventId`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${idName(e)}.lastEventId`, {
                 type: 'state',
                 common: {
                     name: 'LastEventId',
@@ -422,11 +423,11 @@ export class NetatmoCOSensor {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${e}.LastEvent`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${idName(e)}.lastEvent`, {
                 type: 'state',
                 common: {
                     name: 'LastEvent',
-                    type: 'string',
+                    type: 'number',
                     role: 'date',
                     read: true,
                     write: false,
@@ -437,7 +438,7 @@ export class NetatmoCOSensor {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${e}.SubType`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${idName(e)}.subType`, {
                 type: 'state',
                 common: {
                     name: 'SubType',
@@ -452,7 +453,7 @@ export class NetatmoCOSensor {
                 },
             });
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${e}.active`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.${idName(e)}.active`, {
                 type: 'state',
                 common: {
                     name: 'active',

@@ -225,11 +225,11 @@ export class NetatmoWelcome {
         }
         this.adapter.log.debug(`new alarm (welcome) ${JSON.stringify(data)}`);
 
-        const now = new Date().toISOString();
+        const now = Date.now();
         let handledEvent = true;
 
         if (data) {
-            const path = `${data.home_id.replace(/:/g, '-')}.LastEventData.`; // formatName(data.home_name) + '.LastEventData.';
+            const path = `${data.home_id.replace(/:/g, '-')}.lastEventData.`; // formatName(data.home_name) + '.lastEventData.';
             const deviceEventPath = `${path}${data.device_id.replace(/:/g, '-')}.`;
             const devicePath = `${data.home_id.replace(/:/g, '-')}.${data.device_id.replace(/:/g, '-')}.`;
 
@@ -238,9 +238,9 @@ export class NetatmoWelcome {
                     let dataPath = '';
 
                     if (person.is_known) {
-                        dataPath = 'LastKnownPersonSeen';
+                        dataPath = 'lastKnownPersonSeen';
                     } else {
-                        dataPath = 'LastUnknownPersonSeen';
+                        dataPath = 'lastUnknownPersonSeen';
                     }
 
                     await this.adapter.setStateAsync(path + dataPath, { val: now, ack: true });
@@ -249,7 +249,7 @@ export class NetatmoWelcome {
                     if (person.is_known) {
                         for (const aPerson of this.knownPeople) {
                             if (aPerson.face && aPerson.face.id === person.face_id) {
-                                await this.adapter.setStateAsync(`${path}LastKnownPersonName`, {
+                                await this.adapter.setStateAsync(`${path}lastKnownPersonName`, {
                                     val: aPerson.pseudo,
                                     ack: true,
                                 });
@@ -260,98 +260,68 @@ export class NetatmoWelcome {
                     }
                 }
             } else if (data.event_type === 'movement') {
-                await this.adapter.setStateAsync(`${path}LastMovementDetected`, { val: now, ack: true });
+                await this.adapter.setStateAsync(`${path}lastMovementDetected`, { val: now, ack: true });
 
                 if (data.type) {
-                    await this.adapter.setStateAsync(`${path}LastMovementType`, { val: data.type, ack: true });
+                    await this.adapter.setStateAsync(`${path}lastMovementType`, { val: data.type, ack: true });
                 } else {
-                    await this.adapter.setStateAsync(`${path}LastMovementType`, { val: 'unknown', ack: true });
+                    await this.adapter.setStateAsync(`${path}lastMovementType`, { val: 'unknown', ack: true });
                 }
             } else if (data.event_type === 'human') {
                 //add events for Presence
                 //type: 1 human; 2 animal; 3 vehicle
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}camera_id`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 1, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_id`, { val: data.snapshot_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_key`, {
-                    val: data.snapshot_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
                     val: data.snapshot_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_id`, { val: data.vignette_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_key`, {
-                    val: data.vignette_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
                     val: data.vignette_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}event_id`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subevent_id`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (data.event_type === 'animal') {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}camera_id`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 2, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_id`, { val: data.snapshot_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_key`, {
-                    val: data.snapshot_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
                     val: data.snapshot_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_id`, { val: data.vignette_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_key`, {
-                    val: data.vignette_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
                     val: data.vignette_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}event_id`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subevent_id`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (data.event_type === 'vehicle') {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}camera_id`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 3, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_id`, { val: data.snapshot_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_key`, {
-                    val: data.snapshot_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
                     val: data.snapshot_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_id`, { val: data.vignette_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_key`, {
-                    val: data.vignette_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
                     val: data.vignette_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}event_id`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subevent_id`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (TAG_EVENT_TYPES[data.event_type] || data.event_type === 'home_alarm') {
                 await this.handleTagOrAlarmEvent(deviceEventPath, data, now);
@@ -363,30 +333,20 @@ export class NetatmoWelcome {
             } else if (data.snapshot_id || data.vignette_id) {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: false, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: null, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}camera_id`, { val: null, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: null, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_id`, { val: data.snapshot_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_key`, {
-                    val: data.snapshot_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshot_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
                     val: data.snapshot_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_id`, { val: data.vignette_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_key`, {
-                    val: data.vignette_key,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignette_url`, {
+                await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
                     val: data.vignette_url,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}event_id`, { val: null, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subevent_id`, { val: null, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: null, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: null, ack: true });
             } else {
                 handledEvent = false;
                 if (data.event_type === 'connection' || data.event_type === 'disconnection') {
@@ -407,20 +367,11 @@ export class NetatmoWelcome {
                 }
             }
             if (handledEvent) {
-                await this.adapter.setStateAsync(`${path}LastPushType`, { val: data.push_type, ack: true });
-                await this.adapter.setStateAsync(`${path}LastEventType`, { val: data.event_type, ack: true });
-                await this.adapter.setStateAsync(`${path}LastEventDeviceId`, { val: data.device_id, ack: true });
-                await this.adapter.setStateAsync(`${path}LastEventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${path}LastEvent`, { val: now, ack: true });
-
-                /*await adapter.setStateAsync(`${devicePath}${data.event_type}.LastEvent`, {
-                    val: now,
-                    ack: true
-                });
-                await adapter.setStateAsync(`${devicePath}${data.event_type}.LastEventId`, {
-                    val: data.event_id,
-                    ack: true
-                });*/
+                await this.adapter.setStateAsync(`${path}lastPushType`, { val: data.push_type, ack: true });
+                await this.adapter.setStateAsync(`${path}lastEventType`, { val: data.event_type, ack: true });
+                await this.adapter.setStateAsync(`${path}lastEventDeviceId`, { val: data.device_id, ack: true });
+                await this.adapter.setStateAsync(`${path}lastEventId`, { val: data.event_id, ack: true });
+                await this.adapter.setStateAsync(`${path}lastEvent`, { val: now, ack: true });
             }
         }
     }
@@ -436,13 +387,13 @@ export class NetatmoWelcome {
         if (!homeId || !personId) {
             return;
         }
-        const personPath = `${homeId.replace(/:/g, '-')}.Persons.Known.${personId}`;
+        const personPath = `${homeId.replace(/:/g, '-')}.persons.known.${personId}`;
         // only persons already created by the regular update, no objects from webhook data
         if (!(await this.adapter.getObjectAsync(`${personPath}.atHome`))) {
             return;
         }
         await this.adapter.setStateAsync(`${personPath}.atHome`, { val: true, ack: true });
-        await this.adapter.setStateAsync(`${personPath}.out_of_sight`, { val: false, ack: true });
+        await this.adapter.setStateAsync(`${personPath}.outOfSight`, { val: false, ack: true });
     }
 
     /**
@@ -452,13 +403,13 @@ export class NetatmoWelcome {
      * @param data webhook data
      * @param now ISO time of the event
      */
-    private async handleTagOrAlarmEvent(deviceEventPath: string, data: WebhookAlert, now: string): Promise<void> {
+    private async handleTagOrAlarmEvent(deviceEventPath: string, data: WebhookAlert, now: number): Promise<void> {
         const isAlarm = data.event_type === 'home_alarm';
         const snapshotUrl = (data.snapshot && data.snapshot.url) || data.snapshot_url || null;
 
         await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
         await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-        await this.adapter.setStateAsync(`${deviceEventPath}camera_id`, {
+        await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
             val: data.camera_id || data.device_id,
             ack: true,
         });
@@ -468,25 +419,25 @@ export class NetatmoWelcome {
         });
         await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
         await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message || null, ack: true });
-        await this.adapter.setStateAsync(`${deviceEventPath}snapshot_url`, { val: snapshotUrl, ack: true });
-        await this.adapter.setStateAsync(`${deviceEventPath}event_id`, { val: data.event_id || null, ack: true });
+        await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, { val: snapshotUrl, ack: true });
+        await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id || null, ack: true });
 
         await deviceStatus.writeState(
             this.adapter,
-            `${deviceEventPath}module_id`,
+            `${deviceEventPath}moduleId`,
             { name: 'module_id (tag or siren)', type: 'string', role: 'text' },
             data.module_id || null,
         );
         if (isAlarm) {
             await deviceStatus.writeState(
                 this.adapter,
-                `${deviceEventPath}sub_type`,
+                `${deviceEventPath}subType`,
                 { name: 'sub_type (siren)', type: 'number', role: 'value' },
                 typeof data.sub_type === 'number' ? data.sub_type : null,
             );
             await deviceStatus.writeState(
                 this.adapter,
-                `${deviceEventPath}sub_type_text`,
+                `${deviceEventPath}subTypeText`,
                 { name: 'sub_type as text (siren)', type: 'string', role: 'text' },
                 SirenSoundingSubtypes[data.sub_type ?? -1] || null,
             );
@@ -514,11 +465,11 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastMovementDetected`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastMovementDetected`, {
             type: 'state',
             common: {
                 name: 'LastMovementDetected',
-                type: 'string',
+                type: 'number',
                 role: 'date',
                 read: true,
                 write: false,
@@ -528,11 +479,11 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastKnownPersonSeen`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastKnownPersonSeen`, {
             type: 'state',
             common: {
                 name: 'LastKnownPersonSeen',
-                type: 'string',
+                type: 'number',
                 role: 'date',
                 read: true,
                 write: false,
@@ -542,7 +493,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastMovementType`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastMovementType`, {
             type: 'state',
             common: {
                 name: 'LastMovementType',
@@ -556,7 +507,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEventType`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEventType`, {
             type: 'state',
             common: {
                 name: 'LastEventTypes',
@@ -570,7 +521,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEventDeviceId`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEventDeviceId`, {
             type: 'state',
             common: {
                 name: 'LastEventDeviceId',
@@ -584,7 +535,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastPushType`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastPushType`, {
             type: 'state',
             common: {
                 name: 'LastPushType',
@@ -598,7 +549,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEventId`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEventId`, {
             type: 'state',
             common: {
                 name: 'LastEventId',
@@ -612,11 +563,11 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastEvent`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastEvent`, {
             type: 'state',
             common: {
                 name: 'LastEvent',
-                type: 'string',
+                type: 'number',
                 role: 'date',
                 read: true,
                 write: false,
@@ -626,7 +577,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastKnownPersonName`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastKnownPersonName`, {
             type: 'state',
             common: {
                 name: 'LastKnownPersonName',
@@ -640,11 +591,11 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData.LastUnknownPersonSeen`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData.lastUnknownPersonSeen`, {
             type: 'state',
             common: {
                 name: 'LastUnknownPersonSeen',
-                type: 'string',
+                type: 'number',
                 role: 'date',
                 read: true,
                 write: false,
@@ -654,7 +605,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.LastEventData`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${homeId}.lastEventData`, {
             type: 'channel',
             common: {
                 name: 'LastEventData',
@@ -694,7 +645,7 @@ export class NetatmoWelcome {
             }
 
             if (latestEvent) {
-                await this.adapter.setStateAsync(`${homeId}.LastEventData.LastEventId`, {
+                await this.adapter.setStateAsync(`${homeId}.lastEventData.lastEventId`, {
                     val: latestEvent.id,
                     ack: true,
                 });
@@ -815,7 +766,7 @@ export class NetatmoWelcome {
         }
 
         if (aCamera.sd_status) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.sd_status`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.sdStatus`, {
                 type: 'state',
                 common: {
                     name: 'SD card State (on/off)',
@@ -826,14 +777,14 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.sd_status`, {
+            await this.adapter.setStateAsync(`${infoPath}.sdStatus`, {
                 val: SDSubtypes[aCamera.sd_status],
                 ack: true,
             });
         }
 
         if (aCamera.alim_status) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.alim_status`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${infoPath}.alimStatus`, {
                 type: 'state',
                 common: {
                     name: 'Power Supply State (on/off)',
@@ -844,7 +795,7 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.alim_status`, {
+            await this.adapter.setStateAsync(`${infoPath}.alimStatus`, {
                 val: AlimentationSubtypes[aCamera.alim_status],
                 ack: true,
             });
@@ -900,7 +851,7 @@ export class NetatmoWelcome {
             });
         }
 
-        const deviceEventPath = `${aParent}.LastEventData.${aCamera.id.replace(/:/g, '-')}.`;
+        const deviceEventPath = `${aParent}.lastEventData.${aCamera.id.replace(/:/g, '-')}.`;
 
         // create sub-states for Doorbell
         await this.adapter.extendOrSetObjectNotExistsAsync(
@@ -933,7 +884,7 @@ export class NetatmoWelcome {
             type: 'state',
             common: {
                 name: 'time',
-                type: 'string',
+                type: 'number',
                 role: 'date',
                 read: true,
                 write: false,
@@ -943,7 +894,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}camera_id`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}cameraId`, {
             type: 'state',
             common: {
                 name: 'camera_id',
@@ -999,35 +950,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}snapshot_id`, {
-            type: 'state',
-            common: {
-                name: 'snapshot_id',
-                type: 'string',
-                role: 'text',
-                read: true,
-                write: false,
-            },
-            native: {
-                id: aHome.id,
-            },
-        });
-
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}snapshot_key`, {
-            type: 'state',
-            common: {
-                name: 'snapshot_key',
-                type: 'string',
-                role: 'text',
-                read: true,
-                write: false,
-            },
-            native: {
-                id: aHome.id,
-            },
-        });
-
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}snapshot_url`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}snapshotUrl`, {
             type: 'state',
             common: {
                 name: 'snapshot_url',
@@ -1041,40 +964,12 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}vignette_id`, {
-            type: 'state',
-            common: {
-                name: 'vignette_id',
-                type: 'string',
-                role: 'text',
-                read: true,
-                write: false,
-            },
-            native: {
-                id: aHome.id,
-            },
-        });
-
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}vignette_key`, {
-            type: 'state',
-            common: {
-                name: 'vignette_key',
-                type: 'string',
-                role: 'text',
-                read: true,
-                write: false,
-            },
-            native: {
-                id: aHome.id,
-            },
-        });
-
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}vignette_url`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}vignetteUrl`, {
             type: 'state',
             common: {
                 name: 'vignette_url',
                 type: 'string',
-                role: 'url',
+                role: 'url.cam',
                 read: true,
                 write: false,
             },
@@ -1083,7 +978,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}event_id`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}eventId`, {
             type: 'state',
             common: {
                 name: 'event_id',
@@ -1097,7 +992,7 @@ export class NetatmoWelcome {
             },
         });
 
-        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}subevent_id`, {
+        await this.adapter.extendOrSetObjectNotExistsAsync(`${deviceEventPath}subeventId`, {
             type: 'state',
             common: {
                 name: 'subevent_id',
@@ -1188,7 +1083,7 @@ export class NetatmoWelcome {
             `handlePerson: ${personId} ${aPerson.pseudo} ${aPerson.last_seen} ${personDate} ${cleanupDate}`,
         );
         if (bKnown || personDate > cleanupDate) {
-            let fullPath = `${aParent}.Persons`;
+            let fullPath = `${aParent}.persons`;
 
             await this.adapter.extendOrSetObjectNotExistsAsync(fullPath, {
                 type: 'folder',
@@ -1198,10 +1093,10 @@ export class NetatmoWelcome {
             });
 
             if (bKnown) {
-                fullPath += '.Known';
+                fullPath += '.known';
                 this.knownPeople.push(aPerson);
             } else {
-                fullPath += '.Unknown';
+                fullPath += '.unknown';
             }
 
             await this.adapter.extendOrSetObjectNotExistsAsync(fullPath, {
@@ -1252,7 +1147,7 @@ export class NetatmoWelcome {
             }
 
             if (aPerson.out_of_sight !== undefined) {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.out_of_sight`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.outOfSight`, {
                     type: 'state',
                     common: {
                         name: 'Person out of sight (true/false)',
@@ -1262,7 +1157,7 @@ export class NetatmoWelcome {
                         write: false,
                     },
                 });
-                await this.adapter.setStateAsync(`${fullPath}.out_of_sight`, { val: aPerson.out_of_sight, ack: true });
+                await this.adapter.setStateAsync(`${fullPath}.outOfSight`, { val: aPerson.out_of_sight, ack: true });
 
                 await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.atHome`, {
                     type: 'state',
@@ -1278,7 +1173,7 @@ export class NetatmoWelcome {
             }
 
             if (aPerson.last_seen) {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.last_seen`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.lastSeen`, {
                     type: 'state',
                     common: {
                         name: 'Last seen',
@@ -1289,7 +1184,7 @@ export class NetatmoWelcome {
                     },
                 });
 
-                await this.adapter.setStateAsync(`${fullPath}.last_seen`, {
+                await this.adapter.setStateAsync(`${fullPath}.lastSeen`, {
                     val: aPerson.last_seen * 1000,
                     ack: true,
                 });
@@ -1304,38 +1199,10 @@ export class NetatmoWelcome {
     private async handleFace(aFace: NonNullable<HomePerson['face']>, aParent: string): Promise<void> {
         const fullPath = aParent;
 
-        if (aFace.id) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.face_id`, {
-                type: 'state',
-                common: {
-                    name: 'Face ID',
-                    type: 'string',
-                    role: 'text',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.face_id`, { val: aFace.id, ack: true });
-        }
-
-        if (aFace.key) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.face_key`, {
-                type: 'state',
-                common: {
-                    name: 'Face Key',
-                    type: 'string',
-                    role: 'text',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.face_key`, { val: aFace.key, ack: true });
-        }
-
         if (aFace.id && aFace.key) {
             const imageUrl = `https://api.netatmo.com/api/getcamerapicture?image_id=${aFace.id}&key=${aFace.key}`;
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.face_url`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.faceUrl`, {
                 type: 'state',
                 common: {
                     name: 'Face Url',
@@ -1346,24 +1213,10 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${fullPath}.face_url`, {
+            await this.adapter.setStateAsync(`${fullPath}.faceUrl`, {
                 val: imageUrl,
                 ack: true,
             });
-        }
-
-        if (aFace.version) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.face_version`, {
-                type: 'state',
-                common: {
-                    name: 'Version',
-                    type: 'number',
-                    role: 'value',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.face_version`, { val: aFace.version, ack: true });
         }
     }
 
@@ -1372,7 +1225,7 @@ export class NetatmoWelcome {
         const eventDate = aEvent.time ? aEvent.time * 1000 : cleanupDate;
 
         if (cleanupDate < eventDate) {
-            let fullPath = `${aParent}.Events`;
+            let fullPath = `${aParent}.events`;
             let camera: HomeModule | null = null;
 
             await this.adapter.extendOrSetObjectNotExistsAsync(fullPath, {
@@ -1390,7 +1243,7 @@ export class NetatmoWelcome {
                     name: aEvent.id,
                 },
                 native: {
-                    id: `Events.${aEvent.id}`,
+                    id: `events.${aEvent.id}`,
                 },
             });
 
@@ -1468,7 +1321,7 @@ export class NetatmoWelcome {
             }
 
             if (aEvent.person_id) {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.person_id`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.personId`, {
                     type: 'state',
                     common: {
                         name: 'Person ID',
@@ -1478,13 +1331,13 @@ export class NetatmoWelcome {
                         write: false,
                     },
                 });
-                await this.adapter.setStateAsync(`${fullPath}.person_id`, { val: aEvent.person_id, ack: true });
+                await this.adapter.setStateAsync(`${fullPath}.personId`, { val: aEvent.person_id, ack: true });
             }
 
             // the current API sends the camera as module_id, older answers as camera_id (#178)
             const eventCameraId = aEvent.camera_id || aEvent.module_id;
             if (eventCameraId) {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.camera_id`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.cameraId`, {
                     type: 'state',
                     common: {
                         name: 'Camera ID',
@@ -1495,13 +1348,13 @@ export class NetatmoWelcome {
                     },
                 });
 
-                await this.adapter.setStateAsync(`${fullPath}.camera_id`, { val: eventCameraId, ack: true });
+                await this.adapter.setStateAsync(`${fullPath}.cameraId`, { val: eventCameraId, ack: true });
 
                 camera = aCameraList.find(aCamera => aCamera.id === eventCameraId) || null;
             }
 
             if (aEvent.sub_type) {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.sub_type`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.subType`, {
                     type: 'state',
                     common: {
                         name: 'Sub Type',
@@ -1511,11 +1364,11 @@ export class NetatmoWelcome {
                         write: false,
                     },
                 });
-                await this.adapter.setStateAsync(`${fullPath}.sub_type`, { val: aEvent.sub_type, ack: true });
+                await this.adapter.setStateAsync(`${fullPath}.subType`, { val: aEvent.sub_type, ack: true });
             }
 
             if (aEvent.video_id) {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.video_id`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.videoId`, {
                     type: 'state',
                     common: {
                         name: 'Video ID',
@@ -1526,10 +1379,10 @@ export class NetatmoWelcome {
                     },
                 });
 
-                await this.adapter.setStateAsync(`${fullPath}.video_id`, { val: aEvent.video_id, ack: true });
+                await this.adapter.setStateAsync(`${fullPath}.videoId`, { val: aEvent.video_id, ack: true });
 
                 if (camera) {
-                    await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.video_url`, {
+                    await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.videoUrl`, {
                         type: 'state',
                         common: {
                             name: 'Video URL',
@@ -1540,7 +1393,7 @@ export class NetatmoWelcome {
                         },
                     });
 
-                    await this.adapter.setStateAsync(`${fullPath}.video_url`, {
+                    await this.adapter.setStateAsync(`${fullPath}.videoUrl`, {
                         val: `${camera.vpn_url}/vod/${aEvent.video_id}${camera.is_local ? '/index_local.m3u8' : '/index.m3u8'}`,
                         ack: true,
                     });
@@ -1548,7 +1401,7 @@ export class NetatmoWelcome {
             }
 
             if (aEvent.video_status) {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.video_status`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.videoStatus`, {
                     type: 'state',
                     common: {
                         name: 'Video Status',
@@ -1558,11 +1411,11 @@ export class NetatmoWelcome {
                         write: false,
                     },
                 });
-                await this.adapter.setStateAsync(`${fullPath}.video_status`, { val: aEvent.video_status, ack: true });
+                await this.adapter.setStateAsync(`${fullPath}.videoStatus`, { val: aEvent.video_status, ack: true });
             }
 
             if (aEvent.is_arrival !== undefined && aEvent.is_arrival !== '') {
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.is_arrival`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.isArrival`, {
                     type: 'state',
                     common: {
                         name: 'Is Arrival',
@@ -1573,7 +1426,7 @@ export class NetatmoWelcome {
                     },
                 });
 
-                await this.adapter.setStateAsync(`${fullPath}.is_arrival`, { val: aEvent.is_arrival, ack: true });
+                await this.adapter.setStateAsync(`${fullPath}.isArrival`, { val: aEvent.is_arrival, ack: true });
             }
 
             if (aEvent.snapshot) {
@@ -1587,7 +1440,7 @@ export class NetatmoWelcome {
             //add event history for Presence with subevent tree
             if (aEvent.type === 'outdoor') {
                 let counter = 0;
-                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.Presence.eventcount`, {
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.presence.eventcount`, {
                     type: 'state',
                     common: {
                         name: 'eventcount',
@@ -1607,13 +1460,13 @@ export class NetatmoWelcome {
                         const subSnapshot = EventList.snapshot || {};
                         const subVignette = EventList.vignette || {};
                         counter++;
-                        await this.adapter.setStateAsync(`${fullPath}.Presence.eventcount`, {
+                        await this.adapter.setStateAsync(`${fullPath}.presence.eventcount`, {
                             val: counter,
                             ack: true,
                         });
 
                         await this.adapter.extendOrSetObjectNotExistsAsync(
-                            `${fullPath}.Presence.event-${counter}.message`,
+                            `${fullPath}.presence.event-${counter}.message`,
                             {
                                 type: 'state',
                                 common: {
@@ -1625,13 +1478,13 @@ export class NetatmoWelcome {
                                 },
                             },
                         );
-                        await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.message`, {
+                        await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.message`, {
                             val: EventList.message,
                             ack: true,
                         });
 
                         await this.adapter.extendOrSetObjectNotExistsAsync(
-                            `${fullPath}.Presence.event-${counter}.type`,
+                            `${fullPath}.presence.event-${counter}.type`,
                             {
                                 type: 'state',
                                 common: {
@@ -1645,29 +1498,29 @@ export class NetatmoWelcome {
                         );
 
                         if (EventList.type === 'human') {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.type`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.type`, {
                                 val: 1,
                                 ack: true,
                             });
                         } else if (EventList.type === 'animal') {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.type`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.type`, {
                                 val: 2,
                                 ack: true,
                             });
                         } else if (EventList.type === 'vehicle') {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.type`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.type`, {
                                 val: 3,
                                 ack: true,
                             });
                         } else {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.type`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.type`, {
                                 val: null,
                                 ack: true,
                             });
                         }
 
                         await this.adapter.extendOrSetObjectNotExistsAsync(
-                            `${fullPath}.Presence.event-${counter}.typename`,
+                            `${fullPath}.presence.event-${counter}.typename`,
                             {
                                 type: 'state',
                                 common: {
@@ -1679,13 +1532,13 @@ export class NetatmoWelcome {
                                 },
                             },
                         );
-                        await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.typename`, {
+                        await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.typename`, {
                             val: EventList.type,
                             ack: true,
                         });
 
                         await this.adapter.extendOrSetObjectNotExistsAsync(
-                            `${fullPath}.Presence.event-${counter}.time`,
+                            `${fullPath}.presence.event-${counter}.time`,
                             {
                                 type: 'state',
                                 common: {
@@ -1697,7 +1550,7 @@ export class NetatmoWelcome {
                                 },
                             },
                         );
-                        await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.time`, {
+                        await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.time`, {
                             val: (EventList.time || aEvent.time) * 1000,
                             ack: true,
                         });
@@ -1705,7 +1558,7 @@ export class NetatmoWelcome {
                         // val: (new Date(aEvent.time * 1000)),
 
                         await this.adapter.extendOrSetObjectNotExistsAsync(
-                            `${fullPath}.Presence.event-${counter}.snapshoturl`,
+                            `${fullPath}.presence.event-${counter}.snapshoturl`,
                             {
                                 type: 'state',
                                 common: {
@@ -1719,7 +1572,7 @@ export class NetatmoWelcome {
                         );
 
                         await this.adapter.extendOrSetObjectNotExistsAsync(
-                            `${fullPath}.Presence.event-${counter}.vignetteurl`,
+                            `${fullPath}.presence.event-${counter}.vignetteurl`,
                             {
                                 type: 'state',
                                 common: {
@@ -1733,23 +1586,23 @@ export class NetatmoWelcome {
                         );
 
                         if (subSnapshot.url) {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.snapshoturl`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.snapshoturl`, {
                                 val: subSnapshot.url,
                                 ack: true,
                             });
                         } else if (subSnapshot.filename && vpnUrl) {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.snapshoturl`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.snapshoturl`, {
                                 val: `${vpnUrl}/${subSnapshot.filename}`,
                                 ack: true,
                             });
                         }
                         if (subVignette.url) {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.vignetteurl`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.vignetteurl`, {
                                 val: subVignette.url,
                                 ack: true,
                             });
                         } else if (subVignette.filename && vpnUrl) {
-                            await this.adapter.setStateAsync(`${fullPath}.Presence.event-${counter}.vignetteurl`, {
+                            await this.adapter.setStateAsync(`${fullPath}.presence.event-${counter}.vignetteurl`, {
                                 val: `${vpnUrl}/${subVignette.filename}`,
                                 ack: true,
                             });
@@ -1763,34 +1616,6 @@ export class NetatmoWelcome {
     private async handleVignette(aVignette: EventPicture, aParent: string): Promise<void> {
         const fullPath = aParent;
 
-        if (aVignette.id) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.vignette_id`, {
-                type: 'state',
-                common: {
-                    name: 'Vignette ID',
-                    type: 'string',
-                    role: 'text',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.vignette_id`, { val: aVignette.id, ack: true });
-        }
-
-        if (aVignette.key) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.vignette_key`, {
-                type: 'state',
-                common: {
-                    name: 'Vignette Key',
-                    type: 'string',
-                    role: 'text',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.vignette_key`, { val: aVignette.key, ack: true });
-        }
-
         // the current API sends a direct url instead of id/key (#178)
         const vignetteUrl =
             aVignette.url ||
@@ -1800,7 +1625,7 @@ export class NetatmoWelcome {
         if (vignetteUrl) {
             const imageUrl = vignetteUrl;
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.vignette_url`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.vignetteUrl`, {
                 type: 'state',
                 common: {
                     name: 'Vignette Url',
@@ -1811,57 +1636,15 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${fullPath}.vignette_url`, {
+            await this.adapter.setStateAsync(`${fullPath}.vignetteUrl`, {
                 val: imageUrl,
                 ack: true,
             });
-        }
-
-        if (aVignette.version) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.vignette_version`, {
-                type: 'state',
-                common: {
-                    name: 'Version',
-                    type: 'number',
-                    role: 'value',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.vignette_version`, { val: aVignette.version, ack: true });
         }
     }
 
     private async handleSnapshot(aSnapshot: EventPicture, aParent: string): Promise<void> {
         const fullPath = aParent;
-
-        if (aSnapshot.id) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.snapshot_id`, {
-                type: 'state',
-                common: {
-                    name: 'Snapshot ID',
-                    type: 'string',
-                    role: 'text',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.snapshot_id`, { val: aSnapshot.id, ack: true });
-        }
-
-        if (aSnapshot.key) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.snapshot_key`, {
-                type: 'state',
-                common: {
-                    name: 'Snapshot Key',
-                    type: 'string',
-                    role: 'text',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.snapshot_key`, { val: aSnapshot.key, ack: true });
-        }
 
         // the current API sends a direct url instead of id/key (#178)
         const snapshotUrl =
@@ -1872,7 +1655,7 @@ export class NetatmoWelcome {
         if (snapshotUrl) {
             const imageUrl = snapshotUrl;
 
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.snapshot_url`, {
+            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.snapshotUrl`, {
                 type: 'state',
                 common: {
                     name: 'Snapshot Url',
@@ -1883,24 +1666,10 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${fullPath}.snapshot_url`, {
+            await this.adapter.setStateAsync(`${fullPath}.snapshotUrl`, {
                 val: imageUrl,
                 ack: true,
             });
-        }
-
-        if (aSnapshot.version) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.snapshot_version`, {
-                type: 'state',
-                common: {
-                    name: 'Version',
-                    type: 'number',
-                    role: 'value',
-                    read: true,
-                    write: false,
-                },
-            });
-            await this.adapter.setStateAsync(`${fullPath}.snapshot_version`, { val: aSnapshot.version, ack: true });
         }
     }
 
@@ -1913,7 +1682,7 @@ export class NetatmoWelcome {
         let objEvents: Record<string, ioBroker.Object>;
         try {
             objEvents = await this.adapter.getForeignObjectsAsync(
-                `${this.adapter.namespace}.${home}.Events.*`,
+                `${this.adapter.namespace}.${home}.events.*`,
                 'channel',
             );
         } catch (err) {
@@ -1956,7 +1725,7 @@ export class NetatmoWelcome {
         let objPerson: Record<string, ioBroker.Object>;
         try {
             objPerson = await this.adapter.getForeignObjectsAsync(
-                `${this.adapter.namespace}.${home}.Persons.Unknown.*`,
+                `${this.adapter.namespace}.${home}.persons.unknown.*`,
                 'channel',
             );
         } catch (err) {
@@ -1966,7 +1735,7 @@ export class NetatmoWelcome {
         const cleanupDate = new Date().getTime() - this.UnknownPersonTime * 60 * 60 * 1000;
         for (const aPersonId of Object.keys(objPerson)) {
             try {
-                const stateTime = await this.adapter.getStateAsync(`${aPersonId}.last_seen`);
+                const stateTime = await this.adapter.getStateAsync(`${aPersonId}.lastSeen`);
                 if (!stateTime) {
                     continue;
                 }

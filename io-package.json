@@ -125,6 +125,7 @@
     "mode": "daemon",
     "icon": "netatmo.png",
     "compact": true,
+    "nogit": true,
     "connectionType": "cloud",
     "dataSource": "poll",
     "tier": 2,

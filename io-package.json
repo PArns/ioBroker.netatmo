@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "5.0.0-alpha.1",
+    "version": "5.0.0-alpha.2",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "5.0.0-alpha.2": {
+        "en": "New state `info.unreachable` (role `indicator.maintenance.unreach`) next to `info.reachable`, so vis and iot detect offline devices (#323)\nFixed: the update to version 5 now also removes the old channels and folders (e.g. `Temperature`, `LastEventData`)",
+        "de": "Neuer Datenpunkt `info.unreachable` (Rolle `indicator.maintenance.unreach`) neben `info.reachable`, damit vis und iot Geräte ohne Verbindung erkennen (#323)\nBehoben: Das Update auf Version 5 entfernt jetzt auch die alten Kanäle und Ordner (z. B. `Temperature`, `LastEventData`)",
+        "ru": "Новое состояние `info.unreachable` (роль `indicator.maintenance.unreach`) рядом с `info.reachable`, чтобы vis и iot распознавали устройства без связи (#323)\nИсправлено: обновление до версии 5 теперь также удаляет старые каналы и папки (например, `Temperature`, `LastEventData`)",
+        "pt": "Novo estado `info.unreachable` (função `indicator.maintenance.unreach`) ao lado de `info.reachable`, para que vis e iot detectem dispositivos offline (#323)\nCorrigido: a atualização para a versão 5 agora também remove os canais e pastas antigos (p. ex. `Temperature`, `LastEventData`)",
+        "nl": "Nieuwe status `info.unreachable` (rol `indicator.maintenance.unreach`) naast `info.reachable`, zodat vis en iot offline apparaten herkennen (#323)\nOpgelost: de update naar versie 5 verwijdert nu ook de oude kanalen en mappen (bijv. `Temperature`, `LastEventData`)",
+        "fr": "Nouvel état `info.unreachable` (rôle `indicator.maintenance.unreach`) à côté de `info.reachable`, pour que vis et iot détectent les appareils hors ligne (#323)\nCorrigé : la mise à jour vers la version 5 supprime aussi les anciens canaux et dossiers (p. ex. `Temperature`, `LastEventData`)",
+        "it": "Nuovo stato `info.unreachable` (ruolo `indicator.maintenance.unreach`) accanto a `info.reachable`, così vis e iot riconoscono i dispositivi offline (#323)\nCorretto: l'aggiornamento alla versione 5 ora rimuove anche i vecchi canali e cartelle (ad es. `Temperature`, `LastEventData`)",
+        "es": "Nuevo estado `info.unreachable` (rol `indicator.maintenance.unreach`) junto a `info.reachable`, para que vis e iot detecten los dispositivos sin conexión (#323)\nCorregido: la actualización a la versión 5 ahora también elimina los canales y carpetas antiguos (p. ej. `Temperature`, `LastEventData`)",
+        "pl": "Nowy stan `info.unreachable` (rola `indicator.maintenance.unreach`) obok `info.reachable`, dzięki czemu vis i iot rozpoznają urządzenia offline (#323)\nNaprawiono: aktualizacja do wersji 5 usuwa teraz również stare kanały i foldery (np. `Temperature`, `LastEventData`)",
+        "uk": "Новий стан `info.unreachable` (роль `indicator.maintenance.unreach`) поруч із `info.reachable`, щоб vis та iot розпізнавали пристрої без зв'язку (#323)\nВиправлено: оновлення до версії 5 тепер також видаляє старі канали та папки (наприклад, `Temperature`, `LastEventData`)",
+        "zh-cn": "在 `info.reachable` 旁新增状态 `info.unreachable`（角色 `indicator.maintenance.unreach`），以便 vis 和 iot 识别离线设备 (#323)\n修复：升级到版本 5 时现在也会删除旧的通道和文件夹（例如 `Temperature`, `LastEventData`）"
+      },
       "5.0.0-alpha.1": {
         "en": "Maintenance: release builds no longer wait for a macOS test runner",
         "de": "Wartung: Release-Builds warten nicht mehr auf macOS",
@@ -93,19 +106,6 @@
         "pl": "Stacja pogodowa i Home Coach: wartości są pobierane około minuty po wysłaniu ich do Netatmo (wcześniej do 10 minut później), przy tej samej liczbie zapytań\ninfo.requests.limit nie jest już pokazywany jako wartość początkowa (pomarańczowy)",
         "uk": "Метеостанція та Home Coach: значення запитуються приблизно через хвилину після надсилання в Netatmo (раніше до 10 хвилин пізніше), за тієї ж кількості запитів\ninfo.requests.limit більше не показується як початкове значення (помаранчевим)",
         "zh-cn": "气象站和 Home Coach：设备将数值发送到 Netatmo 后约一分钟即获取（以前最多晚 10 分钟），请求次数不变\ninfo.requests.limit 不再显示为初始值（橙色）"
-      },
-      "4.3.1": {
-        "en": "Maintenance according to the ioBroker repository checker",
-        "de": "Wartung nach dem ioBroker-Repository-Checker",
-        "ru": "Обслуживание по результатам проверки репозитория ioBroker",
-        "pt": "Manutenção de acordo com o verificador de repositórios do ioBroker",
-        "nl": "Onderhoud volgens de ioBroker-repositorychecker",
-        "fr": "Maintenance selon le vérificateur de dépôt ioBroker",
-        "it": "Manutenzione secondo il repository checker di ioBroker",
-        "es": "Mantenimiento según el verificador de repositorios de ioBroker",
-        "pl": "Konserwacja zgodnie z repository checkerem ioBroker",
-        "uk": "Обслуговування за результатами перевірки репозиторію ioBroker",
-        "zh-cn": "根据 ioBroker 仓库检查器进行维护"
       }
     },
     "desc": {

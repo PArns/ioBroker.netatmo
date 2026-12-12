@@ -99,6 +99,7 @@ Each device has a folder `info` with the values Netatmo provides for this device
 | State | Meaning |
 |---|---|
 | `info.reachable` | `false` when the device cannot be reached, e.g. without WiFi or radio connection |
+| `info.unreachable` | the opposite of `info.reachable`: `true` when the device is offline (used by vis and the Alexa/Google integration to show the device as unavailable) |
 | `info.error` | error reported by Netatmo (cameras, doorbell, alarms, shutters), empty if ok |
 | `info.wifiStrength`, `info.rfStrength` | signal strength (lower is better) |
 | `info.wifiStatus`, `info.rfStatus` | signal as text: `good`, `average` or `bad` (weather station, Home Coach) |
@@ -239,6 +240,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@Schimi1983) New state `info.unreachable` (role `indicator.maintenance.unreach`) next to `info.reachable`, so vis and iot detect offline devices (#323)
 * (@Schimi1983) Fixed: the update to version 5 now also removes the old channels and folders (e.g. `Temperature`, `LastEventData`)
 
 ### 5.0.0-alpha.1 (2026-12-09)

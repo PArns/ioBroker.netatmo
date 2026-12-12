@@ -179,7 +179,7 @@ function logReachability(adapter: NetatmoAdapter, deviceId: string, label: strin
 }
 
 /**
- * Writes the reachability of a device and logs changes.
+ * Writes the reachability of a device (`reachable` and the inverted `unreachable`) and logs changes.
  *
  * @param adapter adapter instance
  * @param stateId full state ID relative to the namespace, e.g. "<home>.<device>.info.reachable"
@@ -199,6 +199,13 @@ export async function setReachable(
         stateId,
         { name: 'Device reachable', type: 'boolean', role: 'indicator.reachable' },
         reachable,
+    );
+    // inverted copy with the current role, used by the type detector (vis, iot)
+    await writeState(
+        adapter,
+        stateId.replace(/reachable$/, 'unreachable'),
+        { name: 'Device not reachable', type: 'boolean', role: 'indicator.maintenance.unreach' },
+        !reachable,
     );
     logReachability(adapter, deviceId, label, reachable);
 }

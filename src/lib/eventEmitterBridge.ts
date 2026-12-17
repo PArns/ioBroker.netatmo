@@ -2,6 +2,11 @@ import { EventEmitter } from 'node:events';
 import type { NetatmoApi } from './netatmoLib';
 import type { WebhookAlert } from './netatmoTypes';
 
+/** Attempts to register the webhook */
+const WEBHOOK_ATTEMPTS = 3;
+/** Pause between two attempts (ms) */
+const WEBHOOK_RETRY_DELAY = 5 * 60 * 1000;
+
 /**
  * Receives the realtime events of Netatmo (webhook via iot instance) and passes the events of the
  * registered homes to the device modules ('alert').
@@ -17,6 +22,7 @@ export class EventEmitterBridge extends EventEmitter {
     private callbackUrl: string | null = null;
     private stateId: string | null = null;
     private stateChangeHandler: ioBroker.StateChangeHandler | null = null;
+    private retryTimer: ioBroker.Timeout | undefined = undefined;
 
     /**
      * Returns the bridge of the adapter instance and creates it on first use.
@@ -86,11 +92,45 @@ export class EventEmitterBridge extends EventEmitter {
             };
             adapter.on('stateChange', this.stateChangeHandler);
 
-            api.addWebHook(result.url).then(
-                body => adapter.log.info(`Webhook added: ${JSON.stringify(body)}`),
-                err => adapter.log.error(`Error while adding webhook: ${err.message}`),
-            );
+            this.registerWebhook(result.url, 1);
         });
+    }
+
+    /**
+     * Registers the webhook at Netatmo. Netatmo answers now and then with "Service temporarily
+     * unavailable" (e.g. after a restart of the whole system), so the registration is repeated
+     * a few times. A registration from an earlier start usually stays active in the meantime.
+     *
+     * @param url callback URL of the iot instance
+     * @param attempt number of this attempt, starting with 1
+     */
+    private registerWebhook(url: string, attempt: number): void {
+        const api = this.apiInstance;
+        const adapter = this.adapter;
+        if (!api || !adapter) {
+            return;
+        }
+        api.addWebHook(url).then(
+            body => adapter.log.info(`Webhook added: ${JSON.stringify(body)}`),
+            err => {
+                if (!this.apiInstance) {
+                    return;
+                }
+                if (attempt < WEBHOOK_ATTEMPTS) {
+                    adapter.log.info(
+                        `Webhook not added (${err.message}), next attempt in ${WEBHOOK_RETRY_DELAY / 60000} min`,
+                    );
+                    this.retryTimer = adapter.setTimeout(() => {
+                        this.retryTimer = undefined;
+                        this.registerWebhook(url, attempt + 1);
+                    }, WEBHOOK_RETRY_DELAY);
+                } else {
+                    adapter.log.warn(
+                        `Error while adding webhook: ${err.message}. Realtime events may be missing until the next start of the instance.`,
+                    );
+                }
+            },
+        );
     }
 
     /**
@@ -110,6 +150,10 @@ export class EventEmitterBridge extends EventEmitter {
         // authentication) would return this destroyed instance without webhook.
         if (EventEmitterBridge.instances.get(this.namespace) === this) {
             EventEmitterBridge.instances.delete(this.namespace);
+        }
+        if (this.retryTimer && this.adapter) {
+            this.adapter.clearTimeout(this.retryTimer);
+            this.retryTimer = undefined;
         }
         if (this.stateChangeHandler && this.adapter) {
             this.adapter.removeListener('stateChange', this.stateChangeHandler);

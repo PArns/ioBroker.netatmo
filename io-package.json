@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "netatmo",
-    "version": "5.0.0",
+    "version": "5.0.1",
     "titleLang": {
       "en": "Netatmo",
       "de": "Netatmo",
@@ -16,6 +16,19 @@
       "uk": "Netatmo"
     },
     "news": {
+      "5.0.1": {
+        "en": "Webhook: if Netatmo is briefly unavailable at the start, the registration is repeated after 5 minutes instead of logging an error\nEvent pictures: a picture that is not yet available is requested once more after 30 seconds; a missing picture is no longer logged as a warning",
+        "de": "Webhook: Ist Netatmo beim Start kurz nicht erreichbar, wird die Anmeldung nach 5 Minuten wiederholt, statt einen Fehler zu melden\nEreignisbilder: Ein noch nicht verfügbares Bild wird nach 30 Sekunden erneut abgerufen; ein fehlendes Bild wird nicht mehr als Warnung protokolliert",
+        "ru": "Вебхук: если Netatmo при запуске ненадолго недоступен, регистрация повторяется через 5 минут вместо записи ошибки\nИзображения событий: ещё недоступное изображение запрашивается повторно через 30 секунд; отсутствующее изображение больше не записывается как предупреждение",
+        "pt": "Webhook: se o Netatmo estiver brevemente indisponível no arranque, o registo é repetido após 5 minutos em vez de registar um erro\nImagens de eventos: uma imagem ainda não disponível é pedida novamente após 30 segundos; uma imagem em falta já não é registada como aviso",
+        "nl": "Webhook: als Netatmo bij het starten kort niet bereikbaar is, wordt de registratie na 5 minuten herhaald in plaats van een fout te loggen\nGebeurtenisafbeeldingen: een nog niet beschikbare afbeelding wordt na 30 seconden opnieuw opgevraagd; een ontbrekende afbeelding wordt niet meer als waarschuwing gelogd",
+        "fr": "Webhook : si Netatmo est brièvement indisponible au démarrage, l'enregistrement est répété après 5 minutes au lieu de journaliser une erreur\nImages d'événements : une image pas encore disponible est redemandée après 30 secondes ; une image manquante n'est plus journalisée comme avertissement",
+        "it": "Webhook: se Netatmo non è brevemente disponibile all'avvio, la registrazione viene ripetuta dopo 5 minuti invece di registrare un errore\nImmagini degli eventi: un'immagine non ancora disponibile viene richiesta di nuovo dopo 30 secondi; un'immagine mancante non viene più registrata come avviso",
+        "es": "Webhook: si Netatmo no está disponible brevemente al inicio, el registro se repite después de 5 minutos en lugar de registrar un error\nImágenes de eventos: una imagen aún no disponible se solicita de nuevo tras 30 segundos; una imagen que falta ya no se registra como advertencia",
+        "pl": "Webhook: jeśli Netatmo jest krótko niedostępne przy starcie, rejestracja jest powtarzana po 5 minutach zamiast zapisywać błąd\nObrazy zdarzeń: jeszcze niedostępny obraz jest pobierany ponownie po 30 sekundach; brakujący obraz nie jest już zapisywany jako ostrzeżenie",
+        "uk": "Вебхук: якщо Netatmo під час запуску ненадовго недоступний, реєстрація повторюється через 5 хвилин замість запису помилки\nЗображення подій: ще недоступне зображення запитується повторно через 30 секунд; відсутнє зображення більше не записується як попередження",
+        "zh-cn": "Webhook：如果启动时 Netatmo 短暂不可用，将在 5 分钟后重新注册，而不是记录错误\n事件图片：尚不可用的图片会在 30 秒后再次请求；缺失的图片不再记录为警告"
+      },
       "5.0.0": {
         "en": "Breaking change: all object names are uniform now (e.g. LastUpdate → lastUpdate, incoming_call → incomingCall). The adapter moves the objects automatically, including the last value and the history settings. Scripts, vis and aliases must be adjusted, see README\nBreaking change: all times are timestamps (number) instead of text\nRemoved the internal Netatmo keys (snapshot_id/key, vignette_id/key, face_id/key, …_version)\nRoles: Home Coach CO2 value.co2, its device ID info.mac, picture link of the last event url.cam\nNew state `info.unreachable` (role `indicator.maintenance.unreach`) next to `info.reachable`, so vis and iot detect offline devices (#323)",
         "de": "Wichtige Änderung: Alle Objektnamen sind jetzt einheitlich (z. B. LastUpdate → lastUpdate, incoming_call → incomingCall). Der Adapter zieht die Objekte automatisch um, inklusive letztem Wert und History-Einstellungen. Skripte, vis und Aliase müssen angepasst werden, siehe README\nWichtige Änderung: Alle Zeiten sind Zeitstempel (Zahl) statt Text\nDie internen Netatmo-Schlüssel (snapshot_id/key, vignette_id/key, face_id/key, …_version) entfernt\nRollen: CO2 des Home Coach value.co2, seine Geräte-ID info.mac, Bildlink des letzten Ereignisses url.cam\nNeuer Datenpunkt `info.unreachable` (Rolle `indicator.maintenance.unreach`) neben `info.reachable`, damit vis und iot Geräte ohne Verbindung erkennen (#323)",

@@ -12,6 +12,8 @@ import type { NetatmoAdapter } from './types';
 const MAX_PICTURES = 50;
 const MAX_BYTES = 5 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT = 30000;
+// Netatmo sometimes sends the event before the picture is uploaded (seen with missed_call): try once more later
+const NOT_FOUND_RETRY_DELAY = 30000;
 
 /**
  * @param ms time in milliseconds
@@ -76,7 +78,11 @@ export class PictureStore {
         const previous = this.queues.get(key) || Promise.resolve();
         const next = previous
             .then(() => this._save(devicePath, safeName(kind), url))
-            .catch(err => this.adapter.log.warn(`Cannot store the picture of ${key}: ${err.message}`));
+            .catch(err => {
+                const text = `Cannot store the picture of ${key}: ${err.message}`;
+                // 403/404 = Netatmo has no picture for this event (expired link, camera offline); nothing the user can fix
+                /^HTTP 40[34]$/.test(err.message) ? this.adapter.log.info(text) : this.adapter.log.warn(text);
+            });
         this.queues.set(key, next);
         void next.then(() => this.queues.get(key) === next && this.queues.delete(key));
         return next;
@@ -89,7 +95,16 @@ export class PictureStore {
      */
     private async _save(devicePath: string, kind: string, url: string): Promise<void> {
         await this._ensureMeta();
-        const data = await this._download(url);
+        let data: Buffer;
+        try {
+            data = await this._download(url);
+        } catch (err) {
+            if (err.message !== 'HTTP 404') {
+                throw err;
+            }
+            await this.adapter.delay(NOT_FOUND_RETRY_DELAY);
+            data = await this._download(url);
+        }
         const ns = this.adapter.namespace;
         const folder = devicePath.split('.').map(safeName).join('/');
         const now = Date.now();

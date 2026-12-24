@@ -31,6 +31,41 @@ const TAG_EVENT_TYPES: Record<string, number> = { tag_big_move: 4, tag_small_mov
 /** Number of the home_alarm event in LastEventData.<camera>.type */
 const HOME_ALARM_TYPE = 7;
 
+/** Name of the channel with the sub-events of an outdoor event */
+const SUB_EVENTS_NAME: Record<ioBroker.Languages, string> = {
+    en: 'Sub-events',
+    de: 'Teilereignisse',
+    ru: 'Подсобытия',
+    pt: 'Subeventos',
+    nl: 'Deelgebeurtenissen',
+    fr: 'Sous-événements',
+    it: 'Sottoeventi',
+    es: 'Subeventos',
+    pl: 'Zdarzenia podrzędne',
+    uk: 'Підподії',
+    'zh-cn': '子事件',
+};
+
+/**
+ * @param n number of the sub-event
+ * @returns name of the channel of one sub-event
+ */
+function subEventName(n: number): Record<ioBroker.Languages, string> {
+    return {
+        en: `Sub-event ${n}`,
+        de: `Teilereignis ${n}`,
+        ru: `Подсобытие ${n}`,
+        pt: `Subevento ${n}`,
+        nl: `Deelgebeurtenis ${n}`,
+        fr: `Sous-événement ${n}`,
+        it: `Sottoevento ${n}`,
+        es: `Subevento ${n}`,
+        pl: `Zdarzenie podrzędne ${n}`,
+        uk: `Підподія ${n}`,
+        'zh-cn': `子事件 ${n}`,
+    };
+}
+
 /** Data of the sendTo commands setAway and setHome */
 export interface PresenceCommand {
     homeId?: string;
@@ -272,56 +307,83 @@ export class NetatmoWelcome {
                 //type: 1 human; 2 animal; 3 vehicle
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
+                    val: data.camera_id ?? data.device_id,
+                    ack: true,
+                });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 1, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message ?? null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
+                    val: data.event_id ?? null,
+                    ack: true,
+                });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, {
+                    val: data.subevent_id ?? null,
+                    ack: true,
+                });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (data.event_type === 'animal') {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
+                    val: data.camera_id ?? data.device_id,
+                    ack: true,
+                });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 2, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message ?? null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
+                    val: data.event_id ?? null,
+                    ack: true,
+                });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, {
+                    val: data.subevent_id ?? null,
+                    ack: true,
+                });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (data.event_type === 'vehicle') {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
+                    val: data.camera_id ?? data.device_id,
+                    ack: true,
+                });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 3, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message ?? null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
+                    val: data.event_id ?? null,
+                    ack: true,
+                });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, {
+                    val: data.subevent_id ?? null,
+                    ack: true,
+                });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (TAG_EVENT_TYPES[data.event_type] || data.event_type === 'home_alarm') {
                 await this.handleTagOrAlarmEvent(deviceEventPath, data, now);
@@ -338,11 +400,11 @@ export class NetatmoWelcome {
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: null, ack: true });
@@ -367,10 +429,10 @@ export class NetatmoWelcome {
                 }
             }
             if (handledEvent) {
-                await this.adapter.setStateAsync(`${path}lastPushType`, { val: data.push_type, ack: true });
+                await this.adapter.setStateAsync(`${path}lastPushType`, { val: data.push_type ?? null, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEventType`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEventDeviceId`, { val: data.device_id, ack: true });
-                await this.adapter.setStateAsync(`${path}lastEventId`, { val: data.event_id, ack: true });
+                await this.adapter.setStateAsync(`${path}lastEventId`, { val: data.event_id ?? null, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEvent`, { val: now, ack: true });
             }
         }
@@ -420,7 +482,12 @@ export class NetatmoWelcome {
         await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
         await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message || null, ack: true });
         await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, { val: snapshotUrl, ack: true });
+        await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
+            val: data.vignette_url || null,
+            ack: true,
+        });
         await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id || null, ack: true });
+        await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id || null, ack: true });
 
         await deviceStatus.writeState(
             this.adapter,
@@ -720,7 +787,9 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.monitoring`, { val: aCamera.monitoring, ack: true });
+            await this.adapter.setDeviceValue(`${infoPath}.monitoring`, aCamera.monitoring);
+        } else {
+            await this.adapter.handleMissingDeviceValue(`${infoPath}.monitoring`);
         }
 
         if (aCamera.status) {
@@ -741,7 +810,9 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.status`, { val: aCamera.status, ack: true });
+            await this.adapter.setDeviceValue(`${infoPath}.status`, aCamera.status);
+        } else {
+            await this.adapter.handleMissingDeviceValue(`${infoPath}.status`);
         }
 
         if (aCamera.floodlight) {
@@ -762,7 +833,9 @@ export class NetatmoWelcome {
                 },
             });
 
-            await this.adapter.setStateAsync(`${infoPath}.floodlight`, { val: aCamera.floodlight, ack: true });
+            await this.adapter.setDeviceValue(`${infoPath}.floodlight`, aCamera.floodlight);
+        } else {
+            await this.adapter.handleMissingDeviceValue(`${infoPath}.floodlight`);
         }
 
         if (aCamera.sd_status) {
@@ -1381,7 +1454,8 @@ export class NetatmoWelcome {
 
                 await this.adapter.setStateAsync(`${fullPath}.videoId`, { val: aEvent.video_id, ack: true });
 
-                if (camera) {
+                // without rights for the live stream or for an offline camera there is no address for the link
+                if (camera && camera.vpn_url) {
                     await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.videoUrl`, {
                         type: 'state',
                         common: {
@@ -1440,6 +1514,13 @@ export class NetatmoWelcome {
             //add event history for Presence with subevent tree
             if (aEvent.type === 'outdoor') {
                 let counter = 0;
+                await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.presence`, {
+                    type: 'channel',
+                    common: {
+                        name: SUB_EVENTS_NAME,
+                    },
+                    native: {},
+                });
                 await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.presence.eventcount`, {
                     type: 'state',
                     common: {
@@ -1463,6 +1544,14 @@ export class NetatmoWelcome {
                         await this.adapter.setStateAsync(`${fullPath}.presence.eventcount`, {
                             val: counter,
                             ack: true,
+                        });
+
+                        await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.presence.event-${counter}`, {
+                            type: 'channel',
+                            common: {
+                                name: subEventName(counter),
+                            },
+                            native: {},
                         });
 
                         await this.adapter.extendOrSetObjectNotExistsAsync(
@@ -1679,19 +1768,20 @@ export class NetatmoWelcome {
      * @param home object ID of the home
      */
     private async cleanUpEvents(home: string): Promise<void> {
+        const prefix = `${this.adapter.namespace}.${home}.events.`;
         let objEvents: Record<string, ioBroker.Object>;
         try {
-            objEvents = await this.adapter.getForeignObjectsAsync(
-                `${this.adapter.namespace}.${home}.events.*`,
-                'channel',
-            );
+            objEvents = await this.adapter.getForeignObjectsAsync(`${prefix}*`, 'channel');
         } catch (err) {
             this.adapter.log.error(`Cleanup: cannot read events: ${err.message}`);
             return;
         }
+        // The sub-events of outdoor cameras are channels with an own time too. They are only deleted together
+        // with their event.
+        const eventIds = Object.keys(objEvents).filter(id => !id.substring(prefix.length).includes('.'));
         const cleanupDate = new Date().getTime() - this.EventTime * 60 * 60 * 1000;
-        this.adapter.log.debug(`Cleanup: Found ${Object.keys(objEvents).length} events to cleanup`);
-        for (const aEventId of Object.keys(objEvents)) {
+        this.adapter.log.debug(`Cleanup: Found ${eventIds.length} events to cleanup`);
+        for (const aEventId of eventIds) {
             try {
                 const stateTime = await this.adapter.getStateAsync(`${aEventId}.time`);
                 if (stateTime) {
@@ -1703,6 +1793,7 @@ export class NetatmoWelcome {
                         this.adapter.log.info(`Event ${aEventId} expired, so cleanup`);
                         try {
                             await this.adapter.delObjectAsync(aEventId, { recursive: true });
+                            this.adapter.forgetObjects(aEventId);
                         } catch {
                             this.adapter.log.warn(
                                 `Could not delete object ${aEventId} during cleanup. Please remove yourself.`,
@@ -1746,6 +1837,7 @@ export class NetatmoWelcome {
                 if (cleanupDate > personDate) {
                     this.adapter.log.info(`Person ${aPersonId} expired, so cleanup`);
                     await this.adapter.delObjectAsync(aPersonId, { recursive: true });
+                    this.adapter.forgetObjects(aPersonId);
                 }
             } catch {
                 this.adapter.log.warn(`Could not delete object ${aPersonId} during cleanup. Please remove yourself.`);

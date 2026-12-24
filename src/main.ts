@@ -95,6 +95,22 @@ function isEquivalent(a: any, b: any): boolean {
 }
 
 /**
+ * Hides the access data of the OAuth messages, so they do not end up in the log.
+ *
+ * @param args values of the configuration page or of the OAuth callback
+ * @returns copy for the log
+ */
+function maskSecrets(args: Partial<AuthArgs> | null | undefined): Record<string, unknown> {
+    const masked: Record<string, unknown> = { ...args };
+    for (const key of ['client_secret', 'code', 'access_token', 'refresh_token']) {
+        if (masked[key]) {
+            masked[key] = '***';
+        }
+    }
+    return masked;
+}
+
+/**
  * Polling groups of the selected device types.
  *
  * @param config instance configuration (or the values from the configuration page)
@@ -146,6 +162,10 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
     private stopped = false;
     /** object definitions written last, see extendOrSetObjectNotExistsAsync */
     private readonly extendedObjects: Record<string, ObjectDefinition> = {};
+    /** last value Netatmo reported per switchable state */
+    private readonly deviceValues = new Map<string, ioBroker.StateValue>();
+    /** newest command per switchable state that Netatmo has not answered yet */
+    private readonly runningCommands = new Map<string, ioBroker.State>();
 
     /**
      * @param options adapter options
@@ -187,6 +207,64 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
             return options ? this.extendObjectAsync(id, obj, options) : this.extendObjectAsync(id, obj);
         }
         return undefined;
+    }
+
+    /**
+     * Forgets the definitions of a deleted object and its children, so they are created again if needed.
+     *
+     * @param id object ID with or without namespace
+     */
+    forgetObjects(id: string): void {
+        if (id.startsWith(`${this.namespace}.`)) {
+            id = id.substring(this.namespace.length + 1);
+        }
+        for (const key of Object.keys(this.extendedObjects)) {
+            if (key === id || key.startsWith(`${id}.`)) {
+                delete this.extendedObjects[key];
+            }
+        }
+    }
+
+    /**
+     * Writes the value of a switchable state as reported by Netatmo and remembers it: it is written again
+     * if a command is rejected.
+     *
+     * @param id state ID relative to the namespace
+     * @param val value from Netatmo
+     */
+    async setDeviceValue(id: string, val: ioBroker.StateValue): Promise<void> {
+        this.deviceValues.set(id, val);
+        await this.setStateAsync(id, { val, ack: true });
+    }
+
+    /**
+     * Netatmo reported no value for a switchable state, e.g. because the device is offline. A command that
+     * is still open was not carried out then and gets the last known value.
+     *
+     * @param id state ID relative to the namespace
+     */
+    async handleMissingDeviceValue(id: string): Promise<void> {
+        const state = await this.getStateAsync(id);
+        if (!state) {
+            return;
+        }
+        if (state.ack) {
+            // offline since the start: the confirmed value of the last run is the last known one
+            if (!this.deviceValues.has(id)) {
+                this.deviceValues.set(id, state.val);
+            }
+        } else if (!this.runningCommands.has(id)) {
+            await this.restoreDeviceValue(id);
+        }
+    }
+
+    /**
+     * Replaces the value of a command that was not carried out by the last value Netatmo reported.
+     *
+     * @param id state ID relative to the namespace
+     */
+    private async restoreDeviceValue(id: string): Promise<void> {
+        await this.setStateAsync(id, { val: this.deviceValues.get(id) ?? null, ack: true });
     }
 
     /**
@@ -256,11 +334,19 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
 
         switch (obj.command) {
             case 'setAway':
-                this.welcome && void this.welcome.setAway(obj.message as PresenceCommand).then(res => reply(res));
+            case 'setHome': {
+                if (!this.welcome) {
+                    const err = 'Cameras are not enabled in the instance settings or not connected yet';
+                    this.log.warn(`Cannot execute ${obj.command}: ${err}`);
+                    reply({ err, res: [] });
+                    break;
+                }
+                const data = obj.message as PresenceCommand;
+                void (obj.command === 'setAway' ? this.welcome.setAway(data) : this.welcome.setHome(data)).then(res =>
+                    reply(res),
+                );
                 break;
-            case 'setHome':
-                this.welcome && void this.welcome.setHome(obj.message as PresenceCommand).then(res => reply(res));
-                break;
+            }
             case 'deletePictures': {
                 const store = this.pictureStore || new PictureStore(this, 1);
                 Promise.all([store.clear(), this.getSystemLanguage()]).then(
@@ -295,6 +381,7 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
                 break;
             default:
                 this.log.warn(`Unknown command: ${obj.command}`);
+                reply({ error: `Unknown command: ${obj.command}` });
                 break;
         }
     }
@@ -306,7 +393,7 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
      * @param reply answer to the configuration page
      */
     private onOAuthStart(args: OAuthStartMessage, reply: (answer: Record<string, unknown>) => void): void {
-        this.log.debug(`Received OAuth start message: ${JSON.stringify(args)}`);
+        this.log.debug(`Received OAuth start message: ${JSON.stringify(maskSecrets(args))}`);
         if (!this.api) {
             reply({ error: 'The instance is starting, please try again in a few seconds.' });
             return;
@@ -325,7 +412,7 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
         }
         args.redirect_uri = `${base}oauth2_callbacks/${this.namespace}/`;
         delete args.redirect_uri_base;
-        this.log.debug(`Get OAuth start link data: ${JSON.stringify(args)}`);
+        this.log.debug(`Get OAuth start link data: ${JSON.stringify(maskSecrets(args))}`);
         const redirectData = this.api.getOAuth2AuthenticateStartLink(args);
         this.storedOAuthData[redirectData.state] = args;
 
@@ -343,10 +430,10 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
         args: AuthArgs & { error?: string },
         reply: (answer: Record<string, unknown>) => void,
     ): void {
-        this.log.debug(`OAuthRedirectReceived: ${JSON.stringify(args)}`);
+        this.log.debug(`OAuthRedirectReceived: ${JSON.stringify(maskSecrets(args))}`);
 
         if (!args.state || !args.code) {
-            this.log.warn(`Error on OAuth callback: ${JSON.stringify(args)}`);
+            this.log.warn(`Error on OAuth callback: ${JSON.stringify(maskSecrets(args))}`);
             if (args.error) {
                 reply({ error: `Netatmo error: ${args.error}. Please try again.` });
             } else {
@@ -425,34 +512,74 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
      */
     private onStateChange(id: string, state: ioBroker.State | null | undefined): void {
         this.log.debug(`stateChange ${id} ${JSON.stringify(state)}`);
-        if (!state || state.ack || !this.api) {
+        if (!state || state.ack || !this.api || !id.startsWith(`${this.namespace}.`)) {
             return;
         }
-        if (id.startsWith(this.namespace)) {
-            id = id.substring(this.namespace.length + 1);
+        id = id.substring(this.namespace.length + 1);
+        this.handleCommand(this.api, id, state).catch(err => this.log.error(`Cannot set state ${id}: ${err.message}`));
+    }
+
+    /**
+     * Sends a command to Netatmo. If it is rejected, the state gets the last value of the device again.
+     *
+     * @param api Netatmo API
+     * @param id state ID relative to the namespace
+     * @param state new state
+     */
+    private async handleCommand(api: NetatmoApi, id: string, state: ioBroker.State): Promise<void> {
+        const known = this.extendedObjects[id];
+        let native = known && (known.native as SwitchNative | undefined);
+        this.runningCommands.set(id, state);
+        try {
+            if (!known) {
+                // not written since the start, e.g. a camera that is offline: the stored object has the IDs
+                const obj = await this.getObjectAsync(id);
+                native = obj && obj.type === 'state' && obj.common.write ? (obj.native as SwitchNative) : undefined;
+                // Buttons: every press counts, a widget may already have written false on release in the meantime
+                if (this.stopped || (native?.setValue === undefined && this.runningCommands.get(id) !== state)) {
+                    return;
+                }
+            }
+            if (!native || !native.homeId) {
+                return;
+            }
+            // Only the press of a button is a command, push button widgets also write false on release
+            const pressed = state.val === true || state.val === 'true' || state.val === 1;
+            if (native.setValue !== undefined && !pressed) {
+                return;
+            }
+            const { homeId, moduleId, field } = native;
+            this.log.debug(`set state for field ${field}`);
+            let value = native.setValue !== undefined ? native.setValue : state.val;
+            // Round shutter positions to the step reported by Netatmo. Only for 0..100, the special values
+            // -1 (stop) and -2 (jalousie) stay unchanged (#281).
+            const step = Number(native.positionStep);
+            if (step > 1 && typeof value === 'number' && value >= 0) {
+                value = Math.min(100, Math.round(value / step) * step);
+            }
+            try {
+                // objects of a device type that was switched off in the settings stay, nobody would confirm the value
+                if (!(field === 'target_position' ? this.bubendorff : this.welcome)) {
+                    throw new Error('the device type is not enabled in the instance settings');
+                }
+                await api.setState(homeId, moduleId || '', field || '', value, native.bridgeId);
+            } catch (err) {
+                this.log.error(`Cannot set state ${id}: ${err.message}`);
+                // Buttons have no value to confirm. After a newer command only the result of that one counts.
+                if (native.setValue === undefined && !this.stopped && this.runningCommands.get(id) === state) {
+                    await this.restoreDeviceValue(id);
+                }
+                return;
+            }
+            this.log.debug(`State ${id} set successfully`);
+            // update data if set was successful
+            this.welcome && this.welcome.situativeUpdate(homeId, moduleId);
+            this.bubendorff && this.bubendorff.situativeUpdate(homeId, moduleId);
+        } finally {
+            if (this.runningCommands.get(id) === state) {
+                this.runningCommands.delete(id);
+            }
         }
-        const native = this.extendedObjects[id] && (this.extendedObjects[id].native as SwitchNative | undefined);
-        if (!native || !native.homeId) {
-            return;
-        }
-        const { homeId, moduleId, field } = native;
-        this.log.debug(`set state for field ${field}`);
-        let value = native.setValue !== undefined ? native.setValue : state.val;
-        // Round shutter positions to the step reported by Netatmo. Only for 0..100, the special values
-        // -1 (stop) and -2 (jalousie) stay unchanged (#281).
-        const step = Number(native.positionStep);
-        if (step > 1 && typeof value === 'number' && value >= 0) {
-            value = Math.min(100, Math.round(value / step) * step);
-        }
-        this.api.setState(homeId, moduleId || '', field || '', value, native.bridgeId).then(
-            () => {
-                this.log.debug(`State ${id} set successfully`);
-                // update data if set was successful
-                this.welcome && this.welcome.situativeUpdate(homeId, moduleId);
-                this.bubendorff && this.bubendorff.situativeUpdate(homeId, moduleId);
-            },
-            err => this.log.error(`Cannot set state ${id}: ${err.message}`),
-        );
     }
 
     /** Stops the polling and the device modules. */

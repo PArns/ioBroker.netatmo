@@ -33,6 +33,25 @@ export interface NetatmoAdapter extends ioBroker.Adapter {
         options?: ioBroker.ExtendObjectOptions,
     ): Promise<unknown>;
     /**
+     * Forgets the definitions of a deleted object and its children, so they are created again if needed.
+     *
+     * @param id object ID with or without namespace
+     */
+    forgetObjects(id: string): void;
+    /**
+     * Writes the value of a switchable state as reported by Netatmo and remembers it for rejected commands.
+     *
+     * @param id state ID relative to the namespace
+     * @param val value from Netatmo
+     */
+    setDeviceValue(id: string, val: ioBroker.StateValue): Promise<void>;
+    /**
+     * Netatmo reported no value for a switchable state: an open command gets the last known value.
+     *
+     * @param id state ID relative to the namespace
+     */
+    handleMissingDeviceValue(id: string): Promise<void>;
+    /**
      * Elevation for the dew point: entered value or the one Netatmo reports for the station.
      *
      * @param place place of the station from Netatmo

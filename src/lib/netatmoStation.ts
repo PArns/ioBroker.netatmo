@@ -261,7 +261,7 @@ export class NetatmoStation {
             await deviceStatus.writeState(
                 this.adapter,
                 `${infoPath}.firmware`,
-                { name: 'Firmware', type: 'string', role: 'text' },
+                { name: 'Firmware', type: 'string', role: 'info.firmware' },
                 String(aModule.firmware),
             );
         }
@@ -670,7 +670,7 @@ export class NetatmoStation {
                 common: {
                     name: 'Pressure trend',
                     type: 'string',
-                    role: 'text',
+                    role: 'value.pressure.tendency',
                     read: true,
                     write: false,
                 },
@@ -703,7 +703,8 @@ export class NetatmoStation {
                 common: {
                     name: 'Rain',
                     type: 'number',
-                    role: 'value.rain.today',
+                    // last measurement, not the sum of the day
+                    role: 'value',
                     read: true,
                     write: false,
                     unit: 'mm',
@@ -865,17 +866,22 @@ export class NetatmoStation {
         }
 
         if (aModule.dashboard_data.GustStrength !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.gustStrength`, {
-                type: 'state',
-                common: {
-                    name: 'Wind strength',
-                    type: 'number',
-                    role: 'value.speed.wind.gust',
-                    read: true,
-                    write: false,
-                    unit: 'km/h',
+            // the name was "Wind strength" up to 5.0.1 and stays for existing objects
+            await this.adapter.extendOrSetObjectNotExistsAsync(
+                `${aParent}.gustStrength`,
+                {
+                    type: 'state',
+                    common: {
+                        name: 'Gust strength',
+                        type: 'number',
+                        role: 'value.speed.wind.gust',
+                        read: true,
+                        write: false,
+                        unit: 'km/h',
+                    },
                 },
-            });
+                { preserve: { common: ['name'] } },
+            );
 
             await this.adapter.setStateAsync(`${aParent}.gustStrength`, {
                 val: aModule.dashboard_data.GustStrength,

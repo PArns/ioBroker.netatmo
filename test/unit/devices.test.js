@@ -162,6 +162,40 @@ describe('camera and doorbell events', () => {
         await module.onSocketAlert({ ...base, event_type: 'missed_call' });
         assert.equal(adapter.states['h.c-1.incomingCall.snapshotUrl'], 'https://snapshot');
         assert.equal(adapter.states['h.c-1.missedCall.snapshotUrl'], null);
+    });
+
+    it('doorbell: the end of a call keeps the picture of its ring as last picture, not that of another call', async () => {
+        const adapter = makeAdapter();
+        adapter.setTimeout = () => undefined;
+        adapter.clearTimeout = () => {};
+        const module = new NetatmoDoorBell({}, adapter);
+        module.moduleIds = ['c:1'];
+        const alert = (event_type, session_id, extra) =>
+            module.onSocketAlert({ ...base, event_type, session_id, ...extra });
+        const picture = { snapshot_url: 'https://snapshot', vignette_url: 'https://vignette' };
+
+        await alert('incoming_call', 'call1', picture);
+        await alert('accepted_call', 'call1');
+        assert.equal(adapter.states[`${last}typename`], 'accepted_call');
+        assert.equal(adapter.states[`${last}snapshotUrl`], 'https://snapshot');
+        assert.equal(adapter.states[`${last}vignetteUrl`], 'https://vignette');
+
+        // a missed_call can arrive before the incoming_call of its session
+        await alert('missed_call', 'call2');
+        assert.equal(adapter.states[`${last}snapshotUrl`], null);
+        await alert('incoming_call', 'call2', picture);
+        assert.equal(adapter.states[`${last}snapshotUrl`], 'https://snapshot');
+
+        // the picture was replaced by another event in between
+        await alert('human', undefined, { snapshot_url: 'https://human' });
+        await alert('missed_call', 'call2');
+        assert.equal(adapter.states[`${last}snapshotUrl`], null);
+
+        // messages without session_id: accepted/missed belong to the last ring
+        await alert('incoming_call', undefined, picture);
+        await alert('missed_call', undefined);
+        assert.equal(adapter.states[`${last}snapshotUrl`], 'https://snapshot');
+        await alert('incoming_call', undefined);
         assert.equal(adapter.states[`${last}snapshotUrl`], null);
     });
 });

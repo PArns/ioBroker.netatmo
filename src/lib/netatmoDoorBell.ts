@@ -51,6 +51,8 @@ export class NetatmoDoorBell {
     // end a running ring.
     /** Call sessions, key: session_id */
     private readonly callSessions = new Map<string, CallSession>();
+    /** Call (session_id) whose picture is shown in lastEventData, key: device_id */
+    private readonly callWithPicture = new Map<string, string>();
     private readonly ringInitialized = new Set<string>();
     private homeIds: string[] = [];
     private moduleIds: string[] = [];
@@ -271,14 +273,25 @@ export class NetatmoDoorBell {
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: null, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url ?? null,
-                    ack: true,
-                });
-                await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url ?? null,
-                    ack: true,
-                });
+                // accepted_call/missed_call mostly come without picture: keep the one of their ring then,
+                // visualizations show it as "last doorbell picture"
+                const call = data.session_id || 'no session';
+                const hasPicture = !!(data.snapshot_url || data.vignette_url);
+                if (hasPicture || incoming || this.callWithPicture.get(data.device_id) !== call) {
+                    if (hasPicture) {
+                        this.callWithPicture.set(data.device_id, call);
+                    } else {
+                        this.callWithPicture.delete(data.device_id);
+                    }
+                    await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
+                        val: data.snapshot_url ?? null,
+                        ack: true,
+                    });
+                    await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
+                        val: data.vignette_url ?? null,
+                        ack: true,
+                    });
+                }
                 await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
                     val: data.event_id ?? null,
                     ack: true,
@@ -407,6 +420,9 @@ export class NetatmoDoorBell {
                 }
             }
             if (handledEvent) {
+                if (!DoorbellEvents.includes(data.event_type)) {
+                    this.callWithPicture.delete(data.device_id);
+                }
                 await this.adapter.setStateAsync(`${path}lastPushType`, { val: data.push_type ?? null, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEventType`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEventDeviceId`, { val: data.device_id, ack: true });

@@ -95,6 +95,22 @@ function isEquivalent(a: any, b: any): boolean {
 }
 
 /**
+ * Hides the access data of the OAuth messages, so they do not end up in the log.
+ *
+ * @param args values of the configuration page or of the OAuth callback
+ * @returns copy for the log
+ */
+function maskSecrets(args: Partial<AuthArgs> | null | undefined): Record<string, unknown> {
+    const masked: Record<string, unknown> = { ...args };
+    for (const key of ['client_secret', 'code', 'access_token', 'refresh_token']) {
+        if (masked[key]) {
+            masked[key] = '***';
+        }
+    }
+    return masked;
+}
+
+/**
  * Polling groups of the selected device types.
  *
  * @param config instance configuration (or the values from the configuration page)
@@ -256,11 +272,19 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
 
         switch (obj.command) {
             case 'setAway':
-                this.welcome && void this.welcome.setAway(obj.message as PresenceCommand).then(res => reply(res));
+            case 'setHome': {
+                if (!this.welcome) {
+                    const err = 'Cameras are not enabled in the instance settings or not connected yet';
+                    this.log.warn(`Cannot execute ${obj.command}: ${err}`);
+                    reply({ err, res: [] });
+                    break;
+                }
+                const data = obj.message as PresenceCommand;
+                void (obj.command === 'setAway' ? this.welcome.setAway(data) : this.welcome.setHome(data)).then(res =>
+                    reply(res),
+                );
                 break;
-            case 'setHome':
-                this.welcome && void this.welcome.setHome(obj.message as PresenceCommand).then(res => reply(res));
-                break;
+            }
             case 'deletePictures': {
                 const store = this.pictureStore || new PictureStore(this, 1);
                 Promise.all([store.clear(), this.getSystemLanguage()]).then(
@@ -295,6 +319,7 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
                 break;
             default:
                 this.log.warn(`Unknown command: ${obj.command}`);
+                reply({ error: `Unknown command: ${obj.command}` });
                 break;
         }
     }
@@ -306,7 +331,7 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
      * @param reply answer to the configuration page
      */
     private onOAuthStart(args: OAuthStartMessage, reply: (answer: Record<string, unknown>) => void): void {
-        this.log.debug(`Received OAuth start message: ${JSON.stringify(args)}`);
+        this.log.debug(`Received OAuth start message: ${JSON.stringify(maskSecrets(args))}`);
         if (!this.api) {
             reply({ error: 'The instance is starting, please try again in a few seconds.' });
             return;
@@ -325,7 +350,7 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
         }
         args.redirect_uri = `${base}oauth2_callbacks/${this.namespace}/`;
         delete args.redirect_uri_base;
-        this.log.debug(`Get OAuth start link data: ${JSON.stringify(args)}`);
+        this.log.debug(`Get OAuth start link data: ${JSON.stringify(maskSecrets(args))}`);
         const redirectData = this.api.getOAuth2AuthenticateStartLink(args);
         this.storedOAuthData[redirectData.state] = args;
 
@@ -343,10 +368,10 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
         args: AuthArgs & { error?: string },
         reply: (answer: Record<string, unknown>) => void,
     ): void {
-        this.log.debug(`OAuthRedirectReceived: ${JSON.stringify(args)}`);
+        this.log.debug(`OAuthRedirectReceived: ${JSON.stringify(maskSecrets(args))}`);
 
         if (!args.state || !args.code) {
-            this.log.warn(`Error on OAuth callback: ${JSON.stringify(args)}`);
+            this.log.warn(`Error on OAuth callback: ${JSON.stringify(maskSecrets(args))}`);
             if (args.error) {
                 reply({ error: `Netatmo error: ${args.error}. Please try again.` });
             } else {

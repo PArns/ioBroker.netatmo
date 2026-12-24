@@ -167,6 +167,41 @@ describe('commands', () => {
         await settle();
         assert.equal(adapter.writes.length, 0);
     });
+
+    for (const stored of [false, true]) {
+        it(`only the press of a button is sent (object ${stored ? 'stored' : 'reported'})`, async () => {
+            const { adapter, calls } = makeAdapter();
+            adapter.bubendorff = { situativeUpdate() {} };
+            const id = 'home.shutter.stop';
+            const button = { ...SWITCH, native: { homeId: 'h', moduleId: 'm', field: 'target_position', setValue: -1 } };
+            if (stored) {
+                adapter.objects[id] = button;
+            } else {
+                await adapter.extendOrSetObjectNotExistsAsync(id, button);
+            }
+            for (const val of [false, 0, 'false', null]) {
+                adapter.command(id, val);
+                await settle();
+            }
+            assert.equal(calls.length, 0);
+            // a push button widget writes true and right after it false
+            adapter.command(id, true);
+            adapter.command(id, false);
+            await settle();
+            assert.deepEqual(calls.map(c => c.args[3]), [-1]);
+            calls[0].resolve('ok');
+            await settle();
+            assert.equal(adapter.runningCommands.size, 0);
+        });
+    }
+
+    it('a switch still sends false', async () => {
+        const { adapter, calls } = makeAdapter();
+        await adapter.extendOrSetObjectNotExistsAsync(ID, SWITCH);
+        adapter.command(ID, false);
+        await settle();
+        assert.deepEqual(calls[0].args, ['h', 'm', 'monitoring', false, undefined]);
+    });
 });
 
 describe('device without value', () => {

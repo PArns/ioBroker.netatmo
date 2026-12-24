@@ -61,7 +61,7 @@ You find all data in the objects tab under `netatmo.0`, sorted by home and devic
 * **Cameras:** each known person has `atHome` (`true` when at home) and `lastSeen`; when a camera sees a known person, `atHome` changes immediately (with the iot adapter). The last event of each camera is in `lastEventData.<camera>`: `type` 1 = human, 2 = animal, 3 = vehicle, 4 = big movement and 5 = small movement of a door/window sensor, 6 = door/window opened, 7 = siren.
 * **Pictures:** the links in `snapshotUrl` and `vignetteUrl` (doorbell and cameras) are only valid for a few hours, Netatmo sets this time. That is why the adapter stores the picture of every ring and camera event right away, see [Stored pictures](#stored-pictures).
 * **Smoke and CO alarm:** the latest alarms are also taken over with every update, so they show up without the iot adapter too, just a few minutes later.
-* **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop`. Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
+* **Roller shutters:** set `targetPosition` (0–100 %, `-1` = stop, `-2` = jalousie mode for shutters with tiltable slats) or use the buttons `open`, `close` and `stop` (only `true` moves the shutter, `false` does nothing). Netatmo does not report position changes made with the remote or the Netatmo app immediately; they show up with the next update.
 
 ### How often is data updated?
 
@@ -241,6 +241,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
 -->
 ### **WORK IN PROGRESS**
 
+* (@Schimi1983) **BREAKING:** the shutter buttons `open`, `close` and `stop` react only to `true`; before, writing `false` also moved the shutter. Scripts that move a shutter by writing `false` have to write `true` instead
 * (@Schimi1983) Cameras and shutters: a command that could not be carried out (e.g. device offline, request limit reached) no longer stays open or looks as if it was carried out; the state shows the last known value of the device again
 * (@Schimi1983) Cameras and doorbell: an event without picture or message no longer shows the picture link and message of the previous event in `lastEventData`
 * (@Schimi1983) Cameras: no invalid video link for events of a camera that is offline or without access to the live stream; unknown persons who were removed and are seen again are created completely

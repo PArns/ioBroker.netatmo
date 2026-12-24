@@ -535,11 +535,17 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
                 // not written since the start, e.g. a camera that is offline: the stored object has the IDs
                 const obj = await this.getObjectAsync(id);
                 native = obj && obj.type === 'state' && obj.common.write ? (obj.native as SwitchNative) : undefined;
-                if (this.stopped || this.runningCommands.get(id) !== state) {
+                // Buttons: every press counts, a widget may already have written false on release in the meantime
+                if (this.stopped || (native?.setValue === undefined && this.runningCommands.get(id) !== state)) {
                     return;
                 }
             }
             if (!native || !native.homeId) {
+                return;
+            }
+            // Only the press of a button is a command, push button widgets also write false on release
+            const pressed = state.val === true || state.val === 'true' || state.val === 1;
+            if (native.setValue !== undefined && !pressed) {
                 return;
             }
             const { homeId, moduleId, field } = native;

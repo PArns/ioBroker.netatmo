@@ -412,7 +412,7 @@ export class NetatmoApi extends EventEmitter {
             if (first) {
                 this.budget && this.budget.onLimitReached();
                 this.adapter.log.warn(
-                    `Netatmo request limit reached. Requests are paused until ${new Date(until).toLocaleTimeString()} and resume automatically. Tip: use an own Netatmo app and do not set the check interval lower than needed.`,
+                    `Netatmo request limit reached. Requests are paused until ${new Date(until).toLocaleTimeString()} and resume automatically. Tip: use own access data (see README) and avoid other programs that use the same Netatmo account.`,
                 );
             }
         }

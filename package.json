@@ -58,7 +58,7 @@
     "typescript": "~6.0.3"
   },
   "bugs": {
-    "url": "https://github.com/ioBroker/ioBroker.netatmo/issues"
+    "url": "https://github.com/PArns/ioBroker.netatmo/issues"
   },
   "readmeFilename": "README.md",
   "scripts": {

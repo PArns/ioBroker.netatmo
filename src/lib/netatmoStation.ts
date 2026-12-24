@@ -865,17 +865,22 @@ export class NetatmoStation {
         }
 
         if (aModule.dashboard_data.GustStrength !== undefined) {
-            await this.adapter.extendOrSetObjectNotExistsAsync(`${aParent}.gustStrength`, {
-                type: 'state',
-                common: {
-                    name: 'Wind strength',
-                    type: 'number',
-                    role: 'value.speed.wind.gust',
-                    read: true,
-                    write: false,
-                    unit: 'km/h',
+            // the name was "Wind strength" up to 5.0.1 and stays for existing objects
+            await this.adapter.extendOrSetObjectNotExistsAsync(
+                `${aParent}.gustStrength`,
+                {
+                    type: 'state',
+                    common: {
+                        name: 'Gust strength',
+                        type: 'number',
+                        role: 'value.speed.wind.gust',
+                        read: true,
+                        write: false,
+                        unit: 'km/h',
+                    },
                 },
-            });
+                { preserve: { common: ['name'] } },
+            );
 
             await this.adapter.setStateAsync(`${aParent}.gustStrength`, {
                 val: aModule.dashboard_data.GustStrength,

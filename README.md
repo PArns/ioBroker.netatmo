@@ -15,7 +15,7 @@
 
 ## What does this adapter do?
 
-The adapter brings your Netatmo devices into ioBroker. You see their values (e.g. temperature, rain, doorbell ring) as states and can use them in scripts and visualizations. Some devices can also be controlled (e.g. camera on/off, roller shutters).
+The adapter brings your [Netatmo](https://www.netatmo.com) devices into ioBroker. You see their values (e.g. temperature, rain, doorbell ring) as states and can use them in scripts and visualizations. Some devices can also be controlled (e.g. camera on/off, roller shutters).
 
 | Product | What you get | Own access data needed? |
 |---|---|---|

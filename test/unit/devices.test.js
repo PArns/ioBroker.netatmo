@@ -40,7 +40,7 @@ function makeAdapter() {
             adapter.missing.push(id);
         },
         async getForeignObjectsAsync(pattern, type) {
-            const prefix = pattern.replace('netatmo.0.', '').replace('*', '');
+            const prefix = pattern.replace('netatmo.0.', '').split('*')[0];
             const ids = Object.keys(adapter.objects).filter(
                 id => id.startsWith(prefix) && adapter.objects[id].type === type,
             );

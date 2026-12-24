@@ -162,6 +162,10 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
     private stopped = false;
     /** object definitions written last, see extendOrSetObjectNotExistsAsync */
     private readonly extendedObjects: Record<string, ObjectDefinition> = {};
+    /** last value Netatmo reported per switchable state */
+    private readonly deviceValues = new Map<string, ioBroker.StateValue>();
+    /** newest command per switchable state that Netatmo has not answered yet */
+    private readonly runningCommands = new Map<string, ioBroker.State>();
 
     /**
      * @param options adapter options
@@ -203,6 +207,64 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
             return options ? this.extendObjectAsync(id, obj, options) : this.extendObjectAsync(id, obj);
         }
         return undefined;
+    }
+
+    /**
+     * Forgets the definitions of a deleted object and its children, so they are created again if needed.
+     *
+     * @param id object ID with or without namespace
+     */
+    forgetObjects(id: string): void {
+        if (id.startsWith(`${this.namespace}.`)) {
+            id = id.substring(this.namespace.length + 1);
+        }
+        for (const key of Object.keys(this.extendedObjects)) {
+            if (key === id || key.startsWith(`${id}.`)) {
+                delete this.extendedObjects[key];
+            }
+        }
+    }
+
+    /**
+     * Writes the value of a switchable state as reported by Netatmo and remembers it: it is written again
+     * if a command is rejected.
+     *
+     * @param id state ID relative to the namespace
+     * @param val value from Netatmo
+     */
+    async setDeviceValue(id: string, val: ioBroker.StateValue): Promise<void> {
+        this.deviceValues.set(id, val);
+        await this.setStateAsync(id, { val, ack: true });
+    }
+
+    /**
+     * Netatmo reported no value for a switchable state, e.g. because the device is offline. A command that
+     * is still open was not carried out then and gets the last known value.
+     *
+     * @param id state ID relative to the namespace
+     */
+    async handleMissingDeviceValue(id: string): Promise<void> {
+        const state = await this.getStateAsync(id);
+        if (!state) {
+            return;
+        }
+        if (state.ack) {
+            // offline since the start: the confirmed value of the last run is the last known one
+            if (!this.deviceValues.has(id)) {
+                this.deviceValues.set(id, state.val);
+            }
+        } else if (!this.runningCommands.has(id)) {
+            await this.restoreDeviceValue(id);
+        }
+    }
+
+    /**
+     * Replaces the value of a command that was not carried out by the last value Netatmo reported.
+     *
+     * @param id state ID relative to the namespace
+     */
+    private async restoreDeviceValue(id: string): Promise<void> {
+        await this.setStateAsync(id, { val: this.deviceValues.get(id) ?? null, ack: true });
     }
 
     /**
@@ -450,34 +512,68 @@ class Netatmo extends utils.Adapter implements NetatmoAdapter {
      */
     private onStateChange(id: string, state: ioBroker.State | null | undefined): void {
         this.log.debug(`stateChange ${id} ${JSON.stringify(state)}`);
-        if (!state || state.ack || !this.api) {
+        if (!state || state.ack || !this.api || !id.startsWith(`${this.namespace}.`)) {
             return;
         }
-        if (id.startsWith(this.namespace)) {
-            id = id.substring(this.namespace.length + 1);
+        id = id.substring(this.namespace.length + 1);
+        this.handleCommand(this.api, id, state).catch(err => this.log.error(`Cannot set state ${id}: ${err.message}`));
+    }
+
+    /**
+     * Sends a command to Netatmo. If it is rejected, the state gets the last value of the device again.
+     *
+     * @param api Netatmo API
+     * @param id state ID relative to the namespace
+     * @param state new state
+     */
+    private async handleCommand(api: NetatmoApi, id: string, state: ioBroker.State): Promise<void> {
+        const known = this.extendedObjects[id];
+        let native = known && (known.native as SwitchNative | undefined);
+        this.runningCommands.set(id, state);
+        try {
+            if (!known) {
+                // not written since the start, e.g. a camera that is offline: the stored object has the IDs
+                const obj = await this.getObjectAsync(id);
+                native = obj && obj.type === 'state' && obj.common.write ? (obj.native as SwitchNative) : undefined;
+                if (this.stopped || this.runningCommands.get(id) !== state) {
+                    return;
+                }
+            }
+            if (!native || !native.homeId) {
+                return;
+            }
+            const { homeId, moduleId, field } = native;
+            this.log.debug(`set state for field ${field}`);
+            let value = native.setValue !== undefined ? native.setValue : state.val;
+            // Round shutter positions to the step reported by Netatmo. Only for 0..100, the special values
+            // -1 (stop) and -2 (jalousie) stay unchanged (#281).
+            const step = Number(native.positionStep);
+            if (step > 1 && typeof value === 'number' && value >= 0) {
+                value = Math.min(100, Math.round(value / step) * step);
+            }
+            try {
+                // objects of a device type that was switched off in the settings stay, nobody would confirm the value
+                if (!(field === 'target_position' ? this.bubendorff : this.welcome)) {
+                    throw new Error('the device type is not enabled in the instance settings');
+                }
+                await api.setState(homeId, moduleId || '', field || '', value, native.bridgeId);
+            } catch (err) {
+                this.log.error(`Cannot set state ${id}: ${err.message}`);
+                // Buttons have no value to confirm. After a newer command only the result of that one counts.
+                if (native.setValue === undefined && !this.stopped && this.runningCommands.get(id) === state) {
+                    await this.restoreDeviceValue(id);
+                }
+                return;
+            }
+            this.log.debug(`State ${id} set successfully`);
+            // update data if set was successful
+            this.welcome && this.welcome.situativeUpdate(homeId, moduleId);
+            this.bubendorff && this.bubendorff.situativeUpdate(homeId, moduleId);
+        } finally {
+            if (this.runningCommands.get(id) === state) {
+                this.runningCommands.delete(id);
+            }
         }
-        const native = this.extendedObjects[id] && (this.extendedObjects[id].native as SwitchNative | undefined);
-        if (!native || !native.homeId) {
-            return;
-        }
-        const { homeId, moduleId, field } = native;
-        this.log.debug(`set state for field ${field}`);
-        let value = native.setValue !== undefined ? native.setValue : state.val;
-        // Round shutter positions to the step reported by Netatmo. Only for 0..100, the special values
-        // -1 (stop) and -2 (jalousie) stay unchanged (#281).
-        const step = Number(native.positionStep);
-        if (step > 1 && typeof value === 'number' && value >= 0) {
-            value = Math.min(100, Math.round(value / step) * step);
-        }
-        this.api.setState(homeId, moduleId || '', field || '', value, native.bridgeId).then(
-            () => {
-                this.log.debug(`State ${id} set successfully`);
-                // update data if set was successful
-                this.welcome && this.welcome.situativeUpdate(homeId, moduleId);
-                this.bubendorff && this.bubendorff.situativeUpdate(homeId, moduleId);
-            },
-            err => this.log.error(`Cannot set state ${id}: ${err.message}`),
-        );
     }
 
     /** Stops the polling and the device modules. */

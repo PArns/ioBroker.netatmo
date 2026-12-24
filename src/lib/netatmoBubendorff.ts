@@ -258,10 +258,13 @@ export class NetatmoBubendorff {
                     write: false,
                 },
             });
-            await this.adapter.setStateAsync(`${fullPath}.currentPosition`, {
-                val: aRollerShutter.current_position,
-                ack: true,
-            });
+            // Netatmo sends no positions for a shutter it cannot reach
+            if (typeof aRollerShutter.current_position === 'number') {
+                await this.adapter.setStateAsync(`${fullPath}.currentPosition`, {
+                    val: aRollerShutter.current_position,
+                    ack: true,
+                });
+            }
 
             await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.targetPosition`, {
                 type: 'state',
@@ -289,10 +292,11 @@ export class NetatmoBubendorff {
                     positionStep: aRollerShutter['target_position:step'],
                 },
             });
-            await this.adapter.setStateAsync(`${fullPath}.targetPosition`, {
-                val: aRollerShutter.target_position,
-                ack: true,
-            });
+            if (typeof aRollerShutter.target_position === 'number') {
+                await this.adapter.setDeviceValue(`${fullPath}.targetPosition`, aRollerShutter.target_position);
+            } else {
+                await this.adapter.handleMissingDeviceValue(`${fullPath}.targetPosition`);
+            }
 
             await this.adapter.extendOrSetObjectNotExistsAsync(`${fullPath}.open`, {
                 type: 'state',

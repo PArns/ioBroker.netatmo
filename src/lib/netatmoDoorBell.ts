@@ -258,81 +258,117 @@ export class NetatmoDoorBell {
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${devicePath}${idName(data.event_type)}.lastEventId`, {
-                    val: data.event_id,
+                    val: data.event_id ?? null,
                     ack: true,
                 });
 
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
+                    val: data.camera_id ?? data.device_id,
+                    ack: true,
+                });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
+                    val: data.event_id ?? null,
+                    ack: true,
+                });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, {
+                    val: data.subevent_id ?? null,
+                    ack: true,
+                });
             } else if (data.event_type === 'human') {
                 //add events for Doorbell
                 //type: 1 human; 2 animal; 3 vehicle
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
+                    val: data.camera_id ?? data.device_id,
+                    ack: true,
+                });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 1, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message ?? null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
+                    val: data.event_id ?? null,
+                    ack: true,
+                });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, {
+                    val: data.subevent_id ?? null,
+                    ack: true,
+                });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (data.event_type === 'animal') {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
+                    val: data.camera_id ?? data.device_id,
+                    ack: true,
+                });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 2, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message ?? null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
+                    val: data.event_id ?? null,
+                    ack: true,
+                });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, {
+                    val: data.subevent_id ?? null,
+                    ack: true,
+                });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (data.event_type === 'vehicle') {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: true, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}time`, { val: now, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, { val: data.camera_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}cameraId`, {
+                    val: data.camera_id ?? data.device_id,
+                    ack: true,
+                });
                 await this.adapter.setStateAsync(`${deviceEventPath}type`, { val: 3, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: data.event_type, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: data.message ?? null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
-                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: data.event_id, ack: true });
-                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, { val: data.subevent_id, ack: true });
+                await this.adapter.setStateAsync(`${deviceEventPath}eventId`, {
+                    val: data.event_id ?? null,
+                    ack: true,
+                });
+                await this.adapter.setStateAsync(`${deviceEventPath}subeventId`, {
+                    val: data.subevent_id ?? null,
+                    ack: true,
+                });
                 this.savePicture(devicePath, data.event_type, data.snapshot_url || data.vignette_url);
             } else if (data.snapshot_id || data.vignette_id) {
                 await this.adapter.setStateAsync(`${deviceEventPath}event`, { val: false, ack: true });
@@ -342,11 +378,11 @@ export class NetatmoDoorBell {
                 await this.adapter.setStateAsync(`${deviceEventPath}typename`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}message`, { val: null, ack: true });
                 await this.adapter.setStateAsync(`${deviceEventPath}snapshotUrl`, {
-                    val: data.snapshot_url,
+                    val: data.snapshot_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}vignetteUrl`, {
-                    val: data.vignette_url,
+                    val: data.vignette_url ?? null,
                     ack: true,
                 });
                 await this.adapter.setStateAsync(`${deviceEventPath}eventId`, { val: null, ack: true });
@@ -371,10 +407,10 @@ export class NetatmoDoorBell {
                 }
             }
             if (handledEvent) {
-                await this.adapter.setStateAsync(`${path}lastPushType`, { val: data.push_type, ack: true });
+                await this.adapter.setStateAsync(`${path}lastPushType`, { val: data.push_type ?? null, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEventType`, { val: data.event_type, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEventDeviceId`, { val: data.device_id, ack: true });
-                await this.adapter.setStateAsync(`${path}lastEventId`, { val: data.event_id, ack: true });
+                await this.adapter.setStateAsync(`${path}lastEventId`, { val: data.event_id ?? null, ack: true });
                 await this.adapter.setStateAsync(`${path}lastEvent`, { val: now, ack: true });
             }
         }

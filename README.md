@@ -239,7 +239,7 @@ The `homeId` is the name of the top folder of your home in the objects tab, the 
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 5.1.0 (2026-12-24)
 
 * (@Schimi1983) The shutter buttons `open`, `close` and `stop` react only to `true`; before, writing `false` also moved the shutter. Scripts that move a shutter by writing `false` have to write `true` instead
 * (@Schimi1983) Corrected the roles of the shutter buttons `open`, `close` and `stop`, of `rain.rain`, `pressureTrend` and `info.firmware` - only scripts or visualizations that search data points by role are affected and have to be adapted

@@ -291,7 +291,7 @@ export class NetatmoCoach {
             await deviceStatus.writeState(
                 this.adapter,
                 `${infoPath}.firmware`,
-                { name: 'Firmware', type: 'string', role: 'text' },
+                { name: 'Firmware', type: 'string', role: 'info.firmware' },
                 String(aModule.firmware),
             );
         }
@@ -829,7 +829,7 @@ export class NetatmoCoach {
                 common: {
                     name: 'Pressure trend',
                     type: 'string',
-                    role: 'text',
+                    role: 'value.pressure.tendency',
                     read: true,
                     write: false,
                 },

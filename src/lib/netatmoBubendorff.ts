@@ -303,7 +303,7 @@ export class NetatmoBubendorff {
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Open`,
                     type: 'boolean',
-                    role: 'button',
+                    role: 'button.open.blind',
                     read: false,
                     write: true,
                 },
@@ -322,7 +322,7 @@ export class NetatmoBubendorff {
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Close`,
                     type: 'boolean',
-                    role: 'button',
+                    role: 'button.close.blind',
                     read: false,
                     write: true,
                 },
@@ -341,7 +341,7 @@ export class NetatmoBubendorff {
                 common: {
                     name: `${aRollerShutter.name || aRollerShutter.id} Stop`,
                     type: 'boolean',
-                    role: 'button',
+                    role: 'button.stop.blind',
                     read: false,
                     write: true,
                 },

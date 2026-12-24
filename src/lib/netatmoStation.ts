@@ -261,7 +261,7 @@ export class NetatmoStation {
             await deviceStatus.writeState(
                 this.adapter,
                 `${infoPath}.firmware`,
-                { name: 'Firmware', type: 'string', role: 'text' },
+                { name: 'Firmware', type: 'string', role: 'info.firmware' },
                 String(aModule.firmware),
             );
         }
@@ -670,7 +670,7 @@ export class NetatmoStation {
                 common: {
                     name: 'Pressure trend',
                     type: 'string',
-                    role: 'text',
+                    role: 'value.pressure.tendency',
                     read: true,
                     write: false,
                 },
@@ -703,7 +703,8 @@ export class NetatmoStation {
                 common: {
                     name: 'Rain',
                     type: 'number',
-                    role: 'value.rain.today',
+                    // last measurement, not the sum of the day
+                    role: 'value',
                     read: true,
                     write: false,
                     unit: 'mm',

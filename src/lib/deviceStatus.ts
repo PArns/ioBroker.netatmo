@@ -96,7 +96,7 @@ const STATUS_STATES: Record<string, StatusStateDef> = {
     firmware: {
         name: 'Firmware',
         type: 'string',
-        role: 'text',
+        role: 'info.firmware',
         get: m => {
             if (m.firmware_revision === undefined || m.firmware_revision === null) {
                 return undefined;

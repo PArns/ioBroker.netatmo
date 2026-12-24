@@ -1,6 +1,7 @@
 // Unit tests of the device modules with a mocked adapter (npm run build first)
 const assert = require('node:assert/strict');
 const { NetatmoBubendorff } = require('../../build/lib/netatmoBubendorff');
+const { NetatmoCoach } = require('../../build/lib/netatmoCoach');
 const { NetatmoDoorBell } = require('../../build/lib/netatmoDoorBell');
 const { NetatmoStation } = require('../../build/lib/netatmoStation');
 const { NetatmoWelcome } = require('../../build/lib/netatmoWelcome');
@@ -24,6 +25,9 @@ function makeAdapter() {
         async setStateAsync(id, state) {
             assert.notEqual(state.val, undefined, `${id} written without value`);
             adapter.states[id] = state.val;
+        },
+        async getObjectAsync(id) {
+            return adapter.objects[id] || null;
         },
         async getStateAsync(id) {
             id = id.replace('netatmo.0.', '');
@@ -78,6 +82,18 @@ describe('shutters', () => {
         assert.ok(!('h.s-1.targetPosition' in adapter.states));
         assert.deepEqual(adapter.missing, ['h.s-1.targetPosition']);
         assert.ok(adapter.objects['h.s-1.targetPosition']);
+    });
+
+    it('uses the roles of a blind for the buttons', async () => {
+        const adapter = makeAdapter();
+        const module = new NetatmoBubendorff({}, adapter);
+        await module.handleHome({ id: 'h', modules: [{ ...shutter, firmware_revision: 12, statusReceived: true }] });
+        for (const name of ['open', 'close', 'stop']) {
+            const { type, role, read, write } = adapter.objects[`h.s-1.${name}`].common;
+            assert.deepEqual([type, role, read, write], ['boolean', `button.${name}.blind`, false, true]);
+        }
+        assert.equal(adapter.objects['h.s-1.info.firmware'].common.role, 'info.firmware');
+        assert.equal(adapter.states['h.s-1.info.firmware'], '12');
     });
 });
 
@@ -215,5 +231,28 @@ describe('weather station', () => {
         assert.equal(adapter.objects['h.w.wind.windStrength'].common.name, 'Wind strength');
         assert.equal(adapter.objects['h.w.wind.gustStrength'].common.name, 'Gust strength');
         assert.deepEqual(adapter.options['h.w.wind.gustStrength'], { preserve: { common: ['name'] } });
+    });
+
+    it('uses the detailed roles for rain, pressure and firmware', async () => {
+        const adapter = makeAdapter();
+        const role = id => adapter.objects[id].common.role;
+        const station = new NetatmoStation({}, adapter);
+        const data = { Rain: 0.1, sum_rain_1: 0.3, sum_rain_24: 2, Pressure: 1010, pressure_trend: 'up' };
+        await station.handleRain({ dashboard_data: data }, 'h.r');
+        // Rain is the last measurement, only the sums have the roles of a period
+        assert.equal(role('h.r.rain.rain'), 'value');
+        assert.equal(role('h.r.rain.sumRain1'), 'value.rain.hour');
+        assert.equal(role('h.r.rain.sumRain24'), 'value.rain');
+        await station.handlePressure({ dashboard_data: data }, 'h.s');
+        await station.handleStatus({ firmware: 200 }, 'h.s');
+        const coach = new NetatmoCoach({}, adapter);
+        await coach.handlePressure({ dashboard_data: data }, 'c');
+        await coach.handleInfo({ firmware: 200 }, 'c');
+        for (const id of ['h.s', 'c']) {
+            assert.equal(role(`${id}.pressure.pressureTrend`), 'value.pressure.tendency');
+            assert.equal(adapter.states[`${id}.pressure.pressureTrend`], 'up');
+            assert.equal(role(`${id}.info.firmware`), 'info.firmware');
+            assert.equal(adapter.states[`${id}.info.firmware`], '200');
+        }
     });
 });
